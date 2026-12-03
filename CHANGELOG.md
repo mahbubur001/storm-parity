@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.4
+
+- **Scratches** moved to its own Activity Bar icon with a badge counting the scratch files. The list is newest first and shows each file's age (`5m`, `3h`, `yesterday`). The Scratches folder is no longer part of the External Libraries view.
+- **External Libraries** shows in PHP projects only (a `composer.json`, any `.php` file, a PhpStorm project, or libraries already added) and stays hidden elsewhere. *Add External Library* still works anywhere and shows the view. `stormParity.externalLibraries.visibility: always` restores the old behaviour.
+
 ## 0.7.3
 
 - Removed the **Terminal** button from the status bar. *Storm: Show / Hide Terminal* and Opt+F12 still toggle the terminal.

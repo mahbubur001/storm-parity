@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { isDirectory, parsePhpStormIncludePaths, resolveInput } from './core';
+import { isDirectory, parsePhpStormIncludePaths, resolveInput, shouldShowView, type Visibility } from './core';
 import { LibraryStore, SECTION } from './store';
 import { LibraryTree } from './tree';
 
@@ -9,12 +9,26 @@ const VIEW_ID = 'stormParity.externalLibraries';
 const CMD = 'stormParity.externalLibraries';
 const LEGACY_EXTENSION_ID = 'itemcoder.iextlibraries';
 
+const fileExists = (file: string): Promise<boolean> => fs.access(file).then(() => true, () => false);
+
+/** True when any workspace folder has a composer.json at its root. */
+async function hasComposerJson(): Promise<boolean> {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  return (await Promise.all(folders.map((f) => fileExists(path.join(f.uri.fsPath, 'composer.json'))))).some(Boolean);
+}
+
+/** True when the workspace has at least one .php file outside vendor and node_modules. */
+async function hasPhpFiles(): Promise<boolean> {
+  if (!vscode.workspace.workspaceFolders?.length) return false;
+  return (await vscode.workspace.findFiles('**/*.php', '{**/node_modules/**,**/vendor/**}', 1)).length > 0;
+}
+
 /** PhpStorm's .idea/php.xml in each workspace folder that has one. */
 async function phpStormConfigs(): Promise<{ folder: vscode.WorkspaceFolder; file: string }[]> {
   const found: { folder: vscode.WorkspaceFolder; file: string }[] = [];
   for (const folder of vscode.workspace.workspaceFolders ?? []) {
     const file = path.join(folder.uri.fsPath, '.idea', 'php.xml');
-    if (await fs.access(file).then(() => true, () => false)) found.push({ folder, file });
+    if (await fileExists(file)) found.push({ folder, file });
   }
   return found;
 }
@@ -22,7 +36,11 @@ async function phpStormConfigs(): Promise<{ folder: vscode.WorkspaceFolder; file
 async function addPaths(store: LibraryStore, paths: readonly string[]): Promise<void> {
   const added = await store.add(paths);
   if (added === 0) void vscode.window.showInformationMessage('Already in External Libraries.');
-  else await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
+  else {
+    // The view may be hidden in a non-PHP project; a library makes it visible (see shouldShowView).
+    await vscode.commands.executeCommand('setContext', `${CMD}.visible`, true);
+    await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
+  }
 }
 
 /** `mode` 'browse' goes straight to the folder dialog (the link in the Include Paths setting). */
@@ -111,15 +129,31 @@ export function activate(ctx: vscode.ExtensionContext): { store: LibraryStore; t
   const tree = new LibraryTree(store);
   const view = vscode.window.createTreeView(VIEW_ID, { treeDataProvider: tree, showCollapseAll: true });
 
+  // The view shows in PHP projects only (or everywhere with visibility "always"); see shouldShowView.
+  let visible = false;
   const updateContext = async () => {
-    await vscode.commands.executeCommand('setContext', `${CMD}.hasPhpStormProject`, (await phpStormConfigs()).length > 0);
+    const [phpStorm, composer, php] = await Promise.all([phpStormConfigs(), hasComposerJson(), hasPhpFiles()]);
+    const visibility = vscode.workspace.getConfiguration(SECTION).get<Visibility>('visibility', 'auto');
+    visible = shouldShowView(visibility, { hasComposer: composer, hasPhpFiles: php, hasPhpStormProject: phpStorm.length > 0, libraryCount: store.libraries.length });
+    await vscode.commands.executeCommand('setContext', `${CMD}.hasPhpStormProject`, phpStorm.length > 0);
+    await vscode.commands.executeCommand('setContext', `${CMD}.visible`, visible);
   };
+  // A PHP file or composer.json created later (e.g. composer init) shows the view without a reload.
+  const projectFiles = vscode.workspace.createFileSystemWatcher('**/{*.php,composer.json}', false, true, true);
 
   ctx.subscriptions.push(
     store,
     tree,
     view,
+    projectFiles,
+    projectFiles.onDidCreate(() => {
+      if (!visible) void updateContext();
+    }),
+    store.onDidChange(() => void updateContext()),
     vscode.workspace.onDidChangeWorkspaceFolders(() => void updateContext()),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration(`${SECTION}.visibility`)) void updateContext();
+    }),
     vscode.commands.registerCommand(`${CMD}.add`, (arg?: unknown) => addLibrary(store, arg === 'browse' ? 'browse' : undefined)),
     vscode.commands.registerCommand(`${CMD}.importPhpStorm`, () => importPhpStorm(store)),
     vscode.commands.registerCommand(`${CMD}.refresh`, () => tree.refresh()),
@@ -132,8 +166,6 @@ export function activate(ctx: vscode.ExtensionContext): { store: LibraryStore; t
     vscode.commands.registerCommand(`${CMD}.copyPath`, (node: { path: string }) => vscode.env.clipboard.writeText(node.path)),
   );
   void updateContext();
-  // Other features (Scratches) show inside this view instead of their own while it is available.
-  void vscode.commands.executeCommand('setContext', `${CMD}.active`, true);
   void store.syncIntelephense();
   return { store, tree };
 }

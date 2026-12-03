@@ -16,7 +16,7 @@
         "name": "External Libraries",
         "icon": "media/externalLibraries-view.svg",
         "contextualTitle": "External Libraries",
-        "when": "config.stormParity.externalLibraries.enabled && !stormParity.externalLibraries.legacyInstalled"
+        "when": "config.stormParity.externalLibraries.enabled && !stormParity.externalLibraries.legacyInstalled && (stormParity.externalLibraries.visible || config.stormParity.externalLibraries.visibility == always)"
       }
     ]
   },
@@ -59,6 +59,17 @@
   "configuration": {
     "title": "External Libraries",
     "properties": {
+      "stormParity.externalLibraries.visibility": {
+        "type": "string",
+        "enum": ["auto", "always"],
+        "enumDescriptions": [
+          "Show the view in PHP projects only: a composer.json, any .php file, a PhpStorm project, or libraries already added.",
+          "Show the view in every project."
+        ],
+        "default": "auto",
+        "scope": "window",
+        "markdownDescription": "When the **External Libraries** view shows in the Explorer. *Storm: Add External Library...* works either way, and adding a library shows the view."
+      },
       "stormParity.externalLibraries.includePaths": {
         "type": "array",
         "items": { "type": "string" },

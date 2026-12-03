@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-import { nextScratchName, orderByRecent, touchRecent, validateFileName } from './names';
-import { registerTreeSection, sectionElement } from '../externalLibraries/sections';
+import { formatAge, nextScratchName, orderByRecent, touchRecent, validateFileName } from './names';
 
 const RECENT_KEY = 'stormParity.scratches.recentLanguages';
 const VIEW_ID = 'stormParity.scratches';
@@ -52,56 +51,34 @@ async function availableLanguages(): Promise<LanguageInfo[]> {
 }
 
 class ScratchItem extends vscode.TreeItem {
-  constructor(public readonly uri: vscode.Uri, name: string) {
+  constructor(public readonly uri: vscode.Uri, name: string, mtime: number) {
     super(uri, vscode.TreeItemCollapsibleState.None);
     this.label = name;
+    this.description = formatAge(mtime);
     this.contextValue = 'scratchFile';
-    this.tooltip = uri.fsPath;
+    this.tooltip = `${uri.fsPath}\nModified ${new Date(mtime).toLocaleString()}`;
     this.command = { command: 'vscode.open', title: 'Open', arguments: [uri] };
   }
 }
 
-/** The root "Scratches" folder node, like PhpStorm's Scratches and Consoles entry in the project tree. */
-class ScratchFolder extends vscode.TreeItem {
-  constructor(public readonly uri: vscode.Uri) {
-    super('Scratches', vscode.TreeItemCollapsibleState.Expanded);
-    this.id = 'stormParity.scratches.root';
-    this.resourceUri = uri;
-    this.iconPath = vscode.ThemeIcon.Folder;
-    this.contextValue = 'scratchFolder';
-    this.tooltip = uri.fsPath;
-  }
-}
-
-type ScratchNode = ScratchFolder | ScratchItem;
-
-/**
- * Scratch files for two places: nested under a "Scratches" folder at the end of the External Libraries view (like
- * PhpStorm's project tree), or flat in the own Scratches view, shown only while External Libraries is unavailable.
- */
-class ScratchesProvider implements vscode.TreeDataProvider<ScratchNode> {
+/** Scratch files in the Scratches view (own Activity Bar container), newest first. */
+class ScratchesProvider implements vscode.TreeDataProvider<ScratchItem> {
   private readonly emitter = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.emitter.event;
-  readonly onDidChange = this.emitter.event;
 
-  constructor(
-    private readonly dir: vscode.Uri,
-    private readonly nested: boolean,
-  ) {}
+  constructor(private readonly dir: vscode.Uri) {}
 
   refresh(): void {
     this.emitter.fire();
   }
 
-  getTreeItem(item: ScratchNode): vscode.TreeItem {
+  getTreeItem(item: ScratchItem): vscode.TreeItem {
     return item;
   }
 
-  async getChildren(parent?: ScratchNode): Promise<ScratchNode[]> {
-    if (parent instanceof ScratchItem) return [];
-    if (!parent && this.nested) return [new ScratchFolder(this.dir)];
-    const names = await listScratches(this.dir);
-    return names.map((n) => new ScratchItem(vscode.Uri.joinPath(this.dir, n), n));
+  async getChildren(parent?: ScratchItem): Promise<ScratchItem[]> {
+    if (parent) return [];
+    return (await scratchEntries(this.dir)).map((e) => new ScratchItem(vscode.Uri.joinPath(this.dir, e.name), e.name, e.mtime));
   }
 
   dispose(): void {
@@ -112,27 +89,44 @@ class ScratchesProvider implements vscode.TreeDataProvider<ScratchNode> {
 async function listScratches(dir: vscode.Uri): Promise<string[]> {
   try {
     const entries = await vscode.workspace.fs.readDirectory(dir);
-    return entries
-      .filter(([, type]) => type & vscode.FileType.File)
-      .map(([name]) => name)
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    return entries.filter(([, type]) => type & vscode.FileType.File).map(([name]) => name);
   } catch {
     return [];
   }
+}
+
+/** Scratch files with their modification time, most recently modified first. */
+async function scratchEntries(dir: vscode.Uri): Promise<Array<{ name: string; mtime: number }>> {
+  const names = await listScratches(dir);
+  const entries = await Promise.all(
+    names.map(async (name) => {
+      const stat = await vscode.workspace.fs.stat(vscode.Uri.joinPath(dir, name)).then(undefined, () => undefined);
+      return { name, mtime: stat?.mtime ?? 0 };
+    }),
+  );
+  return entries.sort((a, b) => b.mtime - a.mtime || a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
 export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   const dir = vscode.Uri.joinPath(ctx.globalStorageUri, 'scratches');
   await vscode.workspace.fs.createDirectory(dir);
 
-  const provider = new ScratchesProvider(dir, false);
-  const section = new ScratchesProvider(dir, true);
+  const provider = new ScratchesProvider(dir);
   const view = vscode.window.createTreeView(VIEW_ID, { treeDataProvider: provider, showCollapseAll: false });
   const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(dir, '*'));
+  const updateBadge = async (): Promise<void> => {
+    const count = (await listScratches(dir)).length;
+    view.badge = count ? { value: count, tooltip: `${count} scratch file${count === 1 ? '' : 's'}` } : undefined;
+  };
   const refresh = (): void => {
     provider.refresh();
-    section.refresh();
+    void updateBadge();
   };
+  void updateBadge();
+  // Keeps the "5m" / "3h" ages current while the view is open.
+  const ageTimer = setInterval(() => {
+    if (view.visible) refresh();
+  }, 60_000);
 
   const pickLanguage = async (): Promise<LanguageInfo | undefined> => {
     const recent = ctx.globalState.get<string[]>(RECENT_KEY, []);
@@ -161,8 +155,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
 
   /** The scratch file a command acts on: the clicked or selected file, else the active scratch editor. */
   const targetUri = (arg?: unknown): vscode.Uri | undefined => {
-    const item = sectionElement(arg);
-    if (item instanceof ScratchItem) return item.uri;
+    if (arg instanceof ScratchItem) return arg.uri;
     const selected = view.selection[0];
     if (selected instanceof ScratchItem) return selected.uri;
     const active = vscode.window.activeTextEditor?.document.uri;
@@ -171,9 +164,8 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
 
   ctx.subscriptions.push(
     provider,
-    section,
     view,
-    registerTreeSection(section),
+    new vscode.Disposable(() => clearInterval(ageTimer)),
     watcher,
     watcher.onDidCreate(refresh),
     watcher.onDidDelete(refresh),
@@ -227,7 +219,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       refresh();
     }),
     vscode.commands.registerCommand('stormParity.scratches.reveal', async (item?: unknown) => {
-      const uri = sectionElement(item) instanceof ScratchFolder ? dir : (targetUri(item) ?? dir);
+      const uri = targetUri(item) ?? dir;
       await vscode.commands.executeCommand('revealFileInOS', uri);
     }),
   );

@@ -33,3 +33,16 @@ export function orderByRecent<T>(items: readonly T[], recent: readonly string[],
 export function touchRecent(recent: readonly string[], id: string, max = 5): string[] {
   return [id, ...recent.filter((r) => r !== id)].slice(0, max);
 }
+
+/** Short age of a file for the Scratches view: `now`, `5m`, `3h`, `yesterday`, `4d`, `2w`, then the date. */
+export function formatAge(mtime: number, now: number = Date.now()): string {
+  const min = Math.floor(Math.max(0, now - mtime) / 60_000);
+  if (min < 1) return 'now';
+  if (min < 60) return `${min}m`;
+  if (min < 24 * 60) return `${Math.floor(min / 60)}h`;
+  const days = Math.floor(min / (24 * 60));
+  if (days < 2) return 'yesterday';
+  if (days < 7) return `${days}d`;
+  if (days < 35) return `${Math.floor(days / 7)}w`;
+  return new Date(mtime).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}

@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view and more.",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -1081,37 +1081,22 @@
         },
         {
           "command": "stormParity.scratches.delete",
-          "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile",
+          "when": "view == stormParity.scratches && viewItem == scratchFile",
           "group": "inline"
         },
         {
           "command": "stormParity.scratches.rename",
-          "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile",
+          "when": "view == stormParity.scratches && viewItem == scratchFile",
           "group": "1_edit@1"
         },
         {
           "command": "stormParity.scratches.delete",
-          "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile",
+          "when": "view == stormParity.scratches && viewItem == scratchFile",
           "group": "1_edit@2"
         },
         {
           "command": "stormParity.scratches.reveal",
-          "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile",
-          "group": "2_reveal@1"
-        },
-        {
-          "command": "stormParity.scratches.new",
-          "when": "view == stormParity.externalLibraries && viewItem == scratchFolder",
-          "group": "inline"
-        },
-        {
-          "command": "stormParity.scratches.new",
-          "when": "view == stormParity.externalLibraries && viewItem == scratchFolder",
-          "group": "1_new@1"
-        },
-        {
-          "command": "stormParity.scratches.reveal",
-          "when": "view == stormParity.externalLibraries && viewItem == scratchFolder",
+          "when": "view == stormParity.scratches && viewItem == scratchFile",
           "group": "2_reveal@1"
         }
       ],
@@ -1173,6 +1158,13 @@
           "title": "Composer",
           "icon": "media/composer.svg"
         }
+      ],
+      "activitybar": [
+        {
+          "id": "stormParityScratches",
+          "title": "Scratches",
+          "icon": "media/scratches.svg"
+        }
       ]
     },
     "views": {
@@ -1191,14 +1183,16 @@
           "name": "External Libraries",
           "icon": "media/externalLibraries-view.svg",
           "contextualTitle": "External Libraries",
-          "when": "config.stormParity.externalLibraries.enabled && !stormParity.externalLibraries.legacyInstalled"
-        },
+          "when": "config.stormParity.externalLibraries.enabled && !stormParity.externalLibraries.legacyInstalled && (stormParity.externalLibraries.visible || config.stormParity.externalLibraries.visibility == always)"
+        }
+      ],
+      "stormParityScratches": [
         {
           "id": "stormParity.scratches",
           "name": "Scratches",
-          "icon": "$(notebook)",
+          "icon": "media/scratches.svg",
           "contextualTitle": "Scratches",
-          "when": "config.stormParity.scratches.enabled && !stormParity.externalLibraries.active"
+          "when": "config.stormParity.scratches.enabled"
         }
       ]
     },
@@ -1348,6 +1342,20 @@
             "default": true,
             "order": 0,
             "description": "Enable the External Libraries feature (reload required)."
+          },
+          "stormParity.externalLibraries.visibility": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "always"
+            ],
+            "enumDescriptions": [
+              "Show the view in PHP projects only: a composer.json, any .php file, a PhpStorm project, or libraries already added.",
+              "Show the view in every project."
+            ],
+            "default": "auto",
+            "scope": "window",
+            "markdownDescription": "When the **External Libraries** view shows in the Explorer. *Storm: Add External Library...* works either way, and adding a library shows the view."
           },
           "stormParity.externalLibraries.includePaths": {
             "type": "array",

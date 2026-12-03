@@ -10,9 +10,14 @@
   "keybindings": [
     { "command": "stormParity.scratches.new", "key": "ctrl+shift+n", "mac": "cmd+shift+n" }
   ],
+  "viewsContainers": {
+    "activitybar": [
+      { "id": "stormParityScratches", "title": "Scratches", "icon": "media/scratches.svg" }
+    ]
+  },
   "views": {
-    "explorer": [
-      { "id": "stormParity.scratches", "name": "Scratches", "order": 20, "icon": "$(notebook)", "contextualTitle": "Scratches", "when": "config.stormParity.scratches.enabled && !stormParity.externalLibraries.active" }
+    "stormParityScratches": [
+      { "id": "stormParity.scratches", "name": "Scratches", "icon": "media/scratches.svg", "contextualTitle": "Scratches", "when": "config.stormParity.scratches.enabled" }
     ]
   },
   "viewsWelcome": [
@@ -25,13 +30,10 @@
       { "command": "stormParity.scratches.reveal", "when": "view == stormParity.scratches", "group": "more@1" }
     ],
     "view/item/context": [
-      { "command": "stormParity.scratches.delete", "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile", "group": "inline" },
-      { "command": "stormParity.scratches.rename", "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile", "group": "1_edit@1" },
-      { "command": "stormParity.scratches.delete", "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile", "group": "1_edit@2" },
-      { "command": "stormParity.scratches.reveal", "when": "view =~ /^stormParity\\.(scratches|externalLibraries)$/ && viewItem == scratchFile", "group": "2_reveal@1" },
-      { "command": "stormParity.scratches.new", "when": "view == stormParity.externalLibraries && viewItem == scratchFolder", "group": "inline" },
-      { "command": "stormParity.scratches.new", "when": "view == stormParity.externalLibraries && viewItem == scratchFolder", "group": "1_new@1" },
-      { "command": "stormParity.scratches.reveal", "when": "view == stormParity.externalLibraries && viewItem == scratchFolder", "group": "2_reveal@1" }
+      { "command": "stormParity.scratches.delete", "when": "view == stormParity.scratches && viewItem == scratchFile", "group": "inline" },
+      { "command": "stormParity.scratches.rename", "when": "view == stormParity.scratches && viewItem == scratchFile", "group": "1_edit@1" },
+      { "command": "stormParity.scratches.delete", "when": "view == stormParity.scratches && viewItem == scratchFile", "group": "1_edit@2" },
+      { "command": "stormParity.scratches.reveal", "when": "view == stormParity.scratches && viewItem == scratchFile", "group": "2_reveal@1" }
     ],
     "editor/context": [
       { "command": "stormParity.scratches.newFromSelection", "when": "editorHasSelection", "group": "9_cutcopypaste@9" }

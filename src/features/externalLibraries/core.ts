@@ -98,3 +98,20 @@ export function isDirectory(p: string): Promise<boolean> {
     () => false,
   );
 }
+
+export type Visibility = 'auto' | 'always';
+
+export interface ProjectSignals {
+  hasComposer: boolean;
+  hasPhpFiles: boolean;
+  hasPhpStormProject: boolean;
+  libraryCount: number;
+}
+
+/**
+ * Whether the External Libraries view shows: always when set so, otherwise only in PHP projects (composer.json,
+ * any .php file, a PhpStorm project) or where libraries were already added.
+ */
+export function shouldShowView(visibility: Visibility, s: ProjectSignals): boolean {
+  return visibility === 'always' || s.hasComposer || s.hasPhpFiles || s.hasPhpStormProject || s.libraryCount > 0;
+}

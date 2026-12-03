@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
-import { nextScratchName, orderByRecent, touchRecent, validateFileName } from '../features/scratches/names';
+import { formatAge, nextScratchName, orderByRecent, touchRecent, validateFileName } from '../features/scratches/names';
 
 suite('scratches', () => {
   suiteSetup(async () => {
@@ -32,5 +32,18 @@ suite('scratches', () => {
     assert.deepStrictEqual(orderByRecent(langs, ['sql', 'css'], (l) => l), ['sql', 'css', 'php', 'ts']);
     assert.deepStrictEqual(touchRecent(['a', 'b', 'c'], 'c', 3), ['c', 'a', 'b']);
     assert.deepStrictEqual(touchRecent(['a', 'b', 'c'], 'd', 3), ['d', 'a', 'b']);
+  });
+
+  test('formatAge', () => {
+    const now = Date.UTC(2026, 11, 3, 12);
+    const ago = (min: number) => now - min * 60_000;
+    assert.strictEqual(formatAge(now, now), 'now');
+    assert.strictEqual(formatAge(now + 5000, now), 'now');
+    assert.strictEqual(formatAge(ago(5), now), '5m');
+    assert.strictEqual(formatAge(ago(150), now), '2h');
+    assert.strictEqual(formatAge(ago(30 * 60), now), 'yesterday');
+    assert.strictEqual(formatAge(ago(4 * 24 * 60), now), '4d');
+    assert.strictEqual(formatAge(ago(15 * 24 * 60), now), '2w');
+    assert.match(formatAge(ago(90 * 24 * 60), now), /2026/);
   });
 });

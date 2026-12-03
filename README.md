@@ -10,7 +10,8 @@ Language support, debugging, the HTTP client and database tools are left to dedi
 
 | Place | What |
 |---|---|
-| **Explorer** | External Libraries, with the global **Scratches** folder at the end |
+| **Activity Bar** | **Scratches** (pencil-on-page icon, badge = number of scratch files) |
+| **Explorer** | External Libraries (PHP projects) |
 | **Secondary Side Bar** (right, Cmd+Opt+B) | Composer (in projects with a `composer.json`) |
 | **Source Control** | Changelists |
 | **Title bar** | Recent Projects, Checkout Branch, Commit, Run, Debug, Stop, Search Everywhere (see [Title bar toolbar](#title-bar-toolbar)) |
@@ -43,6 +44,7 @@ The title bar always centres the window title and has no left-hand slot for exte
 
 ### External Libraries
 - **PhpStorm Include Paths**: add folders outside the project (WordPress core, shared plugins, SDKs, stubs), browse them in an *External Libraries* view in the Explorer, and have Intelephense index them for completion and Go to Definition. Nothing is written into the project tree.
+- The view shows in PHP projects only: a `composer.json` at a folder root, any `.php` file (outside `vendor` / `node_modules`), a PhpStorm `.idea/php.xml`, or libraries already added. Elsewhere it stays hidden; *Storm: Add External Library...* still works and shows it. Set `stormParity.externalLibraries.visibility` to `always` to show it in every project.
 - **Import from PhpStorm**: reads include paths from `.idea/php.xml`.
 - Formerly the standalone *iExternal Libraries* extension. Existing `iextlibraries.*` settings keep working until you change the list here.
 
@@ -71,7 +73,7 @@ The title bar always centres the window title and has no left-hand slot for exte
 - **Composer**: a Composer view with its own icon in the right Secondary Side Bar (shown in projects with a `composer.json`) with each project's scripts and direct `require` / `require-dev` packages, the installed version from composer.lock, *Check for Package Updates* (`composer outdated`), *Require Package* with live Packagist search, Install, Update, per-package Update / Remove / Open on Packagist. Commands run as tasks; scripts also appear in the Run widget. Set `stormParity.composer.executable` for a custom composer (e.g. `php composer.phar`).
 
 ### Tools
-- **Scratch files**: files in any language, stored outside the project, listed in a **Scratches** folder at the end of the External Libraries view, like PhpStorm's Scratches and Consoles (a standalone Scratches view takes over when External Libraries is off).
+- **Scratch files**: files in any language, stored outside the project, listed in their own **Scratches** view in the Activity Bar, newest first with their age (`5m`, `3h`, `yesterday`). The icon's badge counts the scratch files.
 - **Changelists**: group working-tree changes into named lists in the Source Control view and commit one list at a time.
 - **Local History**: a snapshot on every save, *Put Label*, *Show History*, *Show History for Selection* and restore.
 
