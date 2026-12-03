@@ -41,6 +41,12 @@
   },
   "configuration": {
     "title": "Scratch Files",
-    "properties": {}
+    "properties": {
+      "stormParity.scratches.showBadge": {
+        "type": "boolean",
+        "default": true,
+        "markdownDescription": "Show the number of scratch files as a badge on the Scratches icon in the Activity Bar."
+      }
+    }
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.5
+
+- `stormParity.scratches.showBadge` hides the scratch file count on the Scratches icon.
+
 ## 0.7.4
 
 - **Scratches** moved to its own Activity Bar icon with a badge counting the scratch files. The list is newest first and shows each file's age (`5m`, `3h`, `yesterday`). The Scratches folder is no longer part of the External Libraries view.

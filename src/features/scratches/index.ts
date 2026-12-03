@@ -115,7 +115,8 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   const view = vscode.window.createTreeView(VIEW_ID, { treeDataProvider: provider, showCollapseAll: false });
   const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(dir, '*'));
   const updateBadge = async (): Promise<void> => {
-    const count = (await listScratches(dir)).length;
+    const show = vscode.workspace.getConfiguration('stormParity.scratches').get<boolean>('showBadge', true);
+    const count = show ? (await listScratches(dir)).length : 0;
     view.badge = count ? { value: count, tooltip: `${count} scratch file${count === 1 ? '' : 's'}` } : undefined;
   };
   const refresh = (): void => {
@@ -167,6 +168,9 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     view,
     new vscode.Disposable(() => clearInterval(ageTimer)),
     watcher,
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('stormParity.scratches.showBadge')) void updateBadge();
+    }),
     watcher.onDidCreate(refresh),
     watcher.onDidDelete(refresh),
     watcher.onDidChange(refresh),

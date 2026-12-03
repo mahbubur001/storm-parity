@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view and more.",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -1575,6 +1575,11 @@
             "default": true,
             "order": 0,
             "description": "Enable the Scratch Files feature (reload required)."
+          },
+          "stormParity.scratches.showBadge": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Show the number of scratch files as a badge on the Scratches icon in the Activity Bar."
           }
         }
       },
