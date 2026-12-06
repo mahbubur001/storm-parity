@@ -1,0 +1,36 @@
+{
+  "commands": [
+    { "command": "stormParity.phpGenerate.generate", "title": "Generate (PHP)...", "category": "Storm" },
+    { "command": "stormParity.phpGenerate.constructor", "title": "Generate Constructor...", "category": "Storm" },
+    { "command": "stormParity.phpGenerate.getters", "title": "Generate Getters...", "category": "Storm" },
+    { "command": "stormParity.phpGenerate.setters", "title": "Generate Setters...", "category": "Storm" },
+    { "command": "stormParity.phpGenerate.gettersAndSetters", "title": "Generate Getters and Setters...", "category": "Storm" },
+    { "command": "stormParity.phpGenerate.phpDoc", "title": "Generate PHPDoc Blocks...", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.phpGenerate.generate", "key": "alt+insert", "mac": "cmd+n", "when": "editorTextFocus && editorLangId == php && !editorReadonly" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.phpGenerate.generate", "when": "editorLangId == php" },
+      { "command": "stormParity.phpGenerate.constructor", "when": "editorLangId == php" },
+      { "command": "stormParity.phpGenerate.getters", "when": "editorLangId == php" },
+      { "command": "stormParity.phpGenerate.setters", "when": "editorLangId == php" },
+      { "command": "stormParity.phpGenerate.gettersAndSetters", "when": "editorLangId == php" },
+      { "command": "stormParity.phpGenerate.phpDoc", "when": "editorLangId == php" }
+    ],
+    "editor/context": [
+      { "command": "stormParity.phpGenerate.generate", "when": "editorLangId == php", "group": "1_modification@91" }
+    ]
+  },
+  "configuration": {
+    "title": "PHP Generate",
+    "properties": {
+      "stormParity.phpGenerate.fluentSetters": {
+        "type": "boolean",
+        "default": false,
+        "description": "Generated setters return $this (return type static), like PhpStorm's fluent setters option."
+      }
+    }
+  }
+}

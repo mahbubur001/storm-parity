@@ -1,0 +1,18 @@
+{
+  "commands": [
+    { "command": "stormParity.contexts.save", "title": "Save Context...", "category": "Storm" },
+    { "command": "stormParity.contexts.load", "title": "Load Context...", "category": "Storm" },
+    { "command": "stormParity.contexts.clear", "title": "Clear Context (Close Editors)", "category": "Storm" },
+    { "command": "stormParity.contexts.delete", "title": "Delete Saved Context...", "category": "Storm" }
+  ],
+  "configuration": {
+    "title": "Tasks & Contexts",
+    "properties": {
+      "stormParity.contexts.restoreOnBranchSwitch": {
+        "type": "boolean",
+        "default": true,
+        "description": "Remember the open editors of each Git branch and bring them back when the branch is checked out again (PhpStorm's \"Restore workspace on branch switching\")."
+      }
+    }
+  }
+}

@@ -24,6 +24,11 @@ import * as completeStatement from './completeStatement';
 import * as unwrap from './unwrap';
 import * as newPhpClass from './newPhpClass';
 import * as markdown from './markdown';
+import * as moveStatement from './moveStatement';
+import * as updateProject from './updateProject';
+import * as phpGenerate from './phpGenerate';
+import * as contexts from './contexts';
+import * as appearance from './appearance';
 
 interface Feature {
   id: string;
@@ -57,6 +62,11 @@ const features: Feature[] = [
   { id: 'unwrap', activate: unwrap.activate },
   { id: 'newPhpClass', activate: newPhpClass.activate },
   { id: 'markdown', activate: markdown.activate },
+  { id: 'moveStatement', activate: moveStatement.activate },
+  { id: 'updateProject', activate: updateProject.activate },
+  { id: 'phpGenerate', activate: phpGenerate.activate },
+  { id: 'contexts', activate: contexts.activate },
+  { id: 'appearance', activate: appearance.activate },
 ];
 
 export async function activateFeatures(ctx: vscode.ExtensionContext): Promise<void> {

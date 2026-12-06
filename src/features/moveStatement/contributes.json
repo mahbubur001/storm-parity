@@ -1,0 +1,20 @@
+{
+  "commands": [
+    { "command": "stormParity.moveStatement.up", "title": "Move Statement Up", "category": "Storm" },
+    { "command": "stormParity.moveStatement.down", "title": "Move Statement Down", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.moveStatement.up", "key": "ctrl+shift+up", "mac": "cmd+shift+up", "when": "editorTextFocus && !editorReadonly && !inChatInput" },
+    { "command": "stormParity.moveStatement.down", "key": "ctrl+shift+down", "mac": "cmd+shift+down", "when": "editorTextFocus && !editorReadonly && !inChatInput" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.moveStatement.up", "when": "editorIsOpen && !editorReadonly" },
+      { "command": "stormParity.moveStatement.down", "when": "editorIsOpen && !editorReadonly" }
+    ]
+  },
+  "configuration": {
+    "title": "Move Statement",
+    "properties": {}
+  }
+}

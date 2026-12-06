@@ -1,0 +1,33 @@
+{
+  "commands": [
+    { "command": "stormParity.updateProject.update", "title": "Update Project...", "category": "Storm", "icon": "$(repo-pull)" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.updateProject.update", "key": "ctrl+t", "mac": "cmd+t", "when": "!terminalFocus && gitOpenRepositoryCount != 0" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.updateProject.update", "when": "gitOpenRepositoryCount != 0" }
+    ],
+    "scm/title": [
+      { "command": "stormParity.updateProject.update", "when": "scmProvider == git", "group": "navigation@-1" }
+    ]
+  },
+  "configuration": {
+    "title": "Update Project",
+    "properties": {
+      "stormParity.updateProject.strategy": {
+        "type": "string",
+        "enum": ["ask", "merge", "rebase"],
+        "enumDescriptions": ["Ask every time", "Merge incoming changes into the current branch", "Rebase the current branch on top of incoming changes"],
+        "default": "ask",
+        "description": "Update type used by Update Project."
+      },
+      "stormParity.updateProject.autoStash": {
+        "type": "boolean",
+        "default": true,
+        "description": "Stash local changes before the update and restore them after (PhpStorm's \"Clean working tree before update: Using Stash\")."
+      }
+    }
+  }
+}

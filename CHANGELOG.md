@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- **Move Statement Up / Down** (Cmd+Shift+Up / Down): moves statements, whole blocks with their `else` / `catch` chain, methods with their doc comment and array elements past their neighbour, inside the enclosing block.
+- **Update Project** (Cmd+T): fetch, then merge or rebase every repository onto its upstream with local changes stashed; *View Files* diffs what changed.
+- **Generate for PHP** (Cmd+N): Constructor, Getters, Setters, Getters and Setters, PHPDoc Blocks. `stormParity.phpGenerate.fluentSetters`.
+- **Changelist commit checks**: reformat (changed lines or whole files), optimize imports, analyze code and a task to run before a changelist commit (*Before Commit Checks...*).
+- **Tasks & Contexts**: save and load named sets of open editors; each Git branch gets its editors back when checked out again.
+- **Xdebug listening** toggle next to the Run widget and in the title bar toolbar.
+- **View Mode**: Presentation Mode, Distraction Free Mode, Full Screen and Centered Layout.
+
 ## 0.9.0
 
 - **Markdown**, PhpStorm style (`stormParity.markdown.*`), replacing Markdown All in One, markdownlint and Markdown Mermaid:

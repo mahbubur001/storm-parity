@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { GitAPI, GitRepository, findRepository, getGitApi, isInside, toRepoPath } from '../../util/git';
+import { editChecks, runCommitChecks } from './checks';
 import { COMMIT_ACTIVE_COMMAND, OPEN_CHANGE_COMMAND, RepoChangelists } from './repo';
 import { Changelist } from './store';
 
@@ -188,6 +189,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
       void vscode.window.showWarningMessage('Storm: commit message cannot be empty.');
       return;
     }
+    if (!(await runCommitChecks(c.root, c.entriesOf(list.id)))) return;
     const summary = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.SourceControl, title: `Committing ${list.name}` },
       () => c.commit(list, message),
@@ -324,6 +326,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
     const r = await resolveList(arg, 'Changelist to commit');
     if (r) await commitList(r[0], r[1], { fromInput: false, push: false });
   });
+
+  register(cmd('commitOptions'), editChecks);
 
   register(cmd('commitAndPush'), async (arg) => {
     const r = await resolveList(arg, 'Changelist to commit and push');

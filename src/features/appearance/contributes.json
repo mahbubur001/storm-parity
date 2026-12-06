@@ -1,0 +1,28 @@
+{
+  "commands": [
+    { "command": "stormParity.appearance.viewMode", "title": "View Mode...", "category": "Storm" },
+    { "command": "stormParity.appearance.togglePresentation", "title": "Toggle Presentation Mode", "category": "Storm" },
+    { "command": "stormParity.appearance.exitPresentation", "title": "Exit Presentation Mode", "category": "Storm" },
+    { "command": "stormParity.appearance.toggleDistractionFree", "title": "Toggle Distraction Free Mode", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.appearance.exitPresentation", "key": "escape escape", "when": "stormParity.appearance.presenting" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.appearance.exitPresentation", "when": "stormParity.appearance.presenting" }
+    ]
+  },
+  "configuration": {
+    "title": "View Mode",
+    "properties": {
+      "stormParity.appearance.presentationZoom": {
+        "type": "number",
+        "default": 3,
+        "minimum": 0,
+        "maximum": 8,
+        "description": "How many zoom steps Presentation Mode adds (each step is about 20% larger)."
+      }
+    }
+  }
+}

@@ -48,3 +48,8 @@ export function parseTarget(value: unknown): RunTarget | undefined {
   const opt = (x: unknown) => (typeof x === 'string' && x ? x : undefined);
   return { kind: v.kind, name: v.name, folder: opt(v.folder), source: opt(v.source) };
 }
+
+/** A PHP Debug "Listen for Xdebug" configuration: a php launch without a program to run. */
+export function isXdebugListen(config: { type?: unknown; request?: unknown; program?: unknown } | undefined): boolean {
+  return !!config && config.type === 'php' && config.request === 'launch' && !config.program;
+}

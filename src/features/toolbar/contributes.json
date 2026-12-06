@@ -38,8 +38,18 @@
         "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.running"
       },
       {
-        "command": "stormParity.searchEverywhere.open",
+        "command": "stormParity.run.startXdebug",
         "group": "navigation@7",
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
+      },
+      {
+        "command": "stormParity.run.stopXdebug",
+        "group": "navigation@7",
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
+      },
+      {
+        "command": "stormParity.searchEverywhere.open",
+        "group": "navigation@8",
         "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showSearch && config.stormParity.searchEverywhere.enabled"
       }
     ]

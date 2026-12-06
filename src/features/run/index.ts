@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { canDebug, launchTargets, parseTarget, sameTarget, type RunTarget } from './core';
+import { activateXdebug } from './xdebug';
 
 const SELECTED_KEY = 'stormParity.run.selected';
 const CMD = 'stormParity.run';
@@ -192,4 +193,5 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.debug.onDidChangeActiveDebugSession(render),
   );
   render();
+  activateXdebug(ctx);
 }

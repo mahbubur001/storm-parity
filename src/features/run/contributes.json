@@ -5,8 +5,17 @@
     { "command": "stormParity.run.debug", "title": "Debug Selected Configuration", "category": "Storm", "icon": "$(debug-alt)" },
     { "command": "stormParity.run.runAny", "title": "Run...", "category": "Storm" },
     { "command": "stormParity.run.debugAny", "title": "Debug...", "category": "Storm" },
-    { "command": "stormParity.run.stop", "title": "Stop", "category": "Storm", "icon": "$(debug-stop)" }
+    { "command": "stormParity.run.stop", "title": "Stop", "category": "Storm", "icon": "$(debug-stop)" },
+    { "command": "stormParity.run.toggleXdebug", "title": "Start / Stop Listening for PHP Debug Connections", "category": "Storm" },
+    { "command": "stormParity.run.startXdebug", "title": "Start Listening for PHP Debug Connections", "category": "Storm", "icon": "$(debug-disconnect)" },
+    { "command": "stormParity.run.stopXdebug", "title": "Stop Listening for PHP Debug Connections", "category": "Storm", "icon": "$(call-incoming)" }
   ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.run.startXdebug", "when": "!stormParity.run.xdebugListening" },
+      { "command": "stormParity.run.stopXdebug", "when": "stormParity.run.xdebugListening" }
+    ]
+  },
   "keybindings": [
     { "command": "stormParity.run.runAny", "key": "alt+shift+f10", "mac": "ctrl+alt+r" },
     { "command": "stormParity.run.debugAny", "key": "alt+shift+f9", "mac": "ctrl+alt+d" },
@@ -14,6 +23,17 @@
   ],
   "configuration": {
     "title": "Run Widget",
-    "properties": {}
+    "properties": {
+      "stormParity.run.showXdebugToggle": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget (needs the PHP Debug extension)."
+      },
+      "stormParity.run.xdebugPort": {
+        "type": "number",
+        "default": 9003,
+        "description": "Port to listen on when launch.json has no \"Listen for Xdebug\" configuration."
+      }
+    }
   }
 }

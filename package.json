@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -74,6 +74,26 @@
   "contributes": {
     "commands": [
       {
+        "command": "stormParity.appearance.viewMode",
+        "title": "View Mode...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.appearance.togglePresentation",
+        "title": "Toggle Presentation Mode",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.appearance.exitPresentation",
+        "title": "Exit Presentation Mode",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.appearance.toggleDistractionFree",
+        "title": "Toggle Distraction Free Mode",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.changelists.new",
         "title": "New Changelist...",
         "category": "Storm",
@@ -127,6 +147,12 @@
         "title": "Commit Active Changelist",
         "category": "Storm",
         "icon": "$(check)"
+      },
+      {
+        "command": "stormParity.changelists.commitOptions",
+        "title": "Before Commit Checks...",
+        "category": "Storm",
+        "icon": "$(settings-gear)"
       },
       {
         "command": "stormParity.changelists.refresh",
@@ -236,6 +262,26 @@
         "title": "Open composer.json",
         "category": "Storm",
         "icon": "$(go-to-file)"
+      },
+      {
+        "command": "stormParity.contexts.save",
+        "title": "Save Context...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.contexts.load",
+        "title": "Load Context...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.contexts.clear",
+        "title": "Clear Context (Close Editors)",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.contexts.delete",
+        "title": "Delete Saved Context...",
+        "category": "Storm"
       },
       {
         "command": "stormParity.copyReference.copyReference",
@@ -532,6 +578,16 @@
         "category": "Storm"
       },
       {
+        "command": "stormParity.moveStatement.up",
+        "title": "Move Statement Up",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.moveStatement.down",
+        "title": "Move Statement Down",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.newPhpClass.create",
         "title": "New PHP Class...",
         "category": "Storm",
@@ -548,6 +604,36 @@
         "title": "Open Recent Project (Ask Where)",
         "category": "Storm",
         "icon": "$(history)"
+      },
+      {
+        "command": "stormParity.phpGenerate.generate",
+        "title": "Generate (PHP)...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.phpGenerate.constructor",
+        "title": "Generate Constructor...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.phpGenerate.getters",
+        "title": "Generate Getters...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.phpGenerate.setters",
+        "title": "Generate Setters...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.phpGenerate.gettersAndSetters",
+        "title": "Generate Getters and Setters...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.phpGenerate.phpDoc",
+        "title": "Generate PHPDoc Blocks...",
+        "category": "Storm"
       },
       {
         "command": "stormParity.projectColor.set",
@@ -616,6 +702,23 @@
         "title": "Stop",
         "category": "Storm",
         "icon": "$(debug-stop)"
+      },
+      {
+        "command": "stormParity.run.toggleXdebug",
+        "title": "Start / Stop Listening for PHP Debug Connections",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.run.startXdebug",
+        "title": "Start Listening for PHP Debug Connections",
+        "category": "Storm",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "stormParity.run.stopXdebug",
+        "title": "Stop Listening for PHP Debug Connections",
+        "category": "Storm",
+        "icon": "$(call-incoming)"
       },
       {
         "command": "stormParity.scratches.new",
@@ -746,9 +849,20 @@
         "command": "stormParity.unwrap.unwrap",
         "title": "Unwrap / Remove...",
         "category": "Storm"
+      },
+      {
+        "command": "stormParity.updateProject.update",
+        "title": "Update Project...",
+        "category": "Storm",
+        "icon": "$(repo-pull)"
       }
     ],
     "keybindings": [
+      {
+        "command": "stormParity.appearance.exitPresentation",
+        "key": "escape escape",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.appearance.enabled && (stormParity.appearance.presenting))"
+      },
       {
         "command": "stormParity.changelists.moveFiles",
         "mac": "alt+shift+m",
@@ -831,6 +945,18 @@
         "when": "config.stormParity.keymap.enabled && (config.stormParity.markdown.enabled && (editorTextFocus && editorLangId == markdown && !editorReadonly && stormParity.markdown.tab && !suggestWidgetVisible && !inlineSuggestionVisible && !inlineEditIsVisible && !editorHasMultipleSelections && !inSnippetMode && !editorTabMovesFocus))"
       },
       {
+        "command": "stormParity.moveStatement.up",
+        "key": "ctrl+shift+up",
+        "mac": "cmd+shift+up",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.moveStatement.enabled && (editorTextFocus && !editorReadonly && !inChatInput))"
+      },
+      {
+        "command": "stormParity.moveStatement.down",
+        "key": "ctrl+shift+down",
+        "mac": "cmd+shift+down",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.moveStatement.enabled && (editorTextFocus && !editorReadonly && !inChatInput))"
+      },
+      {
         "command": "stormParity.openFolder.openFolder",
         "mac": "cmd+o",
         "key": "ctrl+k ctrl+o",
@@ -841,6 +967,12 @@
         "mac": "ctrl+r",
         "key": "ctrl+r",
         "when": "config.stormParity.keymap.enabled && (config.stormParity.openFolder.enabled)"
+      },
+      {
+        "command": "stormParity.phpGenerate.generate",
+        "key": "alt+insert",
+        "mac": "cmd+n",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.phpGenerate.enabled && (editorTextFocus && editorLangId == php && !editorReadonly))"
       },
       {
         "command": "stormParity.recentLocations.show",
@@ -985,6 +1117,12 @@
         "key": "ctrl+shift+delete",
         "mac": "cmd+shift+backspace",
         "when": "config.stormParity.keymap.enabled && (config.stormParity.unwrap.enabled && (editorTextFocus && !editorReadonly && !inSearchEditor))"
+      },
+      {
+        "command": "stormParity.updateProject.update",
+        "key": "ctrl+t",
+        "mac": "cmd+t",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.updateProject.enabled && (!terminalFocus && gitOpenRepositoryCount != 0))"
       }
     ],
     "submenus": [
@@ -1005,6 +1143,10 @@
     ],
     "menus": {
       "commandPalette": [
+        {
+          "command": "stormParity.appearance.exitPresentation",
+          "when": "stormParity.appearance.presenting"
+        },
         {
           "command": "stormParity.changelists.openChange",
           "when": "false"
@@ -1238,8 +1380,40 @@
           "when": "editorLangId == markdown"
         },
         {
+          "command": "stormParity.moveStatement.up",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "stormParity.moveStatement.down",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
           "command": "stormParity.newPhpClass.create",
           "when": "workspaceFolderCount > 0"
+        },
+        {
+          "command": "stormParity.phpGenerate.generate",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "stormParity.phpGenerate.constructor",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "stormParity.phpGenerate.getters",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "stormParity.phpGenerate.setters",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "stormParity.phpGenerate.gettersAndSetters",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "stormParity.phpGenerate.phpDoc",
+          "when": "editorLangId == php"
         },
         {
           "command": "stormParity.projectTree.showRootPath",
@@ -1252,6 +1426,14 @@
         {
           "command": "stormParity.recentLocations.toggleChangedOnly",
           "when": "false"
+        },
+        {
+          "command": "stormParity.run.startXdebug",
+          "when": "!stormParity.run.xdebugListening"
+        },
+        {
+          "command": "stormParity.run.stopXdebug",
+          "when": "stormParity.run.xdebugListening"
         },
         {
           "command": "stormParity.surroundWith.surround",
@@ -1308,12 +1490,21 @@
         {
           "command": "stormParity.unwrap.unwrap",
           "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "stormParity.updateProject.update",
+          "when": "gitOpenRepositoryCount != 0"
         }
       ],
       "scm/title": [
         {
           "command": "stormParity.changelists.commitActive",
           "group": "navigation@1",
+          "when": "scmProvider == stormParity.changelists"
+        },
+        {
+          "command": "stormParity.changelists.commitOptions",
+          "group": "navigation@4",
           "when": "scmProvider == stormParity.changelists"
         },
         {
@@ -1325,6 +1516,11 @@
           "command": "stormParity.changelists.refresh",
           "group": "navigation@3",
           "when": "scmProvider == stormParity.changelists"
+        },
+        {
+          "command": "stormParity.updateProject.update",
+          "when": "scmProvider == git",
+          "group": "navigation@-1"
         }
       ],
       "scm/resourceGroup/context": [
@@ -1428,6 +1624,11 @@
           "submenu": "stormParity.markdown.contextMenu",
           "when": "editorLangId == markdown",
           "group": "1_modification@90"
+        },
+        {
+          "command": "stormParity.phpGenerate.generate",
+          "when": "editorLangId == php",
+          "group": "1_modification@91"
         },
         {
           "command": "stormParity.scratches.newFromSelection",
@@ -1698,8 +1899,18 @@
           "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.running"
         },
         {
-          "command": "stormParity.searchEverywhere.open",
+          "command": "stormParity.run.startXdebug",
           "group": "navigation@7",
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
+        },
+        {
+          "command": "stormParity.run.stopXdebug",
+          "group": "navigation@7",
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
+        },
+        {
+          "command": "stormParity.searchEverywhere.open",
+          "group": "navigation@8",
           "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showSearch && config.stormParity.searchEverywhere.enabled"
         }
       ],
@@ -1887,8 +2098,27 @@
         }
       },
       {
-        "title": "Changelists",
+        "title": "View Mode",
         "order": 10,
+        "properties": {
+          "stormParity.appearance.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the View Mode feature (reload required)."
+          },
+          "stormParity.appearance.presentationZoom": {
+            "type": "number",
+            "default": 3,
+            "minimum": 0,
+            "maximum": 8,
+            "description": "How many zoom steps Presentation Mode adds (each step is about 20% larger)."
+          }
+        }
+      },
+      {
+        "title": "Changelists",
+        "order": 11,
         "properties": {
           "stormParity.changelists.enabled": {
             "type": "boolean",
@@ -1906,6 +2136,36 @@
             "default": false,
             "description": "Make a newly created changelist the active one."
           },
+          "stormParity.changelists.beforeCommit.reformat": {
+            "type": "string",
+            "enum": [
+              "off",
+              "changedLines",
+              "wholeFile"
+            ],
+            "enumDescriptions": [
+              "Don't reformat",
+              "Reformat only the changed lines (PhpStorm's \"only VCS changed text\")",
+              "Reformat the whole files"
+            ],
+            "default": "off",
+            "description": "Reformat the files of a changelist before committing it."
+          },
+          "stormParity.changelists.beforeCommit.optimizeImports": {
+            "type": "boolean",
+            "default": false,
+            "description": "Organize imports in the files of a changelist before committing it."
+          },
+          "stormParity.changelists.beforeCommit.analyze": {
+            "type": "boolean",
+            "default": true,
+            "description": "Before committing a changelist, warn when its files have errors or warnings (PhpStorm's Analyze code)."
+          },
+          "stormParity.changelists.beforeCommit.task": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Task (tasks.json, npm or composer scripts) that must succeed before a changelist is committed, e.g. `test`. Empty: none."
+          },
           "stormParity.changelists.showCount": {
             "type": "boolean",
             "default": false,
@@ -1915,7 +2175,7 @@
       },
       {
         "title": "Clipboard History",
-        "order": 11,
+        "order": 12,
         "properties": {
           "stormParity.clipboardHistory.enabled": {
             "type": "boolean",
@@ -1939,7 +2199,7 @@
       },
       {
         "title": "compareClipboard",
-        "order": 12,
+        "order": 13,
         "properties": {
           "stormParity.compareClipboard.enabled": {
             "type": "boolean",
@@ -1951,7 +2211,7 @@
       },
       {
         "title": "Complete Current Statement",
-        "order": 13,
+        "order": 14,
         "properties": {
           "stormParity.completeStatement.enabled": {
             "type": "boolean",
@@ -1963,7 +2223,7 @@
       },
       {
         "title": "Composer",
-        "order": 14,
+        "order": 15,
         "properties": {
           "stormParity.composer.enabled": {
             "type": "boolean",
@@ -1979,8 +2239,25 @@
         }
       },
       {
+        "title": "Tasks & Contexts",
+        "order": 16,
+        "properties": {
+          "stormParity.contexts.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Tasks & Contexts feature (reload required)."
+          },
+          "stormParity.contexts.restoreOnBranchSwitch": {
+            "type": "boolean",
+            "default": true,
+            "description": "Remember the open editors of each Git branch and bring them back when the branch is checked out again (PhpStorm's \"Restore workspace on branch switching\")."
+          }
+        }
+      },
+      {
         "title": "copyReference",
-        "order": 15,
+        "order": 17,
         "properties": {
           "stormParity.copyReference.enabled": {
             "type": "boolean",
@@ -1992,7 +2269,7 @@
       },
       {
         "title": "External Libraries",
-        "order": 16,
+        "order": 18,
         "properties": {
           "stormParity.externalLibraries.enabled": {
             "type": "boolean",
@@ -2033,7 +2310,7 @@
       },
       {
         "title": "Local History",
-        "order": 17,
+        "order": 19,
         "properties": {
           "stormParity.localHistory.enabled": {
             "type": "boolean",
@@ -2074,7 +2351,7 @@
       },
       {
         "title": "Markdown",
-        "order": 18,
+        "order": 20,
         "properties": {
           "stormParity.markdown.enabled": {
             "type": "boolean",
@@ -2120,8 +2397,20 @@
         }
       },
       {
+        "title": "Move Statement",
+        "order": 21,
+        "properties": {
+          "stormParity.moveStatement.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Move Statement feature (reload required)."
+          }
+        }
+      },
+      {
         "title": "New PHP Class",
-        "order": 19,
+        "order": 22,
         "properties": {
           "stormParity.newPhpClass.enabled": {
             "type": "boolean",
@@ -2138,7 +2427,7 @@
       },
       {
         "title": "Open Folder",
-        "order": 20,
+        "order": 23,
         "properties": {
           "stormParity.openFolder.enabled": {
             "type": "boolean",
@@ -2165,8 +2454,25 @@
         }
       },
       {
+        "title": "PHP Generate",
+        "order": 24,
+        "properties": {
+          "stormParity.phpGenerate.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the PHP Generate feature (reload required)."
+          },
+          "stormParity.phpGenerate.fluentSetters": {
+            "type": "boolean",
+            "default": false,
+            "description": "Generated setters return $this (return type static), like PhpStorm's fluent setters option."
+          }
+        }
+      },
+      {
         "title": "PHP Include Navigation",
-        "order": 21,
+        "order": 25,
         "properties": {
           "stormParity.phpIncludes.enabled": {
             "type": "boolean",
@@ -2178,7 +2484,7 @@
       },
       {
         "title": "Postfix Completion (PHP)",
-        "order": 22,
+        "order": 26,
         "properties": {
           "stormParity.postfix.enabled": {
             "type": "boolean",
@@ -2190,7 +2496,7 @@
       },
       {
         "title": "Project Color",
-        "order": 23,
+        "order": 27,
         "properties": {
           "stormParity.projectColor.enabled": {
             "type": "boolean",
@@ -2207,7 +2513,7 @@
       },
       {
         "title": "Project Tree",
-        "order": 24,
+        "order": 28,
         "properties": {
           "stormParity.projectTree.enabled": {
             "type": "boolean",
@@ -2251,7 +2557,7 @@
       },
       {
         "title": "Recent Locations",
-        "order": 25,
+        "order": 29,
         "properties": {
           "stormParity.recentLocations.enabled": {
             "type": "boolean",
@@ -2277,19 +2583,29 @@
       },
       {
         "title": "Run Widget",
-        "order": 26,
+        "order": 30,
         "properties": {
           "stormParity.run.enabled": {
             "type": "boolean",
             "default": true,
             "order": 0,
             "description": "Enable the Run Widget feature (reload required)."
+          },
+          "stormParity.run.showXdebugToggle": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget (needs the PHP Debug extension)."
+          },
+          "stormParity.run.xdebugPort": {
+            "type": "number",
+            "default": 9003,
+            "description": "Port to listen on when launch.json has no \"Listen for Xdebug\" configuration."
           }
         }
       },
       {
         "title": "Scratch Files",
-        "order": 27,
+        "order": 31,
         "properties": {
           "stormParity.scratches.enabled": {
             "type": "boolean",
@@ -2306,7 +2622,7 @@
       },
       {
         "title": "searchEverywhere",
-        "order": 28,
+        "order": 32,
         "properties": {
           "stormParity.searchEverywhere.enabled": {
             "type": "boolean",
@@ -2318,7 +2634,7 @@
       },
       {
         "title": "Select In",
-        "order": 29,
+        "order": 33,
         "properties": {
           "stormParity.selectIn.enabled": {
             "type": "boolean",
@@ -2330,7 +2646,7 @@
       },
       {
         "title": "Surround With",
-        "order": 30,
+        "order": 34,
         "properties": {
           "stormParity.surroundWith.enabled": {
             "type": "boolean",
@@ -2342,7 +2658,7 @@
       },
       {
         "title": "Terminal",
-        "order": 31,
+        "order": 35,
         "properties": {
           "stormParity.terminal.enabled": {
             "type": "boolean",
@@ -2359,7 +2675,7 @@
       },
       {
         "title": "toggleCase",
-        "order": 32,
+        "order": 36,
         "properties": {
           "stormParity.toggleCase.enabled": {
             "type": "boolean",
@@ -2371,7 +2687,7 @@
       },
       {
         "title": "Title Bar Toolbar",
-        "order": 33,
+        "order": 37,
         "properties": {
           "stormParity.toolbar.enabled": {
             "type": "boolean",
@@ -2419,13 +2735,45 @@
       },
       {
         "title": "Unwrap / Remove",
-        "order": 34,
+        "order": 38,
         "properties": {
           "stormParity.unwrap.enabled": {
             "type": "boolean",
             "default": true,
             "order": 0,
             "description": "Enable the Unwrap / Remove feature (reload required)."
+          }
+        }
+      },
+      {
+        "title": "Update Project",
+        "order": 39,
+        "properties": {
+          "stormParity.updateProject.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Update Project feature (reload required)."
+          },
+          "stormParity.updateProject.strategy": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "merge",
+              "rebase"
+            ],
+            "enumDescriptions": [
+              "Ask every time",
+              "Merge incoming changes into the current branch",
+              "Rebase the current branch on top of incoming changes"
+            ],
+            "default": "ask",
+            "description": "Update type used by Update Project."
+          },
+          "stormParity.updateProject.autoStash": {
+            "type": "boolean",
+            "default": true,
+            "description": "Stash local changes before the update and restore them after (PhpStorm's \"Clean working tree before update: Using Stash\")."
           }
         }
       }

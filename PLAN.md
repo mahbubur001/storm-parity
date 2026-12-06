@@ -88,14 +88,17 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` �
 - No floating selection toolbar (no editor overlays in the API): title bar buttons + context menu + keys instead. Gutter icons can't be clicked, so Run in Terminal is a CodeLens; the preview can't run extension commands, so no Run button there.
 - Mermaid: `markdown.markdownItPlugins` turns ```mermaid fences into `.storm-mermaid` divs; `media/markdown-preview.js` loads `dist/mermaid.min.js` (copied by esbuild.mjs) only when one is on the page.
 
+### Phase 11: backlog sweep (done 2026-12-06, 0.10.0)
+1. **Move Statement Up/Down**: lines of the enclosing block split into units (statements, blocks + else/catch chains, members + doc comments, blank lines); masked code from Unwrap. HTML / `<?php` lines are fixed: nothing moves across them.
+2. **Update Project**: `git fetch --all --prune` then `merge --no-edit` / `rebase` onto `@{u}` with `--autostash`.
+3. **Generate for PHP**: constructor, getters/setters, PHPDoc. Intelephense covers implement/override methods, so those stay out.
+4. **Commit checks** for changelists: reformat (changed lines via `git diff -U0` + range formatting), organize imports, diagnostics, a task.
+5. **Tasks & Contexts**: open text editors per named context and per branch (workspaceState).
+6. **Xdebug listen toggle**: PHP Debug's listen configuration as a status bar / toolbar toggle.
+7. **View Mode**: Presentation (Zen + zoom), Distraction Free (Zen), Full Screen, Centered Layout. Ctrl+` (PhpStorm's Quick Switch Scheme) stays VS Code's terminal toggle.
+
 ## Backlog (to evaluate)
-- Distraction-free / presentation mode presets.
-- Move Statement Up/Down (whole blocks/methods, Cmd+Shift+Up/Down).
-- Generate menu for PHP (constructor, getters/setters, PHPDoc); check Intelephense overlap first.
-- Changelist commit checks (reformat / organize imports / run a task before commit).
-- Update Project (Cmd+T): fetch + pull with merge/rebase and auto-stash.
-- Tasks & Contexts: open editors saved per branch.
-- Xdebug listen toggle in the Run widget.
+- Nothing queued.
 
 ## Order of work
 Phase 0 → Phase 1 (ship and use daily) → pick Phase 2/3 items by annoyance, one PR-sized feature at a time.

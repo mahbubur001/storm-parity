@@ -10,6 +10,7 @@
     { "command": "stormParity.changelists.commit", "title": "Commit Changelist...", "category": "Storm", "icon": "$(check)" },
     { "command": "stormParity.changelists.commitAndPush", "title": "Commit and Push Changelist...", "category": "Storm" },
     { "command": "stormParity.changelists.commitActive", "title": "Commit Active Changelist", "category": "Storm", "icon": "$(check)" },
+    { "command": "stormParity.changelists.commitOptions", "title": "Before Commit Checks...", "category": "Storm", "icon": "$(settings-gear)" },
     { "command": "stormParity.changelists.refresh", "title": "Refresh Changelists", "category": "Storm", "icon": "$(refresh)" },
     { "command": "stormParity.changelists.openChange", "title": "Open Changes", "category": "Storm", "icon": "$(compare-changes)" },
     { "command": "stormParity.changelists.openFile", "title": "Open File", "category": "Storm", "icon": "$(go-to-file)" }
@@ -29,6 +30,7 @@
     ],
     "scm/title": [
       { "command": "stormParity.changelists.commitActive", "group": "navigation@1", "when": "scmProvider == stormParity.changelists" },
+      { "command": "stormParity.changelists.commitOptions", "group": "navigation@4", "when": "scmProvider == stormParity.changelists" },
       { "command": "stormParity.changelists.new", "group": "navigation@2", "when": "scmProvider == stormParity.changelists" },
       { "command": "stormParity.changelists.refresh", "group": "navigation@3", "when": "scmProvider == stormParity.changelists" }
     ],
@@ -63,6 +65,28 @@
         "type": "boolean",
         "default": false,
         "description": "Make a newly created changelist the active one."
+      },
+      "stormParity.changelists.beforeCommit.reformat": {
+        "type": "string",
+        "enum": ["off", "changedLines", "wholeFile"],
+        "enumDescriptions": ["Don't reformat", "Reformat only the changed lines (PhpStorm's \"only VCS changed text\")", "Reformat the whole files"],
+        "default": "off",
+        "description": "Reformat the files of a changelist before committing it."
+      },
+      "stormParity.changelists.beforeCommit.optimizeImports": {
+        "type": "boolean",
+        "default": false,
+        "description": "Organize imports in the files of a changelist before committing it."
+      },
+      "stormParity.changelists.beforeCommit.analyze": {
+        "type": "boolean",
+        "default": true,
+        "description": "Before committing a changelist, warn when its files have errors or warnings (PhpStorm's Analyze code)."
+      },
+      "stormParity.changelists.beforeCommit.task": {
+        "type": "string",
+        "default": "",
+        "markdownDescription": "Task (tasks.json, npm or composer scripts) that must succeed before a changelist is committed, e.g. `test`. Empty: none."
       },
       "stormParity.changelists.showCount": {
         "type": "boolean",

@@ -67,10 +67,12 @@ The title bar always centres the window title and has no left-hand slot for exte
 - **Toggle Case / Cycle Case**: lower and UPPER, or cycle camelCase, snake_case, kebab-case, PascalCase, SCREAMING_SNAKE.
 - **Unwrap / Remove** (Cmd+Shift+Backspace): the reverse of Surround With. Removes the `if`, `else`, loop, `try` or `do / while` around the caret and keeps its body re-indented, or removes just an `else` / `elseif` / `catch` branch. With several choices, a picker lists them innermost first and highlights the code each one touches. PHP, JavaScript / TypeScript, Java, C, C++ and C#.
 - **Complete Current Statement** (Cmd+Shift+Enter): finishes the caret line and moves to the next one. Closes open parentheses, brackets and strings, then adds `;`, a `{ }` block (after `if (...)`, `foreach (...)`, `else`, `try`, functions, classes, closures) or a `:` after `case`. Trailing comments stay after the `;`. PHP, JavaScript / TypeScript, Java, C, C++ and C#; elsewhere it just starts a new line.
+- **Move Statement Up / Down** (Cmd+Shift+Up / Down): moves the statement, the whole `if` / loop / `try` block (with its `else` / `catch` chain), the method (with its doc comment) or the array element at the caret past its neighbour, staying inside the enclosing block. Multi-line statements, PSR-12 braces and method chains move as one. PHP, JavaScript / TypeScript, Java, C, C++, C#, JSON and CSS; other files move lines.
 - **Compare with Clipboard**: diffs the selection or the whole file against the clipboard.
 - **Postfix completion (PHP)**: type a dot right after an expression: `$user.if`, `$items.foreach` / `.forek`, `$x.return`, `.echo`, `.var`, `.isset`, `.empty`, `.notnull`, `.null`, `.not`, `.inst`, `.par`, `.throw`, `.unset`, `.count`, `.vd`, `.dd`, `User.new`. Concatenation with spaces (`$a . $b`), strings and comments are left alone.
 
 ### PHP
+- **Generate** (Cmd+N in a PHP class): Constructor, Getters, Setters, Getters and Setters, PHPDoc Blocks. Pick the fields or members (typed, `@var`, static, readonly and promoted properties are understood); fields that already have an accessor are left out. `isActive()` for booleans, `self::` for static fields, and `stormParity.phpGenerate.fluentSetters` for setters that return `$this`. The code goes after the member at the caret.
 - **New PHP Class**: *New PHP Class...* in the Explorer's folder context menu (or the Command Palette, for the active file's folder). Type the name and pick Class, Interface, Trait or Enum; the namespace comes from the nearest `composer.json` PSR-4 mapping (`autoload` and `autoload-dev`), else from a PHP file already in the folder. `Sub\Name` (or `Sub/Name`) creates the sub-folder and namespace too. Set `stormParity.newPhpClass.strictTypes` to start files with `declare(strict_types=1);`.
 
 ### Markdown
@@ -87,12 +89,16 @@ PhpStorm's Markdown editor, on top of VS Code's built-in Markdown preview (which
 - **Export Markdown File To...** HTML, PDF (printed by Chrome / Edge / Chromium / Brave) or DOCX (Pandoc), and **Import from Word** (Pandoc). In the Explorer's context menu too, next to *New Markdown File...*.
 
 ### Run
+- **Xdebug listening**: a phone button next to the Run widget (and in the title bar toolbar) starts or stops the PHP Debug extension's *Listen for Xdebug* configuration, like PhpStorm's *Start Listening for PHP Debug Connections*. Uses launch.json's listen configuration, else a built-in one on `stormParity.run.xdebugPort` (9003).
 - **Run widget**: the selected run configuration sits in the status bar with Run, Debug and Stop buttons, like PhpStorm's toolbar. Configurations are your launch.json configurations and compounds plus every task VS Code knows (tasks.json, npm scripts, composer scripts). *Run...* (Ctrl+Opt+R) and *Debug...* (Ctrl+Opt+D) pick and start one; Stop is Cmd+F2 while something runs.
 - **Composer**: a Composer view with its own icon in the right Secondary Side Bar (shown in projects with a `composer.json`) with each project's scripts and direct `require` / `require-dev` packages, the installed version from composer.lock, *Check for Package Updates* (`composer outdated`), *Require Package* with live Packagist search, Install, Update, per-package Update / Remove / Open on Packagist. Commands run as tasks; scripts also appear in the Run widget. Set `stormParity.composer.executable` for a custom composer (e.g. `php composer.phar`).
 
 ### Tools
 - **Scratch files**: files in any language, stored outside the project, listed in their own **Scratches** view in the Activity Bar, newest first with their age (`5m`, `3h`, `yesterday`). The icon's badge counts the scratch files; hide it with `stormParity.scratches.showBadge`.
-- **Changelists**: group working-tree changes into named lists in the Source Control view and commit one list at a time.
+- **Changelists**: group working-tree changes into named lists in the Source Control view and commit one list at a time. *Before Commit Checks* (gear button) runs PhpStorm's commit checks: reformat the changed lines or whole files, optimize imports, analyze code (warns about errors and warnings in the files), and a task that must pass (e.g. `test`).
+- **Update Project** (Cmd+T, or the button in the Git view): fetches every remote, then merges or rebases each repository's current branch onto its upstream, stashing local changes first. Shows the commit and file counts with *View Files* to diff each updated file. `stormParity.updateProject.strategy` remembers Merge or Rebase.
+- **Tasks & Contexts**: *Save Context* / *Load Context* keep sets of open editors under a name; *Clear Context* closes the editors. Each Git branch keeps its own editors: checking a branch out brings back the files you had open on it (`stormParity.contexts.restoreOnBranchSwitch`).
+- **View Mode**: *Presentation Mode* (Zen Mode plus larger text, `stormParity.appearance.presentationZoom`; Escape twice leaves it), *Distraction Free Mode* (Zen Mode), Full Screen and Centered Layout in one *View Mode...* picker.
 - **Local History**: a snapshot on every save, *Put Label*, *Show History*, *Show History for Selection* and restore.
 
 ## Companion extensions
@@ -140,6 +146,10 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Close Terminal (terminal focused) | Cmd+W | Ctrl+F4 | - |
 | Rename Terminal (terminal focused) | Shift+F6 | Shift+F6 | - |
 | Next / Previous Terminal (terminal focused) | Cmd+Shift+] / [ | Alt+Right / Alt+Left | - |
+| Move Statement Up / Down | Cmd+Shift+Up / Down | Ctrl+Shift+Up / Down | Select to Top / Bottom (mac) |
+| Update Project | Cmd+T | Ctrl+T | Go to Symbol in Workspace (outside the terminal) |
+| Generate (PHP) | Cmd+N | Alt+Insert | New Text File (PHP files only) |
+| Exit Presentation Mode | Escape Escape | Escape Escape | - (only while presenting) |
 | Markdown: Bold / Italic | Cmd+B / Cmd+I | Ctrl+B / Ctrl+I | Toggle Primary Side Bar / Inline Chat, Trigger Suggest (Markdown files only) |
 | Markdown: Generate | Cmd+N | Alt+Insert | New Text File (Markdown files only) |
 | Markdown: Reformat | Cmd+Opt+L | Ctrl+Alt+L | - |
