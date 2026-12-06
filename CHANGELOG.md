@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+
+- **Status bar, IntelliJ order**: project, branch, active changelist, then the Run widget. The branch shows incoming / outgoing commits (`main ↓2 ↑1`) and opens a Git popup (Update Project, Commit, Push, Fetch, Checkout Branch, New Branch); the changelist shows its file count; the run configuration selector gets a ▾.
+
 ## 0.10.0
 
 - **Move Statement Up / Down** (Cmd+Shift+Up / Down): moves statements, whole blocks with their `else` / `catch` chain, methods with their doc comment and array elements past their neighbour, inside the enclosing block.

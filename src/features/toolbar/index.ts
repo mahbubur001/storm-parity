@@ -20,6 +20,22 @@ export function activate(ctx: vscode.ExtensionContext): void {
   activateProjectWidget(ctx);
 }
 
+/** PhpStorm's branch popup: the common Git actions on top, then branch checkout. */
+async function branchMenu(ahead: number, behind: number): Promise<void> {
+  const enabled = (feature: string): boolean => vscode.workspace.getConfiguration(`stormParity.${feature}`).get<boolean>('enabled', true);
+  const items: (vscode.QuickPickItem & { command?: string })[] = [
+    { label: '$(repo-pull) Update Project...', description: behind ? `${behind} incoming` : undefined, command: enabled('updateProject') ? 'stormParity.updateProject.update' : 'git.pull' },
+    { label: '$(check) Commit...', command: enabled('changelists') ? 'stormParity.changelists.commitActive' : 'workbench.view.scm' },
+    { label: '$(repo-push) Push...', description: ahead ? `${ahead} outgoing` : undefined, command: 'git.push' },
+    { label: '$(sync) Fetch', command: 'git.fetch' },
+    { label: '', kind: vscode.QuickPickItemKind.Separator },
+    { label: '$(git-branch) Checkout Branch...', command: 'git.checkout' },
+    { label: '$(add) New Branch...', command: 'git.branch' },
+  ];
+  const pick = await vscode.window.showQuickPick(items, { title: 'Git' });
+  if (pick?.command) await vscode.commands.executeCommand(pick.command);
+}
+
 /**
  * PhpStorm's top-left project and branch widgets. The custom title bar always centres the window title and offers
  * extensions no left-hand slot, so they sit at the far left of the status bar instead.
@@ -29,8 +45,9 @@ function activateProjectWidget(ctx: vscode.ExtensionContext): void {
   project.name = 'Project';
   const branch = vscode.window.createStatusBarItem('stormParity.toolbar.branch', vscode.StatusBarAlignment.Left, 9999);
   branch.name = 'Branch';
-  branch.tooltip = 'Checkout Branch...';
-  branch.command = 'stormParity.toolbar.checkout';
+  branch.command = 'stormParity.toolbar.branchMenu';
+  let counts = { ahead: 0, behind: 0 };
+  ctx.subscriptions.push(vscode.commands.registerCommand('stormParity.toolbar.branchMenu', () => branchMenu(counts.ahead, counts.behind)));
 
   let api: GitAPI | undefined;
   const repoSubs = new Map<GitRepository, vscode.Disposable>();
@@ -54,7 +71,11 @@ function activateProjectWidget(ctx: vscode.ExtensionContext): void {
     const head = api && currentRepo(api)?.state.HEAD;
     const label = head?.name ?? head?.commit?.slice(0, 8);
     if (label) {
-      branch.text = `$(git-branch) ${label}`;
+      // Incoming / outgoing commits, like IntelliJ's branch widget.
+      counts = { ahead: head?.ahead ?? 0, behind: head?.behind ?? 0 };
+      const arrows = `${counts.behind ? ` $(arrow-down)${counts.behind}` : ''}${counts.ahead ? ` $(arrow-up)${counts.ahead}` : ''}`;
+      branch.text = `$(git-branch) ${label}${arrows}`;
+      branch.tooltip = [`Branch ${label}`, counts.behind ? `${counts.behind} incoming` : '', counts.ahead ? `${counts.ahead} outgoing` : ''].filter(Boolean).join(', ') + '. Click for Git actions.';
       branch.show();
     } else {
       branch.hide();

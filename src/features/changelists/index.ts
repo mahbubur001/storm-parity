@@ -10,7 +10,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
   const controllers = new Map<string, RepoChangelists>();
   let api: GitAPI | undefined;
 
-  const statusBar = vscode.window.createStatusBarItem('stormParity.changelists.active', vscode.StatusBarAlignment.Left, 50);
+  // Right after the branch widget (priority 9999), like PhpStorm's VCS group.
+  const statusBar = vscode.window.createStatusBarItem('stormParity.changelists.active', vscode.StatusBarAlignment.Left, 9998);
   statusBar.name = 'Storm: Active Changelist';
   statusBar.command = cmd('setActive');
   ctx.subscriptions.push(statusBar, { dispose: () => controllers.forEach((c) => c.dispose()) });
@@ -32,8 +33,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
       return;
     }
     const multi = controllers.size > 1;
-    statusBar.text = `$(checklist) ${c.model.active.name}`;
-    statusBar.tooltip = `Active changelist${multi ? ` in ${c.name}` : ''}. Click to switch.`;
+    const count = c.entriesOf(c.model.active.id).length;
+    statusBar.text = `$(checklist) ${c.model.active.name}${count ? ` · ${count}` : ''}`;
+    statusBar.tooltip = `Active changelist${multi ? ` in ${c.name}` : ''}: ${count} changed file${count === 1 ? '' : 's'}. Click to switch.`;
     statusBar.show();
   };
 

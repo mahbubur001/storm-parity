@@ -15,7 +15,7 @@ Language support, debugging, the HTTP client and database tools are left to dedi
 | **Secondary Side Bar** (right, Cmd+Opt+B) | Composer (in projects with a `composer.json`) |
 | **Source Control** | Changelists |
 | **Title bar** | Recent Projects, Checkout Branch, Commit, Run, Debug, Stop, Search Everywhere (see [Title bar toolbar](#title-bar-toolbar)) |
-| **Status bar** | Run widget (run configuration, Run, Debug, Stop), active changelist |
+| **Status bar** | Left to right: project, branch (with incoming / outgoing commits), active changelist, Run widget (run configuration, Run, Debug, Stop, Xdebug) |
 | **Command Palette** | every command, under the *Storm* category |
 | *Help > Get Started* | the Storm Parity walkthrough |
 
@@ -40,7 +40,7 @@ PhpStorm's main toolbar as title bar buttons: **Recent Projects**, **Checkout Br
 
 They show while an editor is open. Hide single buttons with `stormParity.toolbar.showProject` / `showBranch` / `showCommit` / `showRun` / `showSearch`. The custom title bar also brings VS Code's own Command Center, Back / Forward and layout toggles (right-click the title bar to pick them), and `"workbench.activityBar.location": "top"` adds the Accounts and Settings icons.
 
-The title bar always centres the window title and has no left-hand slot for extensions, so PhpStorm's top-left **project** and **branch** widgets sit at the far left of the status bar instead (`stormParity.toolbar.showStatusBarProject`): click the name for Recent Projects, the branch for Checkout. To keep the centred title short, set `"window.title": "${rootName}"`, or `" "` (a single space) to blank it; an empty string falls back to "Visual Studio Code". VS Code's own branch item can be hidden by right-clicking the status bar.
+The title bar always centres the window title and has no left-hand slot for extensions, so PhpStorm's top-left **project** and **branch** widgets sit at the far left of the status bar instead (`stormParity.toolbar.showStatusBarProject`): click the name for Recent Projects, the branch for PhpStorm's Git popup (Update Project, Commit, Push, Fetch, Checkout, New Branch). The branch shows incoming and outgoing commits (`main ↓2 ↑1`) and the active changelist follows it with its file count. To keep the centred title short, set `"window.title": "${rootName}"`, or `" "` (a single space) to blank it; an empty string falls back to "Visual Studio Code". VS Code's own branch item (*Source Control*) duplicates it: hide it by right-clicking the status bar. Duplicates from other extensions have settings: `projectManager.showProjectNameInStatusBar`, `gitlens.graph.statusBar.enabled`, `gitlens.launchpad.indicator.enabled`.
 
 ### External Libraries
 - **PhpStorm Include Paths**: add folders outside the project (WordPress core, shared plugins, SDKs, stubs), browse them in an *External Libraries* view in the Explorer, and have Intelephense index them for completion and Go to Definition. Nothing is written into the project tree.

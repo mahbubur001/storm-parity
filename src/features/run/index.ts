@@ -68,7 +68,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   const render = () => {
     const where = selected?.folder && (vscode.workspace.workspaceFolders?.length ?? 0) > 1 ? folderOf(selected)?.name : undefined;
-    selector.text = selected ? `$(${selected.kind === 'task' ? 'tools' : 'debug'}) ${selected.name}` : '$(play) Run Configuration';
+    selector.text = `${selected ? `$(${selected.kind === 'task' ? 'tools' : 'debug'}) ${selected.name}` : '$(play) Run Configuration'} $(chevron-down)`;
     selector.tooltip = selected
       ? `${selected.name}${selected.source ? ` (${selected.source})` : ''}${where ? ` in ${where}` : ''}. Click to choose another run configuration.`
       : 'Choose a run configuration (launch.json, tasks, npm and composer scripts)';

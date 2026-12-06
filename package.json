@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -844,6 +844,11 @@
         "title": "Checkout Branch...",
         "category": "Storm",
         "icon": "$(git-branch)"
+      },
+      {
+        "command": "stormParity.toolbar.branchMenu",
+        "title": "Git Branch Actions...",
+        "category": "Storm"
       },
       {
         "command": "stormParity.unwrap.unwrap",

@@ -1,6 +1,7 @@
 {
   "commands": [
-    { "command": "stormParity.toolbar.checkout", "title": "Checkout Branch...", "category": "Storm", "icon": "$(git-branch)" }
+    { "command": "stormParity.toolbar.checkout", "title": "Checkout Branch...", "category": "Storm", "icon": "$(git-branch)" },
+    { "command": "stormParity.toolbar.branchMenu", "title": "Git Branch Actions...", "category": "Storm" }
   ],
   "menus": {
     "commandPalette": [

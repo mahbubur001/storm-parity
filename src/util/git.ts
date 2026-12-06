@@ -10,7 +10,7 @@ import * as path from 'path';
 // ---------------------------------------------------------------------------
 
 export interface GitRepositoryState {
-  readonly HEAD?: { readonly name?: string; readonly commit?: string };
+  readonly HEAD?: { readonly name?: string; readonly commit?: string; readonly ahead?: number; readonly behind?: number };
   readonly onDidChange: vscode.Event<void>;
 }
 
