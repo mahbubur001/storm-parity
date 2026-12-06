@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -1896,7 +1896,7 @@
         {
           "command": "stormParity.run.debug",
           "group": "navigation@5",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.canDebug"
         },
         {
           "command": "stormParity.run.stop",

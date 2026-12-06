@@ -31,7 +31,7 @@
       {
         "command": "stormParity.run.debug",
         "group": "navigation@5",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.canDebug"
       },
       {
         "command": "stormParity.run.stop",

@@ -79,7 +79,10 @@ export function activate(ctx: vscode.ExtensionContext): void {
     void vscode.commands.executeCommand('setContext', `${CMD}.running`, running);
     selector.show();
     runButton.show();
-    if (!selected || canDebug(selected)) debugButton.show();
+    // Debug only makes sense for a launch.json configuration; PHP debugging goes through the Xdebug listen toggle.
+    const debuggable = !!selected && canDebug(selected);
+    void vscode.commands.executeCommand('setContext', `${CMD}.canDebug`, debuggable);
+    if (debuggable) debugButton.show();
     else debugButton.hide();
     if (running) stopButton.show();
     else stopButton.hide();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- The **Debug** button (status bar and title bar) only shows when the selected run configuration is a launch.json debug configuration. In PHP projects the bar is now Run Configuration, Run and the Xdebug listen toggle; *Debug...* stays in the Command Palette (Ctrl+Opt+D).
+
 ## 0.11.0
 
 - **Status bar, IntelliJ order**: project, branch, active changelist, then the Run widget. The branch shows incoming / outgoing commits (`main ↓2 ↑1`) and opens a Git popup (Update Project, Commit, Push, Fetch, Checkout Branch, New Branch); the changelist shows its file count; the run configuration selector gets a ▾.
