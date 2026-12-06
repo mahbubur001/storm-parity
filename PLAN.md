@@ -83,6 +83,11 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` â
 2. **Unwrap / Remove** (Cmd+Shift+Backspace): brace blocks found on a masked copy of the text (strings, comments and PHP's HTML blanked).
 3. **New PHP Class**: namespace from composer.json PSR-4, else a sibling file.
 
+### Phase 10: Markdown (done 2026-12-06, 0.9.0)
+- `src/features/markdown`: replaces Markdown All in One, markdownlint and Markdown Mermaid; keeps VS Code's built-in Markdown Language Features (preview, link checks, rename, paste image).
+- No floating selection toolbar (no editor overlays in the API): title bar buttons + context menu + keys instead. Gutter icons can't be clicked, so Run in Terminal is a CodeLens; the preview can't run extension commands, so no Run button there.
+- Mermaid: `markdown.markdownItPlugins` turns ```mermaid fences into `.storm-mermaid` divs; `media/markdown-preview.js` loads `dist/mermaid.min.js` (copied by esbuild.mjs) only when one is on the page.
+
 ## Backlog (to evaluate)
 - Distraction-free / presentation mode presets.
 - Move Statement Up/Down (whole blocks/methods, Cmd+Shift+Up/Down).

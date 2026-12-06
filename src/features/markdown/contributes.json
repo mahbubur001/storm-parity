@@ -1,0 +1,198 @@
+{
+  "commands": [
+    { "command": "stormParity.markdown.toggleBold", "title": "Bold", "category": "Storm", "icon": "$(bold)" },
+    { "command": "stormParity.markdown.toggleItalic", "title": "Italic", "category": "Storm", "icon": "$(italic)" },
+    { "command": "stormParity.markdown.toggleStrike", "title": "Strikethrough", "category": "Storm", "icon": "$(strikethrough)" },
+    { "command": "stormParity.markdown.toggleCode", "title": "Code", "category": "Storm", "icon": "$(code)" },
+    { "command": "stormParity.markdown.createLink", "title": "Create Link", "category": "Storm", "icon": "$(link)" },
+    { "command": "stormParity.markdown.header0", "title": "Normal Text", "category": "Storm" },
+    { "command": "stormParity.markdown.header1", "title": "Header 1", "category": "Storm" },
+    { "command": "stormParity.markdown.header2", "title": "Header 2", "category": "Storm" },
+    { "command": "stormParity.markdown.header3", "title": "Header 3", "category": "Storm" },
+    { "command": "stormParity.markdown.header4", "title": "Header 4", "category": "Storm" },
+    { "command": "stormParity.markdown.header5", "title": "Header 5", "category": "Storm" },
+    { "command": "stormParity.markdown.header6", "title": "Header 6", "category": "Storm" },
+    { "command": "stormParity.markdown.bulletList", "title": "Bulleted List", "category": "Storm", "icon": "$(list-unordered)" },
+    { "command": "stormParity.markdown.numberedList", "title": "Numbered List", "category": "Storm", "icon": "$(list-ordered)" },
+    { "command": "stormParity.markdown.taskList", "title": "Checklist", "category": "Storm", "icon": "$(checklist)" },
+    { "command": "stormParity.markdown.layout.editor", "title": "Markdown: Editor Only", "category": "Storm", "icon": "$(edit)" },
+    { "command": "stormParity.markdown.layout.split", "title": "Markdown: Editor and Preview", "category": "Storm", "icon": "$(split-horizontal)" },
+    { "command": "stormParity.markdown.layout.preview", "title": "Markdown: Preview Only", "category": "Storm", "icon": "$(preview)" },
+    { "command": "stormParity.markdown.generate", "title": "Generate (Markdown)...", "category": "Storm" },
+    { "command": "stormParity.markdown.insertTable", "title": "Insert Table...", "category": "Storm" },
+    { "command": "stormParity.markdown.insertToc", "title": "Insert / Update Table of Contents", "category": "Storm" },
+    { "command": "stormParity.markdown.insertLink", "title": "Insert Link...", "category": "Storm" },
+    { "command": "stormParity.markdown.insertImage", "title": "Insert Image...", "category": "Storm" },
+    { "command": "stormParity.markdown.insertCodeBlock", "title": "Insert Code Block...", "category": "Storm" },
+    { "command": "stormParity.markdown.enter", "title": "Markdown Enter", "category": "Storm" },
+    { "command": "stormParity.markdown.tab", "title": "Markdown Tab", "category": "Storm" },
+    { "command": "stormParity.markdown.shiftTab", "title": "Markdown Shift+Tab", "category": "Storm" },
+    { "command": "stormParity.markdown.reformat", "title": "Reformat Markdown", "category": "Storm" },
+    { "command": "stormParity.markdown.table.format", "title": "Reformat Table", "category": "Storm" },
+    { "command": "stormParity.markdown.table.rowAbove", "title": "Table: Insert Row Above", "category": "Storm" },
+    { "command": "stormParity.markdown.table.rowBelow", "title": "Table: Insert Row Below", "category": "Storm" },
+    { "command": "stormParity.markdown.table.columnLeft", "title": "Table: Insert Column Left", "category": "Storm" },
+    { "command": "stormParity.markdown.table.columnRight", "title": "Table: Insert Column Right", "category": "Storm" },
+    { "command": "stormParity.markdown.table.removeRow", "title": "Table: Remove Row", "category": "Storm" },
+    { "command": "stormParity.markdown.table.removeColumn", "title": "Table: Remove Column", "category": "Storm" },
+    { "command": "stormParity.markdown.table.addRow", "title": "Table: Add Row", "category": "Storm" },
+    { "command": "stormParity.markdown.table.addColumn", "title": "Table: Add Column", "category": "Storm" },
+    { "command": "stormParity.markdown.runBlock", "title": "Run Code Block in Terminal", "category": "Storm" },
+    { "command": "stormParity.markdown.copyBlock", "title": "Copy Code Block", "category": "Storm" },
+    { "command": "stormParity.markdown.export", "title": "Export Markdown File To...", "category": "Storm" },
+    { "command": "stormParity.markdown.importDocx", "title": "Import from Word (.docx)...", "category": "Storm" },
+    { "command": "stormParity.markdown.newFile", "title": "New Markdown File...", "category": "Storm" }
+  ],
+  "submenus": [
+    { "id": "stormParity.markdown.headerMenu", "label": "Header", "icon": "$(text-size)" },
+    { "id": "stormParity.markdown.listMenu", "label": "List", "icon": "$(list-unordered)" },
+    { "id": "stormParity.markdown.contextMenu", "label": "Markdown" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.markdown.toggleBold", "key": "ctrl+b", "mac": "cmd+b", "when": "editorTextFocus && editorLangId == markdown && !editorReadonly" },
+    { "command": "stormParity.markdown.toggleItalic", "key": "ctrl+i", "mac": "cmd+i", "when": "editorTextFocus && editorLangId == markdown && !editorReadonly" },
+    { "command": "stormParity.markdown.generate", "key": "alt+insert", "mac": "cmd+n", "when": "editorTextFocus && editorLangId == markdown && !editorReadonly" },
+    { "command": "stormParity.markdown.reformat", "key": "ctrl+alt+l", "mac": "cmd+alt+l", "when": "editorTextFocus && editorLangId == markdown && !editorReadonly" },
+    { "command": "workbench.action.gotoSymbol", "key": "ctrl+f12", "mac": "cmd+f12", "when": "editorTextFocus && editorLangId == markdown" },
+    {
+      "command": "stormParity.markdown.enter",
+      "key": "enter",
+      "when": "editorTextFocus && editorLangId == markdown && !editorReadonly && stormParity.markdown.listEnter && !suggestWidgetVisible && !inlineSuggestionVisible && !inlineEditIsVisible && !editorHasMultipleSelections && !inSnippetMode"
+    },
+    {
+      "command": "stormParity.markdown.tab",
+      "key": "tab",
+      "when": "editorTextFocus && editorLangId == markdown && !editorReadonly && stormParity.markdown.tab && !suggestWidgetVisible && !inlineSuggestionVisible && !inlineEditIsVisible && !editorHasMultipleSelections && !inSnippetMode && !editorTabMovesFocus"
+    },
+    {
+      "command": "stormParity.markdown.shiftTab",
+      "key": "shift+tab",
+      "when": "editorTextFocus && editorLangId == markdown && !editorReadonly && stormParity.markdown.tab && !suggestWidgetVisible && !inlineSuggestionVisible && !inlineEditIsVisible && !editorHasMultipleSelections && !inSnippetMode && !editorTabMovesFocus"
+    }
+  ],
+  "menus": {
+    "editor/title": [
+      { "command": "stormParity.markdown.toggleBold", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-60" },
+      { "command": "stormParity.markdown.toggleItalic", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-59" },
+      { "command": "stormParity.markdown.toggleStrike", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-58" },
+      { "command": "stormParity.markdown.toggleCode", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-57" },
+      { "command": "stormParity.markdown.createLink", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-56" },
+      { "submenu": "stormParity.markdown.headerMenu", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-55" },
+      { "submenu": "stormParity.markdown.listMenu", "when": "resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor && config.stormParity.markdown.toolbar", "group": "navigation@-54" },
+      { "command": "stormParity.markdown.layout.editor", "when": "(resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor) || activeWebviewPanelId == 'markdown.preview'", "group": "navigation@-50" },
+      { "command": "stormParity.markdown.layout.split", "when": "(resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor) || activeWebviewPanelId == 'markdown.preview'", "group": "navigation@-49" },
+      { "command": "stormParity.markdown.layout.preview", "when": "(resourceLangId == markdown && activeEditor == workbench.editors.files.textFileEditor) || activeWebviewPanelId == 'markdown.preview'", "group": "navigation@-48" }
+    ],
+    "stormParity.markdown.headerMenu": [
+      { "command": "stormParity.markdown.header0", "group": "1@0" },
+      { "command": "stormParity.markdown.header1", "group": "2@1" },
+      { "command": "stormParity.markdown.header2", "group": "2@2" },
+      { "command": "stormParity.markdown.header3", "group": "2@3" },
+      { "command": "stormParity.markdown.header4", "group": "2@4" },
+      { "command": "stormParity.markdown.header5", "group": "2@5" },
+      { "command": "stormParity.markdown.header6", "group": "2@6" }
+    ],
+    "stormParity.markdown.listMenu": [
+      { "command": "stormParity.markdown.bulletList", "group": "1@1" },
+      { "command": "stormParity.markdown.numberedList", "group": "1@2" },
+      { "command": "stormParity.markdown.taskList", "group": "1@3" }
+    ],
+    "editor/context": [
+      { "submenu": "stormParity.markdown.contextMenu", "when": "editorLangId == markdown", "group": "1_modification@90" }
+    ],
+    "stormParity.markdown.contextMenu": [
+      { "command": "stormParity.markdown.toggleBold", "group": "1_style@1" },
+      { "command": "stormParity.markdown.toggleItalic", "group": "1_style@2" },
+      { "command": "stormParity.markdown.toggleStrike", "group": "1_style@3" },
+      { "command": "stormParity.markdown.toggleCode", "group": "1_style@4" },
+      { "command": "stormParity.markdown.createLink", "group": "1_style@5" },
+      { "submenu": "stormParity.markdown.headerMenu", "group": "2_block@1" },
+      { "submenu": "stormParity.markdown.listMenu", "group": "2_block@2" },
+      { "command": "stormParity.markdown.generate", "group": "3_generate@1" },
+      { "command": "stormParity.markdown.reformat", "group": "3_generate@2" },
+      { "command": "stormParity.markdown.export", "group": "4_file@1" }
+    ],
+    "explorer/context": [
+      { "command": "stormParity.markdown.newFile", "when": "explorerResourceIsFolder", "group": "navigation@9" },
+      { "command": "stormParity.markdown.export", "when": "resourceLangId == markdown", "group": "7_modification@90" },
+      { "command": "stormParity.markdown.importDocx", "when": "resourceExtname == .docx", "group": "7_modification@90" }
+    ],
+    "commandPalette": [
+      { "command": "stormParity.markdown.toggleBold", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.toggleItalic", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.toggleStrike", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.toggleCode", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.createLink", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header0", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header1", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header2", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header3", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header4", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header5", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.header6", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.bulletList", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.numberedList", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.taskList", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.layout.editor", "when": "editorLangId == markdown || activeWebviewPanelId == 'markdown.preview'" },
+      { "command": "stormParity.markdown.layout.split", "when": "editorLangId == markdown || activeWebviewPanelId == 'markdown.preview'" },
+      { "command": "stormParity.markdown.layout.preview", "when": "editorLangId == markdown || activeWebviewPanelId == 'markdown.preview'" },
+      { "command": "stormParity.markdown.generate", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.insertTable", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.insertToc", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.insertLink", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.insertImage", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.insertCodeBlock", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.enter", "when": "false" },
+      { "command": "stormParity.markdown.tab", "when": "false" },
+      { "command": "stormParity.markdown.shiftTab", "when": "false" },
+      { "command": "stormParity.markdown.reformat", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.format", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.rowAbove", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.rowBelow", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.columnLeft", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.columnRight", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.removeRow", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.removeColumn", "when": "editorLangId == markdown" },
+      { "command": "stormParity.markdown.table.addRow", "when": "false" },
+      { "command": "stormParity.markdown.table.addColumn", "when": "false" },
+      { "command": "stormParity.markdown.runBlock", "when": "false" },
+      { "command": "stormParity.markdown.copyBlock", "when": "false" },
+      { "command": "stormParity.markdown.export", "when": "editorLangId == markdown" }
+    ]
+  },
+  "markdown.markdownItPlugins": true,
+  "markdown.previewScripts": ["./media/markdown-preview.js"],
+  "markdown.previewStyles": ["./media/markdown-preview.css"],
+  "configuration": {
+    "title": "Markdown",
+    "properties": {
+      "stormParity.markdown.defaultLayout": {
+        "type": "string",
+        "enum": ["editor", "split", "preview"],
+        "enumDescriptions": ["Editor only", "Editor and preview side by side", "Preview only"],
+        "default": "editor",
+        "markdownDescription": "Layout a Markdown file opens in, like PhpStorm's *Settings > Languages & Frameworks > Markdown > Default layout*. Switch any time with the Editor / Editor and Preview / Preview buttons in the editor title bar."
+      },
+      "stormParity.markdown.toolbar": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the formatting buttons (bold, italic, strikethrough, code, link, header, list) in the editor title bar of Markdown files."
+      },
+      "stormParity.markdown.codeLens": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show Run in Terminal / Copy above shell code blocks and Format Table / + Row / + Column above tables."
+      },
+      "stormParity.markdown.tableInspection": {
+        "type": "boolean",
+        "default": true,
+        "description": "Report tables whose columns aren't aligned (PhpStorm's Incorrect table formatting inspection), with a Reformat table quick fix."
+      },
+      "stormParity.markdown.toc.updateOnSave": {
+        "type": "boolean",
+        "default": true,
+        "description": "Update the table of contents between <!-- TOC --> markers when the file is saved."
+      }
+    }
+  }
+}

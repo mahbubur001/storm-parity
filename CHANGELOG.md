@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0
+
+- **Markdown**, PhpStorm style (`stormParity.markdown.*`), replacing Markdown All in One, markdownlint and Markdown Mermaid:
+  - Editor / Editor and Preview / Preview buttons in the editor title bar and a default layout setting.
+  - Formatting buttons (bold, italic, strikethrough, code, link, header, lists) in the title bar and the *Markdown* context menu; Cmd+B / Cmd+I.
+  - Lists: Enter continues or ends a list, Tab / Shift+Tab nest items, ordered lists renumber.
+  - Tables: Tab between cells with live alignment, insert / remove rows and columns, *Incorrect table formatting* inspection with a quick fix, folding.
+  - Generate (Cmd+N): Table, Table of Contents (updated on save), Link, Image, Code Block.
+  - Run in Terminal / Copy above shell code blocks; Mermaid diagrams in the preview.
+  - Reformat (Cmd+Opt+L), File Structure (Cmd+F12), Export to HTML / PDF / DOCX, Import from Word, New Markdown File.
+
 ## 0.8.0
 
 - **Complete Current Statement** (Cmd+Shift+Enter): closes open brackets and strings, then adds `;`, a `{ }` block or a `:` after `case`, and moves to the next line. PHP, JavaScript / TypeScript, Java, C, C++, C#.

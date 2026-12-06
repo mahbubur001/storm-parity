@@ -73,6 +73,19 @@ The title bar always centres the window title and has no left-hand slot for exte
 ### PHP
 - **New PHP Class**: *New PHP Class...* in the Explorer's folder context menu (or the Command Palette, for the active file's folder). Type the name and pick Class, Interface, Trait or Enum; the namespace comes from the nearest `composer.json` PSR-4 mapping (`autoload` and `autoload-dev`), else from a PHP file already in the folder. `Sub\Name` (or `Sub/Name`) creates the sub-folder and namespace too. Set `stormParity.newPhpClass.strictTypes` to start files with `declare(strict_types=1);`.
 
+### Markdown
+PhpStorm's Markdown editor, on top of VS Code's built-in Markdown preview (which already gives link completion, Cmd+click, header rename, broken link checks, math and paste-image). Replaces Markdown All in One, markdownlint and Markdown Mermaid.
+- **Editor / Editor and Preview / Preview** buttons in the editor title bar; `stormParity.markdown.defaultLayout` picks the layout a file opens in.
+- **Formatting** buttons next to them (bold, italic, strikethrough, code, link, header level, bulleted / numbered / checklist), also in the right-click *Markdown* menu. Cmd+B bold and Cmd+I italic. VS Code can't float a toolbar over the selection, hence the title bar. Hide the buttons with `stormParity.markdown.toolbar`.
+- **Lists**: Enter continues a list (next number, unchecked task), Enter on an empty item ends it, Tab / Shift+Tab nest an item when the caret sits at its start, and ordered lists renumber.
+- **Tables**: Tab / Shift+Tab move between cells and realign the table (Tab in the last cell adds a row). *Incorrect table formatting* is reported with a *Reformat table* quick fix; Quick Fix (Cmd+.) inside a table inserts or removes rows and columns. Tables and front matter fold.
+- **Generate** (Cmd+N): Table, Table of Contents (between `<!-- TOC -->` markers, updated on save), Link (project files and headers), Image, Code Block.
+- **Run code blocks**: *Run in Terminal* and *Copy* above `bash` / `sh` / `zsh` / `shell` / `console` blocks (only the `$` lines of `console` blocks run).
+- **Mermaid** diagrams in the preview (```` ```mermaid ````), following the light / dark theme.
+- **Reformat** (Cmd+Opt+L): aligns tables, one space after `#`, a blank line around headers, code blocks and tables, at most one blank line in a row. Also registered as a Markdown formatter.
+- **File Structure** (Cmd+F12): the file's headers.
+- **Export Markdown File To...** HTML, PDF (printed by Chrome / Edge / Chromium / Brave) or DOCX (Pandoc), and **Import from Word** (Pandoc). In the Explorer's context menu too, next to *New Markdown File...*.
+
 ### Run
 - **Run widget**: the selected run configuration sits in the status bar with Run, Debug and Stop buttons, like PhpStorm's toolbar. Configurations are your launch.json configurations and compounds plus every task VS Code knows (tasks.json, npm scripts, composer scripts). *Run...* (Ctrl+Opt+R) and *Debug...* (Ctrl+Opt+D) pick and start one; Stop is Cmd+F2 while something runs.
 - **Composer**: a Composer view with its own icon in the right Secondary Side Bar (shown in projects with a `composer.json`) with each project's scripts and direct `require` / `require-dev` packages, the installed version from composer.lock, *Check for Package Updates* (`composer outdated`), *Require Package* with live Packagist search, Install, Update, per-package Update / Remove / Open on Packagist. Commands run as tasks; scripts also appear in the Run widget. Set `stormParity.composer.executable` for a custom composer (e.g. `php composer.phar`).
@@ -127,6 +140,11 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Close Terminal (terminal focused) | Cmd+W | Ctrl+F4 | - |
 | Rename Terminal (terminal focused) | Shift+F6 | Shift+F6 | - |
 | Next / Previous Terminal (terminal focused) | Cmd+Shift+] / [ | Alt+Right / Alt+Left | - |
+| Markdown: Bold / Italic | Cmd+B / Cmd+I | Ctrl+B / Ctrl+I | Toggle Primary Side Bar / Inline Chat, Trigger Suggest (Markdown files only) |
+| Markdown: Generate | Cmd+N | Alt+Insert | New Text File (Markdown files only) |
+| Markdown: Reformat | Cmd+Opt+L | Ctrl+Alt+L | - |
+| Markdown: File Structure | Cmd+F12 | Ctrl+F12 | Go to Implementations (Markdown files only) |
+| Markdown: Enter / Tab / Shift+Tab | Enter / Tab / Shift+Tab | Enter / Tab / Shift+Tab | only on list items and in tables |
 
 Turn off `stormParity.keymap.enabled` to keep every command but drop all of these shortcuts. Each feature can also be switched off with `stormParity.<feature>.enabled`, which also drops that feature's shortcuts.
 

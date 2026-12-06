@@ -23,6 +23,7 @@ import * as toolbar from './toolbar';
 import * as completeStatement from './completeStatement';
 import * as unwrap from './unwrap';
 import * as newPhpClass from './newPhpClass';
+import * as markdown from './markdown';
 
 interface Feature {
   id: string;
@@ -55,6 +56,7 @@ const features: Feature[] = [
   { id: 'completeStatement', activate: completeStatement.activate },
   { id: 'unwrap', activate: unwrap.activate },
   { id: 'newPhpClass', activate: newPhpClass.activate },
+  { id: 'markdown', activate: markdown.activate },
 ];
 
 export async function activateFeatures(ctx: vscode.ExtensionContext): Promise<void> {

@@ -16,6 +16,7 @@ const featureIds = readdirSync(join(root, 'src/features'), { withFileTypes: true
 const out = {
   commands: [...(base.commands ?? [])],
   keybindings: [...(base.keybindings ?? [])],
+  submenus: [...(base.submenus ?? [])],
   menus: structuredClone(base.menus ?? {}),
   viewsContainers: structuredClone(base.viewsContainers ?? {}),
   views: structuredClone(base.views ?? {}),
@@ -42,6 +43,12 @@ for (const id of featureIds) {
   out.viewsWelcome.push(...(f.viewsWelcome ?? []));
   out.colors.push(...(f.colors ?? []));
   out.taskDefinitions.push(...(f.taskDefinitions ?? []));
+  out.submenus.push(...(f.submenus ?? []));
+  // Markdown preview extension points (markdown-it plugins, preview scripts and styles).
+  for (const [k, v] of Object.entries(f)) {
+    if (!k.startsWith('markdown.')) continue;
+    out[k] = Array.isArray(v) ? [...(out[k] ?? []), ...v] : v;
+  }
   mergeMap(out.menus, f.menus);
   mergeMap(out.views, f.views);
   mergeMap(out.viewsContainers, f.viewsContainers);
@@ -75,7 +82,7 @@ for (const views of Object.values(out.views)) {
 
 for (const k of Object.keys(out)) {
   const v = out[k];
-  if ((Array.isArray(v) && v.length === 0) || (!Array.isArray(v) && Object.keys(v).length === 0)) delete out[k];
+  if ((Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)) delete out[k];
 }
 pkg.contributes = out;
 writeFileSync(join(root, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');

@@ -1,0 +1,12 @@
+/* Storm Parity: Mermaid diagrams in the Markdown preview. */
+.storm-mermaid {
+  margin: 1em 0;
+  text-align: center;
+}
+
+.storm-mermaid:not([data-processed]) {
+  white-space: pre;
+  text-align: left;
+  font-family: var(--vscode-editor-font-family, monospace);
+  opacity: 0.6;
+}

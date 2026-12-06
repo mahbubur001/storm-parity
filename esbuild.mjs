@@ -1,4 +1,5 @@
 import * as esbuild from 'esbuild';
+import { copyFileSync, mkdirSync } from 'node:fs';
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
@@ -21,6 +22,10 @@ const configs = [
 if (tests) {
   configs.push({ ...shared, entryPoints: ['src/test/**/*.test.ts'], outdir: 'out/test', external: ['vscode', 'mocha'] });
 }
+
+// Mermaid for the Markdown preview, loaded by media/markdown-preview.js only when a diagram is on the page.
+mkdirSync('dist', { recursive: true });
+copyFileSync('node_modules/mermaid/dist/mermaid.min.js', 'dist/mermaid.min.js');
 
 if (watch) {
   for (const c of configs) await (await esbuild.context(c)).watch();
