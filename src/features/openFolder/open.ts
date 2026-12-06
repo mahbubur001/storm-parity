@@ -139,5 +139,9 @@ export async function openTarget(uri: vscode.Uri, mode: OpenMode): Promise<void>
   }
   await store?.touch(uri);
   const target = kindOf(uri.path) === 'folder' ? await openTargetFor(uri) : uri;
-  await vscode.commands.executeCommand('vscode.openFolder', target, { forceNewWindow: mode === 'newWindow' });
+  // Both flags explicit: without forceReuseWindow, `window.openFoldersInNewWindow: on` still opens a new window.
+  await vscode.commands.executeCommand('vscode.openFolder', target, {
+    forceNewWindow: mode === 'newWindow',
+    forceReuseWindow: mode === 'thisWindow',
+  });
 }

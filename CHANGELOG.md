@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.6
+
+- **Open Recent / Open Folder**: choosing *This Window* now reuses the current window even when `window.openFoldersInNewWindow` is `on`.
+
 ## 0.7.5
 
 - `stormParity.scratches.showBadge` hides the scratch file count on the Scratches icon.
