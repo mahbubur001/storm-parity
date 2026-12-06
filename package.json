@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view and more.",
-  "version": "0.7.6",
+  "version": "0.8.0",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -171,6 +171,11 @@
         "icon": "$(diff)"
       },
       {
+        "command": "stormParity.completeStatement.complete",
+        "title": "Complete Current Statement",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.composer.refresh",
         "title": "Refresh Composer",
         "category": "Storm",
@@ -302,6 +307,12 @@
         "title": "Local History: Restore Version...",
         "category": "Storm",
         "icon": "$(discard)"
+      },
+      {
+        "command": "stormParity.newPhpClass.create",
+        "title": "New PHP Class...",
+        "category": "Storm",
+        "icon": "$(symbol-class)"
       },
       {
         "command": "stormParity.openFolder.openFolder",
@@ -507,6 +518,11 @@
         "title": "Checkout Branch...",
         "category": "Storm",
         "icon": "$(git-branch)"
+      },
+      {
+        "command": "stormParity.unwrap.unwrap",
+        "title": "Unwrap / Remove...",
+        "category": "Storm"
       }
     ],
     "keybindings": [
@@ -533,6 +549,12 @@
         "key": "ctrl+shift+v",
         "mac": "cmd+shift+v",
         "when": "config.stormParity.keymap.enabled && (config.stormParity.clipboardHistory.enabled && (editorTextFocus && !editorReadonly))"
+      },
+      {
+        "command": "stormParity.completeStatement.complete",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.completeStatement.enabled && (editorTextFocus && !editorReadonly && !inChatInput))"
       },
       {
         "command": "stormParity.copyReference.copyReference",
@@ -689,6 +711,12 @@
         "mac": "ctrl+alt+u",
         "key": "ctrl+alt+u",
         "when": "config.stormParity.keymap.enabled && (config.stormParity.toggleCase.enabled && (editorTextFocus && !editorReadonly))"
+      },
+      {
+        "command": "stormParity.unwrap.unwrap",
+        "key": "ctrl+shift+delete",
+        "mac": "cmd+shift+backspace",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.unwrap.enabled && (editorTextFocus && !editorReadonly && !inSearchEditor))"
       }
     ],
     "menus": {
@@ -712,6 +740,10 @@
         {
           "command": "stormParity.compareClipboard.compare",
           "when": "editorIsOpen"
+        },
+        {
+          "command": "stormParity.completeStatement.complete",
+          "when": "editorIsOpen && !editorReadonly"
         },
         {
           "command": "stormParity.composer.runScript",
@@ -760,6 +792,10 @@
         {
           "command": "stormParity.localHistory.restore",
           "when": "resourceScheme == file"
+        },
+        {
+          "command": "stormParity.newPhpClass.create",
+          "when": "workspaceFolderCount > 0"
         },
         {
           "command": "stormParity.projectTree.showRootPath",
@@ -824,6 +860,10 @@
         {
           "command": "stormParity.toolbar.checkout",
           "when": "false"
+        },
+        {
+          "command": "stormParity.unwrap.unwrap",
+          "when": "editorIsOpen && !editorReadonly"
         }
       ],
       "scm/title": [
@@ -1105,6 +1145,11 @@
           "command": "stormParity.localHistory.showHistory",
           "when": "resourceScheme == file && !explorerResourceIsFolder",
           "group": "z_storm@10"
+        },
+        {
+          "command": "stormParity.newPhpClass.create",
+          "when": "explorerResourceIsFolder && resourceScheme == file",
+          "group": "navigation@9"
         }
       ],
       "editor/title/context": [
@@ -1305,8 +1350,20 @@
         }
       },
       {
-        "title": "Composer",
+        "title": "Complete Current Statement",
         "order": 13,
+        "properties": {
+          "stormParity.completeStatement.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Complete Current Statement feature (reload required)."
+          }
+        }
+      },
+      {
+        "title": "Composer",
+        "order": 14,
         "properties": {
           "stormParity.composer.enabled": {
             "type": "boolean",
@@ -1323,7 +1380,7 @@
       },
       {
         "title": "copyReference",
-        "order": 14,
+        "order": 15,
         "properties": {
           "stormParity.copyReference.enabled": {
             "type": "boolean",
@@ -1335,7 +1392,7 @@
       },
       {
         "title": "External Libraries",
-        "order": 15,
+        "order": 16,
         "properties": {
           "stormParity.externalLibraries.enabled": {
             "type": "boolean",
@@ -1376,7 +1433,7 @@
       },
       {
         "title": "Local History",
-        "order": 16,
+        "order": 17,
         "properties": {
           "stormParity.localHistory.enabled": {
             "type": "boolean",
@@ -1416,8 +1473,25 @@
         }
       },
       {
+        "title": "New PHP Class",
+        "order": 18,
+        "properties": {
+          "stormParity.newPhpClass.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the New PHP Class feature (reload required)."
+          },
+          "stormParity.newPhpClass.strictTypes": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "Start new PHP classes with `declare(strict_types=1);`."
+          }
+        }
+      },
+      {
         "title": "Open Folder",
-        "order": 17,
+        "order": 19,
         "properties": {
           "stormParity.openFolder.enabled": {
             "type": "boolean",
@@ -1445,7 +1519,7 @@
       },
       {
         "title": "PHP Include Navigation",
-        "order": 18,
+        "order": 20,
         "properties": {
           "stormParity.phpIncludes.enabled": {
             "type": "boolean",
@@ -1457,7 +1531,7 @@
       },
       {
         "title": "Postfix Completion (PHP)",
-        "order": 19,
+        "order": 21,
         "properties": {
           "stormParity.postfix.enabled": {
             "type": "boolean",
@@ -1469,7 +1543,7 @@
       },
       {
         "title": "Project Color",
-        "order": 20,
+        "order": 22,
         "properties": {
           "stormParity.projectColor.enabled": {
             "type": "boolean",
@@ -1486,7 +1560,7 @@
       },
       {
         "title": "Project Tree",
-        "order": 21,
+        "order": 23,
         "properties": {
           "stormParity.projectTree.enabled": {
             "type": "boolean",
@@ -1530,7 +1604,7 @@
       },
       {
         "title": "Recent Locations",
-        "order": 22,
+        "order": 24,
         "properties": {
           "stormParity.recentLocations.enabled": {
             "type": "boolean",
@@ -1556,7 +1630,7 @@
       },
       {
         "title": "Run Widget",
-        "order": 23,
+        "order": 25,
         "properties": {
           "stormParity.run.enabled": {
             "type": "boolean",
@@ -1568,7 +1642,7 @@
       },
       {
         "title": "Scratch Files",
-        "order": 24,
+        "order": 26,
         "properties": {
           "stormParity.scratches.enabled": {
             "type": "boolean",
@@ -1585,7 +1659,7 @@
       },
       {
         "title": "searchEverywhere",
-        "order": 25,
+        "order": 27,
         "properties": {
           "stormParity.searchEverywhere.enabled": {
             "type": "boolean",
@@ -1597,7 +1671,7 @@
       },
       {
         "title": "Select In",
-        "order": 26,
+        "order": 28,
         "properties": {
           "stormParity.selectIn.enabled": {
             "type": "boolean",
@@ -1609,7 +1683,7 @@
       },
       {
         "title": "Surround With",
-        "order": 27,
+        "order": 29,
         "properties": {
           "stormParity.surroundWith.enabled": {
             "type": "boolean",
@@ -1621,7 +1695,7 @@
       },
       {
         "title": "Terminal",
-        "order": 28,
+        "order": 30,
         "properties": {
           "stormParity.terminal.enabled": {
             "type": "boolean",
@@ -1638,7 +1712,7 @@
       },
       {
         "title": "toggleCase",
-        "order": 29,
+        "order": 31,
         "properties": {
           "stormParity.toggleCase.enabled": {
             "type": "boolean",
@@ -1650,7 +1724,7 @@
       },
       {
         "title": "Title Bar Toolbar",
-        "order": 30,
+        "order": 32,
         "properties": {
           "stormParity.toolbar.enabled": {
             "type": "boolean",
@@ -1693,6 +1767,18 @@
             "default": true,
             "order": 5,
             "description": "Search Everywhere button."
+          }
+        }
+      },
+      {
+        "title": "Unwrap / Remove",
+        "order": 33,
+        "properties": {
+          "stormParity.unwrap.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Unwrap / Remove feature (reload required)."
           }
         }
       }

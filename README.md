@@ -65,8 +65,13 @@ The title bar always centres the window title and has no left-hand slot for exte
 - **Clipboard history**: records editor copies and cuts plus outside copies. *Paste from History* inserts at every cursor.
 - **Surround With**: language-aware templates (if, foreach, try/catch, function, region, HTML tag, ...) with PhpStorm-style number keys.
 - **Toggle Case / Cycle Case**: lower and UPPER, or cycle camelCase, snake_case, kebab-case, PascalCase, SCREAMING_SNAKE.
+- **Unwrap / Remove** (Cmd+Shift+Backspace): the reverse of Surround With. Removes the `if`, `else`, loop, `try` or `do / while` around the caret and keeps its body re-indented, or removes just an `else` / `elseif` / `catch` branch. With several choices, a picker lists them innermost first and highlights the code each one touches. PHP, JavaScript / TypeScript, Java, C, C++ and C#.
+- **Complete Current Statement** (Cmd+Shift+Enter): finishes the caret line and moves to the next one. Closes open parentheses, brackets and strings, then adds `;`, a `{ }` block (after `if (...)`, `foreach (...)`, `else`, `try`, functions, classes, closures) or a `:` after `case`. Trailing comments stay after the `;`. PHP, JavaScript / TypeScript, Java, C, C++ and C#; elsewhere it just starts a new line.
 - **Compare with Clipboard**: diffs the selection or the whole file against the clipboard.
 - **Postfix completion (PHP)**: type a dot right after an expression: `$user.if`, `$items.foreach` / `.forek`, `$x.return`, `.echo`, `.var`, `.isset`, `.empty`, `.notnull`, `.null`, `.not`, `.inst`, `.par`, `.throw`, `.unset`, `.count`, `.vd`, `.dd`, `User.new`. Concatenation with spaces (`$a . $b`), strings and comments are left alone.
+
+### PHP
+- **New PHP Class**: *New PHP Class...* in the Explorer's folder context menu (or the Command Palette, for the active file's folder). Type the name and pick Class, Interface, Trait or Enum; the namespace comes from the nearest `composer.json` PSR-4 mapping (`autoload` and `autoload-dev`), else from a PHP file already in the folder. `Sub\Name` (or `Sub/Name`) creates the sub-folder and namespace too. Set `stormParity.newPhpClass.strictTypes` to start files with `declare(strict_types=1);`.
 
 ### Run
 - **Run widget**: the selected run configuration sits in the status bar with Run, Debug and Stop buttons, like PhpStorm's toolbar. Configurations are your launch.json configurations and compounds plus every task VS Code knows (tasks.json, npm scripts, composer scripts). *Run...* (Ctrl+Opt+R) and *Debug...* (Ctrl+Opt+D) pick and start one; Stop is Cmd+F2 while something runs.
@@ -111,6 +116,8 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Copy / Cut (records history) | Cmd+C / Cmd+X | Ctrl+C / Ctrl+X | none: calls the native copy/cut |
 | Paste from History | Cmd+Shift+V | Ctrl+Shift+V | Markdown: Open Preview |
 | Surround With | Cmd+Opt+T | Ctrl+Alt+T | Close Other Editors (mac) |
+| Unwrap / Remove | Cmd+Shift+Backspace | Ctrl+Shift+Delete | - (Search Editors keep Delete File Results) |
+| Complete Current Statement | Cmd+Shift+Enter | Ctrl+Shift+Enter | Insert Line Above |
 | Toggle Case | Cmd+Shift+U | Ctrl+Shift+U | Toggle Output |
 | Cycle Case | Ctrl+Opt+U | Ctrl+Alt+U | - |
 | New Scratch File | Cmd+Shift+N | Ctrl+Shift+N | New Window |

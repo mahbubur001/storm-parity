@@ -1,0 +1,17 @@
+{
+  "commands": [
+    { "command": "stormParity.unwrap.unwrap", "title": "Unwrap / Remove...", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.unwrap.unwrap", "key": "ctrl+shift+delete", "mac": "cmd+shift+backspace", "when": "editorTextFocus && !editorReadonly && !inSearchEditor" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.unwrap.unwrap", "when": "editorIsOpen && !editorReadonly" }
+    ]
+  },
+  "configuration": {
+    "title": "Unwrap / Remove",
+    "properties": {}
+  }
+}

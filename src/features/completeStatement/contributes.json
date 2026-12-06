@@ -1,0 +1,17 @@
+{
+  "commands": [
+    { "command": "stormParity.completeStatement.complete", "title": "Complete Current Statement", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.completeStatement.complete", "key": "ctrl+shift+enter", "mac": "cmd+shift+enter", "when": "editorTextFocus && !editorReadonly && !inChatInput" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.completeStatement.complete", "when": "editorIsOpen && !editorReadonly" }
+    ]
+  },
+  "configuration": {
+    "title": "Complete Current Statement",
+    "properties": {}
+  }
+}

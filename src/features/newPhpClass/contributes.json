@@ -1,0 +1,23 @@
+{
+  "commands": [
+    { "command": "stormParity.newPhpClass.create", "title": "New PHP Class...", "category": "Storm", "icon": "$(symbol-class)" }
+  ],
+  "menus": {
+    "explorer/context": [
+      { "command": "stormParity.newPhpClass.create", "when": "explorerResourceIsFolder && resourceScheme == file", "group": "navigation@9" }
+    ],
+    "commandPalette": [
+      { "command": "stormParity.newPhpClass.create", "when": "workspaceFolderCount > 0" }
+    ]
+  },
+  "configuration": {
+    "title": "New PHP Class",
+    "properties": {
+      "stormParity.newPhpClass.strictTypes": {
+        "type": "boolean",
+        "default": false,
+        "markdownDescription": "Start new PHP classes with `declare(strict_types=1);`."
+      }
+    }
+  }
+}

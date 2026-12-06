@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Complete Current Statement** (Cmd+Shift+Enter): closes open brackets and strings, then adds `;`, a `{ }` block or a `:` after `case`, and moves to the next line. PHP, JavaScript / TypeScript, Java, C, C++, C#.
+- **Unwrap / Remove** (Cmd+Shift+Backspace): removes the `if`, loop, `try` or `do / while` around the caret and keeps its body, or removes an `else` / `elseif` / `catch` branch. A picker highlights what each choice touches.
+- **New PHP Class**: Explorer folder menu and Command Palette. Class, Interface, Trait or Enum with the namespace from composer.json PSR-4 (or a sibling file). `stormParity.newPhpClass.strictTypes` adds `declare(strict_types=1);`.
+
 ## 0.7.6
 
 - **Open Recent / Open Folder**: choosing *This Window* now reuses the current window even when `window.openFoldersInNewWindow` is `on`.

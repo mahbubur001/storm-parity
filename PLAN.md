@@ -78,8 +78,19 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` �
 - 0.7.1: project + branch widgets at the far left of the status bar (no left-hand title bar slot, title is always centred).
 - The native macOS title bar can't host icons; the user wants the bare look, so the custom bar runs with `window.commandCenter` and `workbench.layoutControl.enabled` off.
 
+### Phase 9: editing + PHP gaps (done 2026-12-06)
+1. **Complete Current Statement** (Cmd+Shift+Enter): caret-line heuristics in `completeStatement/core.ts`.
+2. **Unwrap / Remove** (Cmd+Shift+Backspace): brace blocks found on a masked copy of the text (strings, comments and PHP's HTML blanked).
+3. **New PHP Class**: namespace from composer.json PSR-4, else a sibling file.
+
 ## Backlog (to evaluate)
 - Distraction-free / presentation mode presets.
+- Move Statement Up/Down (whole blocks/methods, Cmd+Shift+Up/Down).
+- Generate menu for PHP (constructor, getters/setters, PHPDoc); check Intelephense overlap first.
+- Changelist commit checks (reformat / organize imports / run a task before commit).
+- Update Project (Cmd+T): fetch + pull with merge/rebase and auto-stash.
+- Tasks & Contexts: open editors saved per branch.
+- Xdebug listen toggle in the Run widget.
 
 ## Order of work
 Phase 0 → Phase 1 (ship and use daily) → pick Phase 2/3 items by annoyance, one PR-sized feature at a time.
