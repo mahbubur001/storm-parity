@@ -22,7 +22,8 @@ suite('contexts', () => {
 
   suiteTeardown(async () => {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
-    await fs.rm(dir, { recursive: true, force: true });
+    // Windows keeps the folder locked for a moment after its editors close (EBUSY): retry.
+    await fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   });
 
   test('commands are registered', async () => {

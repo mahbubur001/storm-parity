@@ -7,7 +7,8 @@ import { runGit } from '../util/git';
 import { summary, updateRepo } from '../features/updateProject/core';
 
 async function clone(remote: string, dir: string): Promise<string> {
-  await runGit(path.dirname(dir), ['clone', '-q', remote, dir]);
+  // Windows runners default to core.autocrlf=true, which would check files out with CRLF line endings.
+  await runGit(path.dirname(dir), ['clone', '-q', '--config', 'core.autocrlf=false', remote, dir]);
   await runGit(dir, ['config', 'user.name', 'Test']);
   await runGit(dir, ['config', 'user.email', 'test@example.com']);
   return dir;
@@ -41,7 +42,7 @@ suite('updateProject', () => {
   });
 
   teardown(async () => {
-    await fs.rm(tmp, { recursive: true, force: true });
+    await fs.rm(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   });
 
   test('command is registered', async () => {
