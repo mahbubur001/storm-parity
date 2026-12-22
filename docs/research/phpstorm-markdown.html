@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Parity: PhpStorm Markdown research and design preview</title>
+<style>
+  :root {
+    --page-bg: #141517; --page-fg: #d1d3d9; --muted: #8b8e96; --card: #1e1f22; --card-border: #2f3136;
+    --accent: #3574f0; --ok: #5fb865; --warn: #d6ae58; --bad: #e5656f; --na: #8b8e96;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page-bg); color: var(--page-fg); font-size: 14px; line-height: 1.55; }
+  header.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 14px 32px;
+    background: rgba(20,21,23,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); }
+  header.top h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .1px; }
+  header.top h1 small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  nav.tabs { display: flex; gap: 4px; margin-left: auto; }
+  nav.tabs button { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 6px; color: var(--muted); font-weight: 500; }
+  nav.tabs button:hover { color: var(--page-fg); background: #222428; }
+  nav.tabs button[aria-selected="true"] { color: #fff; background: #2a2c31; box-shadow: inset 0 0 0 1px #3a3d44; }
+  main { max-width: 1480px; margin: 0 auto; padding: 24px 32px 80px; }
+  .view[hidden] { display: none; }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; padding: 14px 18px; margin-bottom: 18px;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; }
+  .ctl { display: flex; align-items: center; gap: 8px; }
+  .ctl > span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .seg { display: inline-flex; background: #141517; border: 1px solid var(--card-border); border-radius: 7px; padding: 2px; }
+  .seg button { all: unset; cursor: pointer; padding: 4px 10px; border-radius: 5px; font-size: 12.5px; color: var(--muted); }
+  .seg button:hover { color: var(--page-fg); }
+  .seg button[aria-pressed="true"] { background: #2e3138; color: #fff; }
+  .num { min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: -6px 2px 14px; }
+
+  /* Mock VS Code window */
+  .win { --chrome: #2b2d30; --chrome-fg: #dfe1e5; --tab-active: #1e1f22; --tab-fg: #ced0d6; --tab-top: #3574f0;
+    --ed-bg: #1e1f22; --ed-fg: #bcbec4; --ln: #4b5059; --ln-active: #a1a3ab; --line-hl: #26282e; --hover: #393b40; --border: #1e1f22;
+    --lens: #868a91; --sel: #214283;
+    border-radius: 12px; overflow: hidden; border: 1px solid #000; box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.04);
+    background: var(--ed-bg); color: var(--ed-fg); }
+  .win.light { --chrome: #f7f8fa; --chrome-fg: #000; --tab-active: #fff; --tab-fg: #27282e; --ed-bg: #fff; --ed-fg: #080808; --ln: #aeb3c2;
+    --ln-active: #767a8a; --line-hl: #f5f8fe; --hover: #dfe1e5; --border: #ebecf0; --lens: #6c707e; --sel: #a6d2ff; border-color: #c9ccd6; }
+  .titlebar { height: 38px; display: flex; align-items: center; background: var(--chrome); color: var(--chrome-fg); font-size: 12.5px; position: relative; }
+  .lights { display: flex; gap: 8px; padding-left: 14px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; display: block; }
+  .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .titlebar .title { position: absolute; left: 50%; transform: translateX(-50%); opacity: .85; }
+  .groups { display: flex; height: 560px; }
+  .groups.horizontal { flex-direction: column; height: 760px; }
+  .group { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .group + .group { border-left: 1px solid var(--border); }
+  .groups.horizontal .group + .group { border-left: 0; border-top: 1px solid var(--border); }
+  .tabsrow { height: 36px; flex: none; display: flex; align-items: stretch; background: var(--chrome); }
+  .tab { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; font-size: 12.5px; color: var(--tab-fg); position: relative; }
+  .tab.active { background: var(--tab-active); }
+  .tab.active::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--tab-top); }
+  .tab svg { width: 16px; height: 16px; }
+  .tab .x { opacity: .5; margin-left: 4px; font-size: 13px; }
+  .actions { margin-left: auto; display: flex; align-items: center; gap: 1px; padding-right: 8px; }
+  .act { all: unset; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; cursor: pointer; position: relative; }
+  .act:hover { background: var(--hover); }
+  .act[aria-pressed="true"] { background: var(--hover); box-shadow: inset 0 0 0 1px rgba(53,116,240,.55); }
+  .act svg { width: 16px; height: 16px; }
+  .act.dd { width: auto; padding: 0 2px 0 4px; gap: 0; display: flex; }
+  .act.dd svg + svg { width: 12px; height: 12px; opacity: .8; }
+  .act.new::after { content: ""; position: absolute; right: 1px; top: 1px; width: 6px; height: 6px; border-radius: 50%; background: #e5a03d; box-shadow: 0 0 0 1.5px var(--chrome); }
+  .sep { width: 1px; height: 16px; background: var(--hover); margin: 0 5px; }
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: #2b2d30; color: #dfe1e5; border: 1px solid #43454a; padding: 5px 9px;
+    border-radius: 6px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; display: none; }
+  .tip kbd { font: 11px ui-monospace, monospace; color: #9da0a8; margin-left: 8px; }
+  .tip em { display: block; font-style: normal; color: #e5a03d; font-size: 11px; margin-top: 2px; }
+
+  /* Editor */
+  .editor { flex: 1; overflow: auto; font: 13px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace; background: var(--ed-bg); position: relative; }
+  .ln { display: flex; min-height: 19.5px; }
+  .ln .gut { flex: none; width: 70px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 14px; color: var(--ln); user-select: none; }
+  .ln .gut .gi { width: 14px; height: 14px; display: grid; place-items: center; }
+  .ln .gut .gi svg, .ln .gut .gi img { width: 14px; height: 14px; border-radius: 2px; }
+  .ln .code { white-space: pre; flex: 1; padding-right: 20px; }
+  .ln.cur { background: var(--line-hl); } .ln.cur .gut { color: var(--ln-active); }
+  .lens { padding-left: 70px; font: 11.5px -apple-system, sans-serif; color: var(--lens); height: 18px; display: flex; align-items: center; gap: 0; }
+  .lens a { color: var(--lens); text-decoration: none; cursor: pointer; } .lens a:hover { color: var(--accent); text-decoration: underline; }
+  .lens b { font-weight: 400; margin: 0 6px; opacity: .6; }
+  .sel { background: var(--sel); border-radius: 2px; }
+  .t-mk { color: var(--t-kw); } .t-hd { color: var(--t-const); font-style: italic; } .t-str { color: var(--t-str); }
+  .t-lnk { color: var(--t-link); text-decoration: underline; } .t-dst { color: var(--t-dst); font-style: italic; } .t-cm { color: var(--t-cm); }
+  .t-b { font-weight: 700; } .t-i { font-style: italic; } .t-s { text-decoration: line-through; } .t-lang { color: var(--t-const); font-style: italic; }
+  .t-al { font-weight: 700; } .t-fn { color: var(--t-fn); } .t-num { color: var(--t-num); }
+  .t-html { color: var(--t-tag); }
+  .preview-wrap { flex: 1; min-height: 0; position: relative; }
+  .preview-wrap iframe { border: 0; width: 100%; height: 100%; display: block; }
+
+  /* Cards and report */
+  h2.sect { font-size: 20px; margin: 38px 0 6px; font-weight: 650; }
+  p.lead { color: var(--muted); margin: 0 0 16px; max-width: 980px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 10px; font-size: 14.5px; }
+  .card p, .card li { color: #b9bcc4; }
+  .card ul { margin: 6px 0; padding-left: 18px; }
+  .report { max-width: 1180px; }
+  .report h2 { font-size: 20px; margin: 42px 0 10px; padding-top: 8px; border-top: 1px solid var(--card-border); }
+  .report h2:first-of-type { border-top: 0; margin-top: 8px; }
+  .report h3 { font-size: 15px; margin: 24px 0 8px; }
+  .report p, .report li { color: #c3c6cd; }
+  .report code, .card code { font: 12.5px "JetBrains Mono", ui-monospace, monospace; background: #26282c; padding: 1px 5px; border-radius: 4px; color: #e0e2e8; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 18px; }
+  table.t th, table.t td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+  table.t th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; background: #1a1b1e; position: sticky; top: 58px; }
+  table.t tr:hover td { background: #1b1c1f; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .pill.ok { background: rgba(95,184,101,.15); color: var(--ok); } .pill.part { background: rgba(214,174,88,.15); color: var(--warn); }
+  .pill.miss { background: rgba(229,101,111,.15); color: var(--bad); } .pill.na { background: rgba(139,142,150,.15); color: var(--na); }
+  .pill.nat { background: rgba(53,116,240,.16); color: #78a3f7; }
+  .stat { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 6px; }
+  .stat div { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 18px; min-width: 150px; }
+  .stat b { display: block; font-size: 22px; } .stat span { color: var(--muted); font-size: 12px; }
+  .icons { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+  .icons figure { margin: 0; width: 88px; text-align: center; font-size: 11px; color: var(--muted); }
+  .icons figure div { height: 40px; display: grid; place-items: center; background: #1a1b1e; border: 1px solid var(--card-border); border-radius: 8px; margin-bottom: 4px; }
+  .icons svg { width: 20px; height: 20px; }
+
+  /* PhpStorm reference mock */
+  .ps { --ps-bg: #1e1f22; --ps-fg: #bcbec4; --ps-chrome: #2b2d30; --ps-pop: #2b2d30; --ps-border: #43454a;
+    border-radius: 10px; overflow: hidden; border: 1px solid #000; background: var(--ps-bg); color: var(--ps-fg); position: relative; }
+  .ps .bar { height: 34px; background: var(--ps-chrome); display: flex; align-items: center; padding: 0 10px; font-size: 12.5px; gap: 8px; }
+  .ps .bar .tab { padding: 0 10px; height: 34px; }
+  .ps .body { position: relative; height: 230px; font: 13px/1.6 "JetBrains Mono", ui-monospace, monospace; padding: 14px 0 0 56px; white-space: pre; }
+  .ps .layoutbar { position: absolute; right: 10px; top: 8px; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: var(--ps-pop);
+    border: 1px solid var(--ps-border); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+  .ps .layoutbar span, .ps .floating span { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; }
+  .ps .layoutbar span.on { background: #393b40; }
+  .ps .layoutbar svg, .ps .floating svg { width: 16px; height: 16px; }
+  .ps .floating { position: absolute; left: 150px; top: 52px; display: flex; align-items: center; gap: 1px; padding: 3px 4px; border-radius: 8px;
+    background: var(--ps-pop); border: 1px solid var(--ps-border); box-shadow: 0 8px 24px rgba(0,0,0,.45); font: 12.5px -apple-system, sans-serif; }
+  .ps .floating .hdr { width: auto; padding: 0 4px 0 8px; gap: 4px; display: flex; color: #dfe1e5; }
+  .ps .floating .hdr svg { width: 12px; height: 12px; }
+  .ps .floating i { width: 1px; height: 16px; background: #43454a; margin: 0 4px; }
+  .ps .popup { position: absolute; background: var(--ps-pop); border: 1px solid var(--ps-border); border-radius: 8px; padding: 5px; font: 12.5px -apple-system, sans-serif;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45); color: #dfe1e5; min-width: 180px; }
+  .ps .popup div { padding: 4px 10px; border-radius: 5px; display: flex; align-items: center; gap: 8px; }
+  .ps .popup div.on { background: #2e436e; }
+  .ps .popup div kbd { margin-left: auto; color: #868a91; font: 12px -apple-system, sans-serif; }
+  .ps .popup .h { color: #868a91; font-size: 11.5px; padding: 3px 10px; }
+  .ps .popup svg { width: 16px; height: 16px; }
+  figcaption.cap { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>PhpStorm Markdown &rarr; Storm Parity <small>research &amp; design preview &middot; PhpStorm 2026.2.3 (262.10968.76) &middot; storm-parity 0.12.0</small></h1>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-view="design">Design preview</button>
+    <button role="tab" aria-selected="false" data-view="report">Research report</button>
+    <button role="tab" aria-selected="false" data-view="matrix">Gap matrix &amp; plan</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================================================== DESIGN -->
+<section class="view" id="view-design">
+  <div class="controls">
+    <div class="ctl"><span>Theme</span><div class="seg" data-key="theme">
+      <button data-val="dark">Storm New UI Dark</button><button data-val="light">Storm New UI Light</button></div></div>
+    <div class="ctl"><span>Preview style</span><div class="seg" data-key="style">
+      <button data-val="phpstorm">PhpStorm (proposed)</button><button data-val="vscode">VS Code today</button></div></div>
+    <div class="ctl"><span>Layout</span><div class="seg" data-key="layout">
+      <button data-val="editor">Editor</button><button data-val="split">Editor and Preview</button><button data-val="preview">Preview</button></div></div>
+    <div class="ctl"><span>Split</span><div class="seg" data-key="orient">
+      <button data-val="v">Vertically</button><button data-val="h">Horizontally</button></div></div>
+    <div class="ctl"><span>Preview font</span><div class="seg">
+      <button id="fs-dec" title="Decrease Preview Font Size">&minus;</button><button class="num" id="fs-val" title="Reset Preview Font Size">14</button><button id="fs-inc" title="Increase Preview Font Size">+</button></div></div>
+    <div class="ctl"><span>Sync scroll</span><div class="seg" data-key="sync">
+      <button data-val="on">On</button><button data-val="off">Off</button></div></div>
+  </div>
+  <p class="hint">Everything is clickable: the title bar buttons, the CodeLens links, the copy buttons and run icons in the preview (hover a code block). Buttons with an orange dot are new in this proposal; hover any button for its command and shortcut.</p>
+
+  <div class="win" id="win">
+    <div class="titlebar"><div class="lights"><i></i><i></i><i></i></div><div class="title">README.md &mdash; storm-parity</div></div>
+    <div class="groups" id="groups"></div>
+  </div>
+
+  <h2 class="sect">What PhpStorm does that VS Code can't host</h2>
+  <p class="lead">Reference mocks drawn with PhpStorm's own icons. The left one is PhpStorm's in-editor chrome; VS Code has no API to float widgets over the text, so the proposal keeps these actions in the editor title bar (above) and the context menu.</p>
+  <div class="grid2">
+    <figure style="margin:0"><div class="ps" id="ps-ref1"></div>
+      <figcaption class="cap">PhpStorm: floating selection toolbar (Set Header Style, Bold, Italic, Strikethrough, Code, Link, Create Or Change List) and the floating Editor / Editor and Preview / Preview switcher at the top right.</figcaption></figure>
+    <figure style="margin:0"><div class="ps" id="ps-ref2"></div>
+      <figcaption class="cap">PhpStorm: Insert popup (<code>&#8984;N</code>) and the table context menu with column alignment, move and select actions. Storm Parity gets the same entries as a Quick Pick and an editor context submenu.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============================================================== REPORT -->
+<section class="view report" id="view-report" hidden>
+<h2>1. How this was researched</h2>
+<p>Everything below comes from the PhpStorm installed on this Mac, not from memory or web docs:</p>
+<ul>
+  <li><code>~/Applications/PhpStorm.app</code>: PhpStorm <b>2026.2.3</b>, build <b>262.10968.76</b>, UI theme <b>Islands Dark</b>, editor font JetBrainsMono Nerd Font 14 / line spacing 1.5.</li>
+  <li>Unpacked <code>plugins/markdown</code> (18 module jars), <code>plugins/mermaid</code>, <code>plugins/php-markdown</code> and the platform icon / theme jars.</li>
+  <li>Read the preview resources verbatim: <code>default.css</code>, <code>copy-button.css/js</code>, <code>commandRunner.css/js</code>, <code>ScrollSync.js</code>, <code>mermaid.css</code>.</li>
+  <li>The preview colors are not in any CSS file: they are generated at runtime by <code>PreviewLAFThemeStyles</code> / <code>PreviewStyleScheme</code>. I decoded those classes' bytecode (constant pool + instruction stream) to get the exact formula, then resolved each input against the theme files (<code>expUI_dark.theme.json</code>, <code>ManyIslandsDark.theme.json</code>, <code>expUI_darkScheme.xml</code>, <code>IslandSchemeDark.xml</code>, <code>DefaultColorSchemesManager.xml</code>).</li>
+  <li>Actions, groups and default shortcuts from the plugin's <code>plugin.xml</code>; all labels, settings and inspection names from <code>MarkdownBundle.properties</code>.</li>
+  <li>Compared against VS Code 1.151.1's built-in <code>markdown-language-features</code> (its <code>markdown.css</code>, preview script and settings) and the current storm-parity <code>src/features/markdown</code>.</li>
+</ul>
+<p>No PhpStorm settings were changed and nothing was opened in the IDE.</p>
+
+<h2>2. PhpStorm's Markdown layout</h2>
+<div class="grid3">
+  <div class="card"><h3>Split editor</h3><p>A Markdown file opens in <code>MarkdownSplitEditor</code>: the text editor and a JCEF (Chromium) preview side by side. <b>Default layout</b> and <b>Preview layout</b> (<i>Split vertically</i> / <i>Split horizontally</i>) are settings; a floating switcher at the editor's top right has <i>Editor</i>, <i>Editor and Preview</i>, <i>Preview</i>, plus <i>Sync Scroll</i> (<code>Markdown.Toolbar.Right</code>).</p></div>
+  <div class="card"><h3>Floating toolbar</h3><p>Selecting text shows <code>Markdown.Toolbar.Floating</code>: <i>Set Header Style</i> dropdown | Bold, Italic, Strikethrough, Code, Create Link | <i>Create Or Change List</i> popup. The old fixed left toolbar (<code>Markdown.Toolbar.Left</code>) is now empty.</p></div>
+  <div class="card"><h3>Preview</h3><p>GitHub-flavoured HTML styled by <code>default.css</code> (a rework of github-markdown-css) plus a generated theme layer that copies the <b>editor color scheme</b>. Right-click: <i>Adjust Font Size...</i>, <i>Find...</i>. Font size actions reuse Expand All / Collapse All shortcuts (<code>&#8984;=</code> / <code>&#8984;-</code>).</p></div>
+</div>
+
+<h3>Icons PhpStorm uses (extracted, new UI, dark variants)</h3>
+<div class="icons">
+  <figure><div data-icon="hUp"></div>Header style</figure><figure><div data-icon="bold"></div>Bold</figure><figure><div data-icon="italic"></div>Italic</figure>
+  <figure><div data-icon="strike"></div>Strikethrough</figure><figure><div data-icon="code"></div>Code span</figure><figure><div data-icon="link"></div>Link</figure>
+  <figure><div data-icon="bullet"></div>Bulleted</figure><figure><div data-icon="numbered"></div>Numbered</figure><figure><div data-icon="check"></div>Checklist</figure>
+  <figure><div data-icon="table"></div>Table</figure><figure><div data-icon="alignL"></div>Align left</figure><figure><div data-icon="alignC"></div>Align center</figure>
+  <figure><div data-icon="alignR"></div>Align right</figure><figure><div data-icon="rowAbove"></div>Row above</figure><figure><div data-icon="colRight"></div>Column right</figure>
+  <figure><div data-icon="editorOnly"></div>Editor only</figure><figure><div data-icon="editorPreview"></div>Editor + preview</figure><figure><div data-icon="editorPreviewV"></div>Split horizontally</figure>
+  <figure><div data-icon="previewOnly"></div>Preview only</figure><figure><div data-icon="sync"></div>Sync scroll</figure><figure><div data-icon="copy"></div>Copy (fence)</figure>
+  <figure><div data-icon="run"></div>Run (gutter)</figure><figure><div data-icon="note"></div>Alert: Note</figure><figure><div data-icon="tip"></div>Alert: Tip</figure>
+  <figure><div data-icon="important"></div>Alert: Important</figure><figure><div data-icon="warning"></div>Alert: Warning</figure><figure><div data-icon="caution"></div>Alert: Caution</figure>
+  <figure><div data-icon="image"></div>Image gutter</figure>
+</div>
+<p>These SVGs are from intellij-community (Apache 2.0), so they can ship in the extension with attribution, rather than approximating them with codicons.</p>
+
+<h2>3. Preview stylesheet (exact)</h2>
+<p><b>Base:</b> <code>default.css</code>: body <code>Helvetica, Arial, freesans, sans-serif</code>, line-height 1.6, margin <code>0 2em</code>; h1 2.2em, h2 1.8em, h3 1.3em, h4-h6 1em, all bold with <code>padding-top: .6em</code>, <b>no underline rule under h1/h2</b> (unlike GitHub / VS Code); paragraphs, lists, tables, pre 16px vertical margin; code <code>0.9em "JetBrains Mono"</code> with 3px radius; pre <code>0.85em</code>, padding 16px, line-height 1.45; blockquote <code>padding 10px 10px 10px 16px</code> with a 2px left rule and a <b>tinted background</b>; tables <code>display:block</code>, cells <code>6px 13px</code>; custom-drawn checkboxes (14px, 3px radius, rotated check mark); footnotes with a top border.</p>
+<p><b>Theme layer</b> (<code>PreviewLAFThemeStyles.createStylesheet</code>), regenerated whenever the theme or font size changes:</p>
+<table class="t">
+  <tr><th>Variable</th><th>Source in PhpStorm</th><th>Used for</th><th>Dark (new UI)</th><th>Islands Dark (yours)</th><th>Light (new UI)</th></tr>
+  <tr><td>background</td><td>editor scheme default background</td><td><code>body</code></td><td><span class="sw" style="background:#1e1f22"></span>#1E1F22</td><td><span class="sw" style="background:#191a1c"></span>#191A1C</td><td><span class="sw" style="background:#fff"></span>#FFFFFF</td></tr>
+  <tr><td>foreground</td><td>scheme foreground pushed 10% away from mid-grey (<code>contrast(fg, 0.1)</code>)</td><td>text, p, lists, tables, code</td><td><span class="sw" style="background:#c2c4ca"></span>#C2C4CA</td><td><span class="sw" style="background:#c2c4ca"></span>#C2C4CA</td><td><span class="sw" style="background:#000"></span>#000000</td></tr>
+  <tr><td>link</td><td><code>JBUI.CurrentTheme.Link.Foreground.ENABLED</code></td><td><code>a</code>, checked checkbox</td><td><span class="sw" style="background:#6b9bfa"></span>#6B9BFA</td><td><span class="sw" style="background:#71a1fe"></span>#71A1FE</td><td><span class="sw" style="background:#315fbd"></span>#315FBD</td></tr>
+  <tr><td>separator</td><td><code>Group.separatorColor</code></td><td>table borders, hr, kbd, blockquote rule, footnotes</td><td><span class="sw" style="background:#393b40"></span>#393B40</td><td><span class="sw" style="background:#33353b"></span>#33353B</td><td><span class="sw" style="background:#ebecf0"></span>#EBECF0</td></tr>
+  <tr><td>info</td><td><code>Component.infoForeground</code></td><td><code>h6</code></td><td><span class="sw" style="background:#6f737a"></span>#6F737A</td><td><span class="sw" style="background:#73767c"></span>#73767C</td><td><span class="sw" style="background:#818594"></span>#818594</td></tr>
+  <tr><td>fence background</td><td><code>JBColor(rgba(212,222,231,63), rgba(212,222,231,25))</code></td><td>blockquote, code, pre</td><td colspan="2"><span class="sw" style="background:rgba(212,222,231,.098)"></span>rgba(212,222,231,0.098)</td><td><span class="sw" style="background:rgba(212,222,231,.247)"></span>rgba(212,222,231,0.247)</td></tr>
+  <tr><td>font size</td><td>Markdown preview setting, defaults to the <b>editor font size</b></td><td><code>--default-font-size</code></td><td colspan="3">14px here (editor font 14)</td></tr>
+</table>
+<p><b>Alerts</b> (<code>&gt; [!NOTE]</code> ...): rendered as <code>&lt;blockquote class="markdown-alert markdown-alert-note"&gt;</code> with a title row (icon + localized title). The left rule and title use the <b>console ANSI colors</b> of the scheme:</p>
+<table class="t">
+  <tr><th>Alert</th><th>Icon</th><th>Color key</th><th>Dark</th><th>Light</th></tr>
+  <tr><td>Note</td><td>BalloonInformation</td><td>ConsoleHighlighter.BLUE</td><td><span class="sw" style="background:#3993d4"></span>#3993D4</td><td><span class="sw" style="background:#063fdb"></span>#063FDB</td></tr>
+  <tr><td>Tip</td><td>IntentionBulb</td><td>ConsoleHighlighter.GREEN</td><td><span class="sw" style="background:#5c962c"></span>#5C962C</td><td><span class="sw" style="background:#067d17"></span>#067D17</td></tr>
+  <tr><td>Important</td><td>Balloon</td><td>ConsoleHighlighter.MAGENTA</td><td><span class="sw" style="background:#a771bf"></span>#A771BF</td><td><span class="sw" style="background:#b309b3"></span>#B309B3</td></tr>
+  <tr><td>Warning</td><td>BalloonWarning</td><td>ConsoleHighlighter.YELLOW</td><td><span class="sw" style="background:#a68a0d"></span>#A68A0D</td><td><span class="sw" style="background:#b28c00"></span>#B28C00</td></tr>
+  <tr><td>Caution</td><td>BalloonError</td><td>ConsoleHighlighter.RED</td><td><span class="sw" style="background:#f0524f"></span>#F0524F</td><td><span class="sw" style="background:#ce0505"></span>#CE0505</td></tr>
+</table>
+<p><b>Code fences:</b> highlighted with the editor's own color scheme (language injection); a <b>copy button</b> sits at the fence's top-left corner (<code>margin: -1em</code>), visible only on hover, with a "Copy to clipboard" / "Copied!" tooltip. Shell fences get <b>run icons</b> in the left margin of each line (<code>commandRunner</code>); clicking asks <i>"Run Command from Markdown Preview?"</i> before running.</p>
+<p><b>Other preview extensions:</b> Mermaid (bundled plugin, theme follows IDE), PlantUML (downloadable, needs Java), LaTeX/MathJax (<code>tex-svg.js</code>), front matter shown as a plain <code>pre.frontmatter-header</code>, link processing, precise scroll sync (<code>ScrollSync.js</code>, <code>md-src-pos</code> attributes), custom CSS file or inline rules.</p>
+<p><b>VS Code today</b> renders with its own <code>markdown.css</code>: system UI font, underlined h1/h2, no blockquote tint, its own copy button at the top right, front matter as a table, and <b>no alert support</b> (<code>[!NOTE]</code> shows as literal text). Toggle "VS Code today" in the design preview to compare.</p>
+
+<h2>4. Editor highlighting</h2>
+<p>PhpStorm maps Markdown tokens onto generic language colors, so they follow the scheme:</p>
+<table class="t">
+  <tr><th>Token</th><th>Falls back to</th><th>Dark</th><th>Light</th><th>Storm theme today</th></tr>
+  <tr><td>Header text (h1-h6)</td><td>Constant (italic)</td><td><span class="sw" style="background:#c77dbb"></span>#C77DBB italic</td><td><span class="sw" style="background:#871094"></span>#871094 italic</td><td>#CF8E6D bold</td></tr>
+  <tr><td><code>#</code>, <code>**</code>, <code>*</code>, <code>`</code>, <code>&gt;</code>, list markers, <code>---</code>, table pipes, fence markers</td><td>Keyword</td><td><span class="sw" style="background:#cf8e6d"></span>#CF8E6D</td><td><span class="sw" style="background:#0033b3"></span>#0033B3</td><td>not colored</td></tr>
+  <tr><td>Code span, code fence, code block, blockquote text</td><td>String</td><td><span class="sw" style="background:#6aab73"></span>#6AAB73</td><td><span class="sw" style="background:#067d17"></span>#067D17</td><td>#6AAB73 (code only)</td></tr>
+  <tr><td>Link text, auto link</td><td>Hyperlink (underlined)</td><td><span class="sw" style="background:#56a8f5"></span>#56A8F5</td><td><span class="sw" style="background:#006dcc"></span>#006DCC</td><td>default</td></tr>
+  <tr><td>Link destination</td><td>Static method (italic)</td><td><span class="sw" style="background:#57aaf7"></span>#57AAF7 italic</td><td><span class="sw" style="background:#00627a"></span>#00627A italic</td><td>default</td></tr>
+  <tr><td>Fence language</td><td>Constant</td><td>#C77DBB italic</td><td>#871094 italic</td><td>default</td></tr>
+  <tr><td>Bold / italic text</td><td>text, bold / italic</td><td>#BCBEC4</td><td>#080808</td><td>bold = #CF8E6D</td></tr>
+  <tr><td>Strikethrough</td><td>Deprecated (strikeout)</td><td>#BCBEC4 struck</td><td>struck</td><td>default</td></tr>
+  <tr><td>HTML comment</td><td>Line comment</td><td>#7A7E85</td><td>#8C8C8C</td><td>default</td></tr>
+  <tr><td>Alert titles</td><td>Console blue / green / magenta / yellow / red</td><td colspan="2">as in the alert table above</td><td>default</td></tr>
+</table>
+
+<h2>5. Actions and default shortcuts (macOS keymap)</h2>
+<table class="t">
+  <tr><th>Action</th><th>Where</th><th>Shortcut</th></tr>
+  <tr><td>Bold / Italic</td><td>floating toolbar</td><td><code>&#8984;B</code> / <code>&#8984;I</code></td></tr>
+  <tr><td>Strikethrough</td><td>floating toolbar</td><td><code>&#8679;&#8984;S</code></td></tr>
+  <tr><td>Code</td><td>floating toolbar</td><td><code>&#8679;&#8984;C</code></td></tr>
+  <tr><td>Create Link / Remove Link</td><td>floating toolbar, Insert</td><td><code>&#8679;&#8984;U</code></td></tr>
+  <tr><td>Insert Image</td><td>Insert</td><td><code>&#8984;U</code></td></tr>
+  <tr><td>Set Header Style (Normal text, H1-H6)</td><td>floating toolbar</td><td>-</td></tr>
+  <tr><td>Increase / Decrease Header Level</td><td>actions</td><td>-</td></tr>
+  <tr><td>Create Or Change List (unordered, ordered, checkmark)</td><td>floating toolbar</td><td>-</td></tr>
+  <tr><td>Insert... (Table, Image, Link, Table Of Contents)</td><td>Generate group</td><td><code>&#8984;N</code></td></tr>
+  <tr><td>Generate / Update Table Of Contents</td><td>Insert</td><td>-</td></tr>
+  <tr><td>Convert to Reference (inline link to reference link)</td><td>Refactor</td><td>-</td></tr>
+  <tr><td>Table: Insert Column Left / Right, Insert Row Above / Below</td><td>context menu &gt; Table</td><td>-</td></tr>
+  <tr><td>Table: Column Alignment (Left / Center / Right)</td><td>context menu &gt; Table</td><td>-</td></tr>
+  <tr><td>Table: Move Column Left / Right, Move Row Up / Down</td><td>table inlays, context menu</td><td>-</td></tr>
+  <tr><td>Table: Select Row, Select Column Cells, Remove Row / Column</td><td>table inlays, context menu</td><td>-</td></tr>
+  <tr><td>Sync Scroll</td><td>editor top-right toolbar</td><td>-</td></tr>
+  <tr><td>Increase / Decrease / Reset Preview Font Size, Adjust Font Size...</td><td>preview</td><td><code>&#8984;=</code> / <code>&#8984;-</code></td></tr>
+  <tr><td>Find in preview</td><td>preview</td><td><code>&#8984;F</code></td></tr>
+  <tr><td>Import Word Document..., Export Markdown File To..., Configure Pandoc...</td><td>Tools &gt; Markdown</td><td>-</td></tr>
+  <tr><td>Open Devtools For The Current Markdown Preview</td><td>Tools &gt; Markdown</td><td>-</td></tr>
+</table>
+
+<h2>6. Settings</h2>
+<div class="grid2">
+  <div class="card"><h3>Languages &amp; Frameworks &gt; Markdown</h3><ul>
+    <li>Default layout (Editor / Editor and Preview / Preview)</li>
+    <li>Preview layout: Split vertically / horizontally</li>
+    <li>Sync scroll in the editor and preview</li>
+    <li>Preview font size</li>
+    <li>Markdown Extensions: Mermaid, PlantUML, LaTeX, alert icons</li>
+    <li>Inject languages in code fences; Show problems in code fences</li>
+    <li>Detect commands that can be run right from Markdown files</li>
+    <li>Automatic assistance in the editor</li>
+    <li>Custom CSS: load from file, CSS rules</li>
+    <li>Group documents with the same name (.md, .html, .docx, .pdf) in the project tree</li>
+    <li>Pandoc: executable path, images folder for Word import</li>
+  </ul></div>
+  <div class="card"><h3>Editor &gt; Smart Keys &gt; Markdown, Code Folding</h3><ul>
+    <li><b>Tables:</b> Reformat table when typing; Insert <code>&lt;br/&gt;</code> instead of a new line inside cells; Shift+Enter inserts a new row; Tab / Shift+Tab navigate cells</li>
+    <li><b>Lists:</b> Adjust indentation on type; Smart Enter and Backspace; Renumber list when typing; Numbering: Sequentially / With '1.' / With previous number</li>
+    <li><b>Other:</b> Insert links to images or files on drag-and-drop</li>
+    <li><b>Folding:</b> h1-h6, lists, block quotes, tables, code fences, front matter, TOC; collapse by default: front matter, links, tables, code fences, TOC</li>
+    <li><b>Code style:</b> spaces after list markers, blank lines around blocks (used by Reformat)</li>
+  </ul></div>
+</div>
+
+<h2>7. Inspections, intentions, gutter</h2>
+<div class="grid2">
+  <div class="card"><h3>Inspections (with quick fixes)</h3><ul>
+    <li>Incorrect table formatting (Reformat table, Fix cell alignment)</li>
+    <li>Table doesn't have side borders (Fix table borders)</li>
+    <li>Unescaped pipe in code span inside a table (Escape '|')</li>
+    <li>Incorrectly numbered list item (Fix list item numbering)</li>
+    <li>Outdated table of contents section (Update)</li>
+    <li>Links should not contain spaces</li>
+    <li>Unresolved file references / header reference / link label</li>
+  </ul></div>
+  <div class="card"><h3>Gutter and inlays</h3><ul>
+    <li>Run icons beside shell commands and code fences</li>
+    <li>Image preview icon beside image links</li>
+    <li>Alert icons beside <code>[!NOTE]</code> lines (can be disabled)</li>
+    <li>Table inlays: bars above / left of a table to select, move, align, insert, remove</li>
+    <li>Mermaid plugin: own language, formatter, inspections inside fences</li>
+  </ul></div>
+</div>
+
+</section>
+
+<!-- ============================================================== MATRIX -->
+<section class="view report" id="view-matrix" hidden>
+<h2>Gap matrix: PhpStorm 2026.2 vs storm-parity 0.12.0</h2>
+<div class="stat">
+  <div><b style="color:var(--ok)">16</b><span>already done</span></div>
+  <div><b style="color:#78a3f7">8</b><span>covered by VS Code itself</span></div>
+  <div><b style="color:var(--warn)">6</b><span>partial</span></div>
+  <div><b style="color:var(--bad)">25</b><span>missing, can be built</span></div>
+  <div><b>5</b><span>API limit or skipped</span></div>
+</div>
+<p><span class="pill ok">Done</span> in storm-parity &middot; <span class="pill nat">VS Code</span> built in &middot; <span class="pill part">Partial</span> &middot; <span class="pill miss">Missing</span> buildable &middot; <span class="pill na">API limit</span></p>
+
+<h3>Layout and preview</h3>
+<table class="t">
+  <tr><th style="width:30%">PhpStorm feature</th><th style="width:10%">Status</th><th>Plan in VS Code</th></tr>
+  <tr><td>Editor / Editor and Preview / Preview switcher</td><td><span class="pill ok">Done</span></td><td>Title bar buttons; swap codicons for PhpStorm's <code>editorOnly</code> / <code>editorPreview</code> / <code>preview</code> SVGs.</td></tr>
+  <tr><td>Default layout setting</td><td><span class="pill ok">Done</span></td><td><code>stormParity.markdown.defaultLayout</code>.</td></tr>
+  <tr><td>Preview layout: split vertically / horizontally</td><td><span class="pill miss">Missing</span></td><td><code>stormParity.markdown.previewLayout</code> + <i>Change Preview Layout</i> button: horizontal opens the preview in a new group below (<code>workbench.action.newGroupBelow</code> + <code>markdown.showPreview</code>).</td></tr>
+  <tr><td>Sync Scroll toggle</td><td><span class="pill part">Partial</span></td><td>VS Code syncs both ways already; add a toggle button that flips <code>markdown.preview.scrollPreviewWithEditor</code> + <code>scrollEditorWithPreview</code>, pressed state via a context key.</td></tr>
+  <tr><td>PhpStorm preview stylesheet (default.css + theme layer)</td><td><span class="pill miss">Missing</span></td><td>Ship <code>default.css</code> (MIT) via <code>markdown.previewStyles</code>, scoped to a <code>storm-phpstorm</code> body class so <code>stormParity.markdown.previewStyle: phpstorm | vscode</code> can switch it. Theme layer from VS Code theme variables, PhpStorm values as fallbacks (section 3).</td></tr>
+  <tr><td>Preview font size: increase, decrease, reset, adjust; default = editor font size</td><td><span class="pill miss">Missing</span></td><td>Commands that write <code>markdown.preview.fontSize</code>; <code>&#8984;=</code> / <code>&#8984;-</code> when the preview has focus (<code>activeWebviewPanelId == 'markdown.preview'</code>); reset = <code>editor.fontSize</code>.</td></tr>
+  <tr><td>GitHub alerts with icons and colors</td><td><span class="pill miss">Missing</span></td><td>markdown-it rule in <code>markdownIt.ts</code> producing PhpStorm's exact HTML; colors from <code>terminal.ansi*</code> theme colors (PhpStorm also uses console colors).</td></tr>
+  <tr><td>Code fence copy button (top-left, hover, tooltip)</td><td><span class="pill part">Partial</span></td><td>VS Code 1.151 already adds <code>.code-block-copy-button</code> (top right). Restyle it with CSS to PhpStorm's position, icon and "Copied!" tooltip; no new script.</td></tr>
+  <tr><td>Run commands from the preview</td><td><span class="pill miss">Missing</span></td><td>Run icons as <code>vscode://itemcoder.storm-parity/markdown/run?...</code> links, handled by a <code>UriHandler</code> that asks "Run Command from Markdown Preview?" like PhpStorm, then runs in the terminal. VS Code may also show its own "open URI" prompt the first time.</td></tr>
+  <tr><td>Code fence highlighting with editor colors</td><td><span class="pill part">Partial</span></td><td>VS Code highlights with highlight.js; map <code>hljs-*</code> classes to PhpStorm's keyword / string / comment / function colors in the PhpStorm style.</td></tr>
+  <tr><td>Front matter shown as raw block</td><td><span class="pill nat">VS Code</span></td><td>VS Code shows a table (<code>markdown.preview.frontMatter</code>); the PhpStorm style renders it as a plain block like PhpStorm.</td></tr>
+  <tr><td>Mermaid</td><td><span class="pill ok">Done</span></td><td>Already bundled; restyle container per <code>mermaid.css</code>.</td></tr>
+  <tr><td>LaTeX math</td><td><span class="pill nat">VS Code</span></td><td>Built-in KaTeX.</td></tr>
+  <tr><td>PlantUML</td><td><span class="pill na">Skip</span></td><td>Needs Java + a server; recommend the PlantUML extension instead.</td></tr>
+  <tr><td>Find in preview, custom CSS file, Devtools</td><td><span class="pill nat">VS Code</span></td><td><code>&#8984;F</code> in the preview, <code>markdown.styles</code>, <i>Developer: Open Webview Developer Tools</i>.</td></tr>
+  <tr><td>Floating Editor / Preview switcher over the editor</td><td><span class="pill na">API limit</span></td><td>No overlay API: stays in the editor title bar.</td></tr>
+</table>
+
+<h3>Editing actions</h3>
+<table class="t">
+  <tr><th style="width:30%">PhpStorm feature</th><th style="width:10%">Status</th><th>Plan in VS Code</th></tr>
+  <tr><td>Floating selection toolbar</td><td><span class="pill na">API limit</span></td><td>Title bar buttons + right-click <i>Markdown</i> menu (done). Swap codicons for PhpStorm's SVGs; header and list become dropdown submenus like PhpStorm.</td></tr>
+  <tr><td>Bold, Italic, Strikethrough, Code, Create Link</td><td><span class="pill ok">Done</span></td><td><code>&#8984;B</code> / <code>&#8984;I</code> bound. <b>Decision needed</b> for <code>&#8679;&#8984;S</code>, <code>&#8679;&#8984;C</code>, <code>&#8679;&#8984;U</code>, <code>&#8984;U</code> (see below).</td></tr>
+  <tr><td>Remove Link (Create Link on an existing link unwraps it)</td><td><span class="pill miss">Missing</span></td><td>Make <code>createLink</code> a toggle.</td></tr>
+  <tr><td>Set Header Style, Create Or Change List</td><td><span class="pill ok">Done</span></td><td>Submenus in title bar and context menu.</td></tr>
+  <tr><td>Increase / Decrease Header Level</td><td><span class="pill miss">Missing</span></td><td>Two commands on <code>headerLevel</code> / <code>setHeader</code>.</td></tr>
+  <tr><td>Insert popup <code>&#8984;N</code>: Table, Image, Link, TOC</td><td><span class="pill ok">Done</span></td><td>Plus Code Block. Use PhpStorm order and icons.</td></tr>
+  <tr><td>Insert Image <code>&#8984;U</code></td><td><span class="pill part">Partial</span></td><td>Command exists; shortcut is the open decision.</td></tr>
+  <tr><td>Convert to Reference</td><td><span class="pill miss">Missing</span></td><td>Refactor code action: <code>[text](url)</code> to <code>[text][label]</code> + definition at the end.</td></tr>
+  <tr><td>Generate / update TOC, update on save</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Reformat (<code>&#8997;&#8984;L</code>), formatter</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Import Word, Export HTML / PDF / DOCX</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>New Markdown File</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Drag-and-drop / paste images and files as links</td><td><span class="pill nat">VS Code</span></td><td><code>markdown.editor.drop.*</code>, <code>filePaste.*</code>.</td></tr>
+  <tr><td>Link completion, Cmd+click, header rename</td><td><span class="pill nat">VS Code</span></td><td>Built in.</td></tr>
+</table>
+
+<h3>Tables, lists, smart keys</h3>
+<table class="t">
+  <tr><th style="width:30%">PhpStorm feature</th><th style="width:10%">Status</th><th>Plan in VS Code</th></tr>
+  <tr><td>Insert row / column, remove row / column, reformat table</td><td><span class="pill ok">Done</span></td><td>CodeLens + code actions.</td></tr>
+  <tr><td>Column alignment Left / Center / Right</td><td><span class="pill miss">Missing</span></td><td>Rewrite the delimiter row cell, then reformat; code action + <i>Table</i> context submenu + <i>Align</i> CodeLens.</td></tr>
+  <tr><td>Move Column Left / Right, Move Row Up / Down</td><td><span class="pill miss">Missing</span></td><td>Swap cells in the parsed table model; also wire <code>&#8997;&#8679;&#8593;/&#8595;</code> (Move Statement) to rows inside tables.</td></tr>
+  <tr><td>Select Row, Select Column Cells</td><td><span class="pill miss">Missing</span></td><td>Multi-cursor selections over each cell's content.</td></tr>
+  <tr><td>Table inlay bars</td><td><span class="pill na">API limit</span></td><td>CodeLens above the table instead (done, extended with Align / Move).</td></tr>
+  <tr><td>Tab / Shift+Tab cell navigation</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Shift+Enter inserts a new row</td><td><span class="pill miss">Missing</span></td><td>Keybinding gated by a <code>stormParity.markdown.inTable</code> context key.</td></tr>
+  <tr><td>Enter inside a cell inserts <code>&lt;br/&gt;</code></td><td><span class="pill miss">Missing</span></td><td>Extend the Enter handler (setting, default on like PhpStorm).</td></tr>
+  <tr><td>Reformat table when typing</td><td><span class="pill part">Partial</span></td><td>Inspection reports it today; add an opt-in debounced realign of the edited table.</td></tr>
+  <tr><td>Smart Enter, Tab indent, renumber lists</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Smart Backspace in lists</td><td><span class="pill miss">Missing</span></td><td>Backspace at the start of an empty item removes the marker / outdents.</td></tr>
+  <tr><td>Numbering style: sequential / all '1.' / previous number</td><td><span class="pill miss">Missing</span></td><td><code>stormParity.markdown.listNumbering</code> used by renumber + Enter.</td></tr>
+</table>
+
+<h3>Inspections, gutter, folding, colors</h3>
+<table class="t">
+  <tr><th style="width:30%">PhpStorm feature</th><th style="width:10%">Status</th><th>Plan in VS Code</th></tr>
+  <tr><td>Incorrect table formatting</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Incorrectly numbered list item</td><td><span class="pill miss">Missing</span></td><td>Diagnostic + "Fix list item numbering" quick fix (reuses <code>renumberRun</code>).</td></tr>
+  <tr><td>Outdated table of contents</td><td><span class="pill miss">Missing</span></td><td>Diagnostic + "Update table of contents section".</td></tr>
+  <tr><td>Table without side borders</td><td><span class="pill miss">Missing</span></td><td>Diagnostic + "Fix table borders".</td></tr>
+  <tr><td>Unescaped pipe in code span in a table</td><td><span class="pill miss">Missing</span></td><td>Diagnostic + "Escape '|'".</td></tr>
+  <tr><td>Links should not contain spaces</td><td><span class="pill miss">Missing</span></td><td>Diagnostic + fix (<code>%20</code> or <code>&lt;...&gt;</code>).</td></tr>
+  <tr><td>Unresolved file / header / link label</td><td><span class="pill nat">VS Code</span></td><td><code>markdown.validate.enabled</code> (off by default): offer to turn it on.</td></tr>
+  <tr><td>Run icons for shell fences</td><td><span class="pill ok">Done</span></td><td>As CodeLens (gutter icons can't be clicked).</td></tr>
+  <tr><td>Alert gutter icons + alert title colors in the editor</td><td><span class="pill miss">Missing</span></td><td>Decorations with PhpStorm's SVGs (<code>gutterIconPath</code>) and title color; setting to disable, like PhpStorm.</td></tr>
+  <tr><td>Image preview in the gutter</td><td><span class="pill miss">Missing</span></td><td><code>gutterIconPath</code> = the image itself (<code>gutterIconSize: contain</code>) for local images.</td></tr>
+  <tr><td>Folding: headers, lists, code, quotes</td><td><span class="pill nat">VS Code</span></td><td>Built in.</td></tr>
+  <tr><td>Folding: tables, front matter</td><td><span class="pill ok">Done</span></td><td>-</td></tr>
+  <tr><td>Folding: TOC section</td><td><span class="pill miss">Missing</span></td><td>Add range between <code>&lt;!-- TOC --&gt;</code> markers.</td></tr>
+  <tr><td>Collapse by default (front matter, tables, code fences, TOC)</td><td><span class="pill miss">Missing</span></td><td>On first open run <code>editor.fold</code> with <code>selectionLines</code>; one setting per kind. Collapsing links inline is an API limit.</td></tr>
+  <tr><td>PhpStorm token colors (section 4)</td><td><span class="pill part">Partial</span></td><td>Update <code>markup.*</code> / <code>punctuation.definition.*.markdown</code> rules in the two Storm themes.</td></tr>
+  <tr><td>Group same-name documents in the tree</td><td><span class="pill miss">Missing</span></td><td>Setting that adds <code>explorer.fileNesting.patterns</code> for <code>*.md</code> (html, docx, pdf).</td></tr>
+  <tr><td>Spell checking, language injection in fences</td><td><span class="pill nat">VS Code</span></td><td>Code Spell Checker extension; fences are highlighted natively.</td></tr>
+  <tr><td>Show problems in code fences</td><td><span class="pill na">API limit</span></td><td>No language service inside fences.</td></tr>
+</table>
+
+<h2>Implementation plan</h2>
+<div class="grid2">
+  <div class="card"><h3>Phase A: preview look (biggest visible gap)</h3><ul>
+    <li><code>media/markdown-phpstorm.css</code>: <code>default.css</code> + theme layer on VS Code variables, scoped to <code>body.storm-phpstorm</code></li>
+    <li>markdown-it: alerts, front matter block, style marker the preview script reads</li>
+    <li>Copy button restyle, run icons + <code>UriHandler</code> with confirmation</li>
+    <li>Preview font size commands, Sync Scroll toggle, vertical / horizontal split</li>
+    <li>Settings: <code>previewStyle</code>, <code>previewLayout</code></li>
+  </ul></div>
+  <div class="card"><h3>Phase B: editing actions</h3><ul>
+    <li>Increase / Decrease Header Level, Remove Link toggle, Convert to Reference</li>
+    <li>Table: alignment, move row / column, select row / column, Shift+Enter row, <code>&lt;br/&gt;</code> on Enter</li>
+    <li>Lists: smart Backspace, numbering style setting</li>
+    <li>PhpStorm SVG icons in the title bar and menus</li>
+  </ul></div>
+  <div class="card"><h3>Phase C: inspections and gutter</h3><ul>
+    <li>5 inspections with quick fixes</li>
+    <li>Alert and image gutter icons, alert title colors</li>
+    <li>TOC folding, collapse-by-default settings</li>
+  </ul></div>
+  <div class="card"><h3>Phase D: polish and release</h3><ul>
+    <li>Storm theme token colors to PhpStorm's Markdown palette</li>
+    <li>File nesting toggle, README keymap table, CHANGELOG, PLAN.md Phase 12</li>
+    <li>Integration tests per new command, build, package, <code>install:local</code>, version 0.13.0</li>
+  </ul></div>
+</div>
+
+<h2>Decisions for you</h2>
+<table class="t">
+  <tr><th>#</th><th>Question</th><th>Recommendation</th></tr>
+  <tr><td>1</td><td>PhpStorm's Markdown shortcuts clash in Markdown files: <code>&#8679;&#8984;S</code> (VS Code Save As), <code>&#8679;&#8984;C</code> (open external terminal), <code>&#8679;&#8984;U</code> (Storm Toggle Case), <code>&#8984;U</code> (cursor undo).</td><td>Bind all four, only in Markdown files with focus in the editor, and list them in the README clash table. Toggle Case stays on <code>&#8679;&#8984;U</code> everywhere else.</td></tr>
+  <tr><td>2</td><td>Preview style default.</td><td>PhpStorm style on by default, <code>stormParity.markdown.previewStyle: vscode</code> to go back.</td></tr>
+  <tr><td>3</td><td>Change Markdown colors in the Storm themes (affects anyone using them).</td><td>Yes: the themes exist to mirror PhpStorm.</td></tr>
+  <tr><td>4</td><td>Run from preview pops a confirmation each time (PhpStorm does).</td><td>Keep the confirmation.</td></tr>
+</table>
+
+</section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const ICONS = {"bold": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M5 3.75C5 3.33579 5.33579 3 5.75 3H8.75C10.2688 3 11.5 4.23122 11.5 5.75C11.5 6.45903 11.2317 7.10539 10.791 7.59306C11.5248 8.13996 12 9.01448 12 10C12 11.6569 10.6569 13 9 13H5.75C5.33579 13 5 12.6642 5 12.25V3.75ZM6.5 8.5V11.5H9C9.82843 11.5 10.5 10.8284 10.5 10C10.5 9.17157 9.82843 8.5 9 8.5H6.5ZM6.5 7H8.75C9.44036 7 10 6.44036 10 5.75C10 5.05964 9.44036 4.5 8.75 4.5H6.5V7Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M5 3.75C5 3.33579 5.33579 3 5.75 3H8.75C10.2688 3 11.5 4.23122 11.5 5.75C11.5 6.45903 11.2317 7.10539 10.791 7.59306C11.5248 8.13996 12 9.01448 12 10C12 11.6569 10.6569 13 9 13H5.75C5.33579 13 5 12.6642 5 12.25V3.75ZM6.5 8.5V11.5H9C9.82843 11.5 10.5 10.8284 10.5 10C10.5 9.17157 9.82843 8.5 9 8.5H6.5ZM6.5 7H8.75C9.44036 7 10 6.44036 10 5.75C10 5.05964 9.44036 4.5 8.75 4.5H6.5V7Z\" fill=\"#CED0D6\"/> <\/svg>"}, "italic": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6 3.5C6 3.22386 6.22386 3 6.5 3H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H9.40109L7.62331 12H9.5C9.77614 12 10 12.2239 10 12.5C10 12.7761 9.77614 13 9.5 13H4.5C4.22386 13 4 12.7761 4 12.5C4 12.2239 4.22386 12 4.5 12H6.59891L8.37669 4H6.5C6.22386 4 6 3.77614 6 3.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M6 3.5C6 3.22386 6.22386 3 6.5 3H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H9.40109L7.62331 12H9.5C9.77614 12 10 12.2239 10 12.5C10 12.7761 9.77614 13 9.5 13H4.5C4.22386 13 4 12.7761 4 12.5C4 12.2239 4.22386 12 4.5 12H6.59891L8.37669 4H6.5C6.22386 4 6 3.77614 6 3.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "strike": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.2256 5.55682C10.1687 5.07702 9.93831 4.70455 9.53427 4.43939C9.13023 4.17424 8.63465 4.04167 8.04753 4.04167C7.61823 4.04167 7.2426 4.11111 6.92063 4.25C6.60182 4.38889 6.35245 4.57986 6.17253 4.82292C5.99576 5.06597 5.90737 5.34217 5.90737 5.65152C5.90737 5.91035 5.96893 6.13289 6.09203 6.31913C6.2183 6.50221 6.37928 6.6553 6.57499 6.77841C6.71188 6.86231 6.85341 6.93618 6.99957 7H5.16704C4.90302 6.64394 4.77101 6.21338 4.77101 5.70833C4.77101 5.1654 4.91779 4.69192 5.21135 4.28788C5.50807 3.88068 5.9058 3.56503 6.40453 3.34091C6.90643 3.11364 7.46672 3 8.0854 3C8.7104 3 9.26596 3.11206 9.75207 3.33617C10.2382 3.55713 10.6233 3.86016 10.9074 4.24527C11.1946 4.63037 11.3461 5.06755 11.3619 5.55682H10.2256Z\" fill=\"#6C707E\"/> <path d=\"M13.5 8C13.7761 8 14 8.22386 14 8.5C14 8.77614 13.7761 9 13.5 9H11.1869C11.1964 9.01533 11.2058 9.03079 11.2151 9.0464C11.4014 9.3589 11.4945 9.74243 11.4945 10.197C11.4945 10.721 11.3572 11.1944 11.0826 11.6174C10.8111 12.0404 10.4134 12.3766 9.88938 12.6259C9.36855 12.8753 8.73566 13 7.99071 13C7.29626 13 6.69494 12.8879 6.18673 12.6638C5.68168 12.4397 5.28395 12.1272 4.99355 11.7263C4.7063 11.3254 4.54374 10.8598 4.50586 10.3295H5.71798C5.74955 10.6957 5.87265 10.9987 6.0873 11.2386C6.3051 11.4754 6.57972 11.6521 6.91116 11.7689C7.24576 11.8826 7.60561 11.9394 7.99071 11.9394C8.43894 11.9394 8.8414 11.8668 9.19809 11.7216C9.55479 11.5732 9.8373 11.3681 10.0456 11.1061C10.254 10.8409 10.3581 10.5316 10.3581 10.178C10.3581 9.85606 10.2682 9.59407 10.0882 9.39205C9.95272 9.23987 9.78495 9.10919 9.58494 9H2.5C2.22386 9 2 8.77614 2 8.5C2 8.22386 2.22386 8 2.5 8H13.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M10.2256 5.55682C10.1687 5.07702 9.93831 4.70455 9.53427 4.43939C9.13023 4.17424 8.63465 4.04167 8.04753 4.04167C7.61823 4.04167 7.2426 4.11111 6.92063 4.25C6.60182 4.38889 6.35245 4.57986 6.17253 4.82292C5.99576 5.06597 5.90737 5.34217 5.90737 5.65152C5.90737 5.91035 5.96893 6.13289 6.09203 6.31913C6.2183 6.50221 6.37928 6.6553 6.57499 6.77841C6.71188 6.86231 6.85341 6.93618 6.99957 7H5.16704C4.90302 6.64394 4.77101 6.21338 4.77101 5.70833C4.77101 5.1654 4.91779 4.69192 5.21135 4.28788C5.50807 3.88068 5.9058 3.56503 6.40453 3.34091C6.90643 3.11364 7.46672 3 8.0854 3C8.7104 3 9.26596 3.11206 9.75207 3.33617C10.2382 3.55713 10.6233 3.86016 10.9074 4.24527C11.1946 4.63037 11.3461 5.06755 11.3619 5.55682H10.2256Z\" fill=\"#CED0D6\"/> <path d=\"M13.5 8C13.7761 8 14 8.22386 14 8.5C14 8.77614 13.7761 9 13.5 9H11.1869C11.1964 9.01533 11.2058 9.03079 11.2151 9.0464C11.4014 9.3589 11.4945 9.74243 11.4945 10.197C11.4945 10.721 11.3572 11.1944 11.0826 11.6174C10.8111 12.0404 10.4134 12.3766 9.88938 12.6259C9.36855 12.8753 8.73566 13 7.99071 13C7.29626 13 6.69494 12.8879 6.18673 12.6638C5.68168 12.4397 5.28395 12.1272 4.99355 11.7263C4.7063 11.3254 4.54374 10.8598 4.50586 10.3295H5.71798C5.74955 10.6957 5.87265 10.9987 6.0873 11.2386C6.3051 11.4754 6.57972 11.6521 6.91116 11.7689C7.24576 11.8826 7.60561 11.9394 7.99071 11.9394C8.43894 11.9394 8.8414 11.8668 9.19809 11.7216C9.55479 11.5732 9.8373 11.3681 10.0456 11.1061C10.254 10.8409 10.3581 10.5316 10.3581 10.178C10.3581 9.85606 10.2682 9.59407 10.0882 9.39205C9.95272 9.23987 9.78495 9.10919 9.58494 9H2.5C2.22386 9 2 8.77614 2 8.5C2 8.22386 2.22386 8 2.5 8H13.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "code": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.85355 4.35355C6.04882 4.15829 6.04882 3.84171 5.85355 3.64645C5.65829 3.45118 5.34171 3.45118 5.14645 3.64645L1.14645 7.64645C0.951184 7.84171 0.951184 8.15829 1.14645 8.35355L5.14645 12.3536C5.34171 12.5488 5.65829 12.5488 5.85355 12.3536C6.04882 12.1583 6.04882 11.8417 5.85355 11.6464L2.20711 8L5.85355 4.35355Z\" fill=\"#6C707E\"/> <path d=\"M10.8536 3.64645C10.6583 3.45118 10.3417 3.45118 10.1464 3.64645C9.95118 3.84171 9.95118 4.15829 10.1464 4.35355L13.7929 8L10.1464 11.6464C9.95118 11.8417 9.95118 12.1583 10.1464 12.3536C10.3417 12.5488 10.6583 12.5488 10.8536 12.3536L14.8536 8.35355C15.0488 8.15829 15.0488 7.84171 14.8536 7.64645L10.8536 3.64645Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M5.85355 4.35355C6.04882 4.15829 6.04882 3.84171 5.85355 3.64645C5.65829 3.45118 5.34171 3.45118 5.14645 3.64645L1.14645 7.64645C0.951184 7.84171 0.951184 8.15829 1.14645 8.35355L5.14645 12.3536C5.34171 12.5488 5.65829 12.5488 5.85355 12.3536C6.04882 12.1583 6.04882 11.8417 5.85355 11.6464L2.20711 8L5.85355 4.35355Z\" fill=\"#CED0D6\"/> <path d=\"M10.8536 3.64645C10.6583 3.45118 10.3417 3.45118 10.1464 3.64645C9.95118 3.84171 9.95118 4.15829 10.1464 4.35355L13.7929 8L10.1464 11.6464C9.95118 11.8417 9.95118 12.1583 10.1464 12.3536C10.3417 12.5488 10.6583 12.5488 10.8536 12.3536L14.8536 8.35355C15.0488 8.15829 15.0488 7.84171 14.8536 7.64645L10.8536 3.64645Z\" fill=\"#CED0D6\"/> <\/svg>"}, "link": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7.09656 3.19658C8.67248 1.62069 11.2275 1.62067 12.8035 3.19653C14.3795 4.77245 14.3795 7.3276 12.8036 8.90359L11.8529 9.85434C11.6576 10.0496 11.341 10.0496 11.1458 9.85435C10.9505 9.6591 10.9505 9.34251 11.1458 9.14725L12.0965 8.1965C13.2819 7.01104 13.2819 5.08906 12.0964 3.90366C10.911 2.7183 8.98906 2.71832 7.80366 3.9037L6.85287 4.85446C6.65761 5.04972 6.34103 5.04972 6.14577 4.85445C5.95051 4.65919 5.95051 4.34261 6.14577 4.14735L7.09656 3.19658Z\" fill=\"#6C707E\"/> <path d=\"M4.85288 6.14731C5.04814 6.34258 5.04814 6.65916 4.85287 6.85442L3.90376 7.80351C2.71827 8.98898 2.71828 10.911 3.90378 12.0965C5.08926 13.2819 7.01126 13.2819 8.19669 12.0964L9.14661 11.1465C9.34187 10.9512 9.65846 10.9512 9.85372 11.1465C10.049 11.3417 10.049 11.6583 9.85373 11.8536L8.90381 12.8035C7.32786 14.3795 4.77269 14.3796 3.19669 12.8036C1.62065 11.2276 1.62063 8.67239 3.19666 7.0964L4.14577 6.14731C4.34104 5.95205 4.65762 5.95205 4.85288 6.14731Z\" fill=\"#6C707E\"/> <path d=\"M10.3536 6.35355C10.5488 6.15829 10.5488 5.84171 10.3536 5.64645C10.1583 5.45118 9.84171 5.45118 9.64645 5.64645L5.64645 9.64645C5.45118 9.84171 5.45118 10.1583 5.64645 10.3536C5.84171 10.5488 6.15829 10.5488 6.35355 10.3536L10.3536 6.35355Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7.09656 3.19658C8.67248 1.62069 11.2275 1.62067 12.8035 3.19653C14.3795 4.77245 14.3795 7.3276 12.8036 8.90359L11.8529 9.85434C11.6576 10.0496 11.341 10.0496 11.1458 9.85435C10.9505 9.6591 10.9505 9.34251 11.1458 9.14725L12.0965 8.1965C13.2819 7.01104 13.2819 5.08906 12.0964 3.90366C10.911 2.7183 8.98906 2.71832 7.80366 3.9037L6.85287 4.85446C6.65761 5.04972 6.34103 5.04972 6.14577 4.85445C5.95051 4.65919 5.95051 4.34261 6.14577 4.14735L7.09656 3.19658Z\" fill=\"#CED0D6\"/> <path d=\"M4.85288 6.14731C5.04814 6.34258 5.04814 6.65916 4.85287 6.85442L3.90376 7.80351C2.71827 8.98898 2.71828 10.911 3.90378 12.0965C5.08926 13.2819 7.01126 13.2819 8.19669 12.0964L9.14661 11.1465C9.34187 10.9512 9.65846 10.9512 9.85372 11.1465C10.049 11.3417 10.049 11.6583 9.85373 11.8536L8.90381 12.8035C7.32786 14.3795 4.77269 14.3796 3.19669 12.8036C1.62065 11.2276 1.62063 8.67239 3.19666 7.0964L4.14577 6.14731C4.34104 5.95205 4.65762 5.95205 4.85288 6.14731Z\" fill=\"#CED0D6\"/> <path d=\"M10.3536 6.35355C10.5488 6.15829 10.5488 5.84171 10.3536 5.64645C10.1583 5.45118 9.84171 5.45118 9.64645 5.64645L5.64645 9.64645C5.45118 9.84171 5.45118 10.1583 5.64645 10.3536C5.84171 10.5488 6.15829 10.5488 6.35355 10.3536L10.3536 6.35355Z\" fill=\"#CED0D6\"/> <\/svg>"}, "bullet": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3.5 3.25C3.91421 3.25 4.25 2.91421 4.25 2.5C4.25 2.08579 3.91421 1.75 3.5 1.75C3.08579 1.75 2.75 2.08579 2.75 2.5C2.75 2.91421 3.08579 3.25 3.5 3.25Z\" fill=\"#6C707E\"/> <path d=\"M7.5 2C7.22386 2 7 2.22386 7 2.5C7 2.77614 7.22386 3 7.5 3H13.5C13.7761 3 14 2.77614 14 2.5C14 2.22386 13.7761 2 13.5 2H7.5Z\" fill=\"#6C707E\"/> <path d=\"M7.5 7C7.22386 7 7 7.22386 7 7.5C7 7.77614 7.22386 8 7.5 8H13.5C13.7761 8 14 7.77614 14 7.5C14 7.22386 13.7761 7 13.5 7H7.5Z\" fill=\"#6C707E\"/> <path d=\"M7.5 12C7.22386 12 7 12.2239 7 12.5C7 12.7761 7.22386 13 7.5 13H13.5C13.7761 13 14 12.7761 14 12.5C14 12.2239 13.7761 12 13.5 12H7.5Z\" fill=\"#6C707E\"/> <path d=\"M3.5 8.25C3.91421 8.25 4.25 7.91421 4.25 7.5C4.25 7.08579 3.91421 6.75 3.5 6.75C3.08579 6.75 2.75 7.08579 2.75 7.5C2.75 7.91421 3.08579 8.25 3.5 8.25Z\" fill=\"#6C707E\"/> <path d=\"M4.25 12.5C4.25 12.9142 3.91421 13.25 3.5 13.25C3.08579 13.25 2.75 12.9142 2.75 12.5C2.75 12.0858 3.08579 11.75 3.5 11.75C3.91421 11.75 4.25 12.0858 4.25 12.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3.5 3.25C3.91421 3.25 4.25 2.91421 4.25 2.5C4.25 2.08579 3.91421 1.75 3.5 1.75C3.08579 1.75 2.75 2.08579 2.75 2.5C2.75 2.91421 3.08579 3.25 3.5 3.25Z\" fill=\"#CED0D6\"/> <path d=\"M7.5 2C7.22386 2 7 2.22386 7 2.5C7 2.77614 7.22386 3 7.5 3H13.5C13.7761 3 14 2.77614 14 2.5C14 2.22386 13.7761 2 13.5 2H7.5Z\" fill=\"#CED0D6\"/> <path d=\"M7.5 7C7.22386 7 7 7.22386 7 7.5C7 7.77614 7.22386 8 7.5 8H13.5C13.7761 8 14 7.77614 14 7.5C14 7.22386 13.7761 7 13.5 7H7.5Z\" fill=\"#CED0D6\"/> <path d=\"M7.5 12C7.22386 12 7 12.2239 7 12.5C7 12.7761 7.22386 13 7.5 13H13.5C13.7761 13 14 12.7761 14 12.5C14 12.2239 13.7761 12 13.5 12H7.5Z\" fill=\"#CED0D6\"/> <path d=\"M3.5 8.25C3.91421 8.25 4.25 7.91421 4.25 7.5C4.25 7.08579 3.91421 6.75 3.5 6.75C3.08579 6.75 2.75 7.08579 2.75 7.5C2.75 7.91421 3.08579 8.25 3.5 8.25Z\" fill=\"#CED0D6\"/> <path d=\"M4.25 12.5C4.25 12.9142 3.91421 13.25 3.5 13.25C3.08579 13.25 2.75 12.9142 2.75 12.5C2.75 12.0858 3.08579 11.75 3.5 11.75C3.91421 11.75 4.25 12.0858 4.25 12.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "numbered": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7 2.5C7 2.22386 7.22386 2 7.5 2H13.5C13.7761 2 14 2.22386 14 2.5C14 2.77614 13.7761 3 13.5 3H7.5C7.22386 3 7 2.77614 7 2.5Z\" fill=\"#6C707E\"/> <path d=\"M7 7.5C7 7.22386 7.22386 7 7.5 7H13.5C13.7761 7 14 7.22386 14 7.5C14 7.77614 13.7761 8 13.5 8H7.5C7.22386 8 7 7.77614 7 7.5Z\" fill=\"#6C707E\"/> <path d=\"M7.5 13C7.22386 13 7 12.7761 7 12.5C7 12.2239 7.22386 12 7.5 12H13.5C13.7761 12 14 12.2239 14 12.5C14 12.7761 13.7761 13 13.5 13H7.5Z\" fill=\"#6C707E\"/> <path d=\"M3.76298 2.07468C3.91038 2.16578 4.00011 2.32671 4.00011 2.5V5H4.50011C4.77625 5 5.00011 5.22386 5.00011 5.5C5.00011 5.77614 4.77625 6 4.50011 6H2.50011C2.22397 6 2.00011 5.77614 2.00011 5.5C2.00011 5.22386 2.22397 5 2.50011 5H3.00011V3.30902L2.72372 3.44721C2.47673 3.57071 2.17639 3.4706 2.0529 3.22361C1.9294 2.97662 2.02951 2.67628 2.2765 2.55279L3.2765 2.05279C3.4315 1.97529 3.61557 1.98357 3.76298 2.07468Z\" fill=\"#6C707E\"/> <path d=\"M3.50001 8.5C2.67159 8.5 2.00001 9.17157 2.00001 10C2.00001 10.2761 2.22387 10.5 2.50001 10.5C2.77616 10.5 3.00001 10.2761 3.00001 10C3.00001 9.72386 3.22387 9.5 3.50001 9.5C3.77616 9.5 4.00001 9.72386 4.00001 10V10.0607C4.00001 10.2094 3.94095 10.352 3.8358 10.4571L2.14646 12.1464C2.00346 12.2894 1.96068 12.5045 2.03807 12.6913C2.11547 12.8782 2.29778 13 2.50001 13H4.50001C4.77616 13 5.00001 12.7761 5.00001 12.5C5.00001 12.2239 4.77616 12 4.50001 12H3.70712L4.54291 11.1642C4.83559 10.8715 5.00001 10.4746 5.00001 10.0607V10C5.00001 9.17157 4.32844 8.5 3.50001 8.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M7 2.5C7 2.22386 7.22386 2 7.5 2H13.5C13.7761 2 14 2.22386 14 2.5C14 2.77614 13.7761 3 13.5 3H7.5C7.22386 3 7 2.77614 7 2.5Z\" fill=\"#CED0D6\"/> <path d=\"M7 7.5C7 7.22386 7.22386 7 7.5 7H13.5C13.7761 7 14 7.22386 14 7.5C14 7.77614 13.7761 8 13.5 8H7.5C7.22386 8 7 7.77614 7 7.5Z\" fill=\"#CED0D6\"/> <path d=\"M7.5 13C7.22386 13 7 12.7761 7 12.5C7 12.2239 7.22386 12 7.5 12H13.5C13.7761 12 14 12.2239 14 12.5C14 12.7761 13.7761 13 13.5 13H7.5Z\" fill=\"#CED0D6\"/> <path d=\"M3.76298 2.07468C3.91038 2.16578 4.00011 2.32671 4.00011 2.5V5H4.50011C4.77625 5 5.00011 5.22386 5.00011 5.5C5.00011 5.77614 4.77625 6 4.50011 6H2.50011C2.22397 6 2.00011 5.77614 2.00011 5.5C2.00011 5.22386 2.22397 5 2.50011 5H3.00011V3.30902L2.72372 3.44721C2.47673 3.57071 2.17639 3.4706 2.0529 3.22361C1.9294 2.97662 2.02951 2.67628 2.2765 2.55279L3.2765 2.05279C3.4315 1.97529 3.61557 1.98357 3.76298 2.07468Z\" fill=\"#CED0D6\"/> <path d=\"M3.50001 8.5C2.67159 8.5 2.00001 9.17157 2.00001 10C2.00001 10.2761 2.22387 10.5 2.50001 10.5C2.77616 10.5 3.00001 10.2761 3.00001 10C3.00001 9.72386 3.22387 9.5 3.50001 9.5C3.77616 9.5 4.00001 9.72386 4.00001 10V10.0607C4.00001 10.2094 3.94095 10.352 3.8358 10.4571L2.14646 12.1464C2.00346 12.2894 1.96068 12.5045 2.03807 12.6913C2.11547 12.8782 2.29778 13 2.50001 13H4.50001C4.77616 13 5.00001 12.7761 5.00001 12.5C5.00001 12.2239 4.77616 12 4.50001 12H3.70712L4.54291 11.1642C4.83559 10.8715 5.00001 10.4746 5.00001 10.0607V10C5.00001 9.17157 4.32844 8.5 3.50001 8.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "check": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M11.7725 6.28814C12.0654 5.99525 12.0654 5.52038 11.7725 5.22748C11.4796 4.93459 11.0048 4.93459 10.7119 5.22748L7 8.93934L5.28033 7.21967C4.98744 6.92678 4.51256 6.92678 4.21967 7.21967C3.92678 7.51256 3.92678 7.98744 4.21967 8.28033L6.46967 10.5303C6.76256 10.8232 7.23744 10.8232 7.53033 10.5303L11.7725 6.28814Z\" fill=\"#6C707E\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 4V12C2 13.1046 2.89543 14 4 14H12C13.1046 14 14 13.1046 14 12V4C14 2.89543 13.1046 2 12 2H4C2.89543 2 2 2.89543 2 4ZM3 12V4C3 3.44772 3.44772 3 4 3H12C12.5523 3 13 3.44772 13 4V12C13 12.5523 12.5523 13 12 13H4C3.44772 13 3 12.5523 3 12Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M11.7725 6.28814C12.0654 5.99525 12.0654 5.52038 11.7725 5.22748C11.4796 4.93459 11.0048 4.93459 10.7119 5.22748L7 8.93934L5.28033 7.21967C4.98744 6.92678 4.51256 6.92678 4.21967 7.21967C3.92678 7.51256 3.92678 7.98744 4.21967 8.28033L6.46967 10.5303C6.76256 10.8232 7.23744 10.8232 7.53033 10.5303L11.7725 6.28814Z\" fill=\"#CED0D6\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 4V12C2 13.1046 2.89543 14 4 14H12C13.1046 14 14 13.1046 14 12V4C14 2.89543 13.1046 2 12 2H4C2.89543 2 2 2.89543 2 4ZM3 12V4C3 3.44772 3.44772 3 4 3H12C12.5523 3 13 3.44772 13 4V12C13 12.5523 12.5523 13 12 13H4C3.44772 13 3 12.5523 3 12Z\" fill=\"#CED0D6\"/> <\/svg>"}, "hUp": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 4.5C3 4.22386 2.77614 4 2.5 4C2.22386 4 2 4.22386 2 4.5V11.5C2 11.7761 2.22386 12 2.5 12C2.77614 12 3 11.7761 3 11.5V8H7V11.5C7 11.7761 7.22386 12 7.5 12C7.77614 12 8 11.7761 8 11.5V4.5C8 4.22386 7.77614 4 7.5 4C7.22386 4 7 4.22386 7 4.5V7H3V4.5Z\" fill=\"#6C707E\"/> <path d=\"M12.8536 4.14645C12.7598 4.05268 12.6326 4 12.5 4C12.3674 4 12.2402 4.05268 12.1464 4.14645L10.1464 6.14645C9.95118 6.34171 9.95118 6.65829 10.1464 6.85355C10.3417 7.04882 10.6583 7.04882 10.8536 6.85355L12 5.70711V11.5C12 11.7761 12.2239 12 12.5 12C12.7761 12 13 11.7761 13 11.5V5.70711L14.1464 6.85355C14.3417 7.04882 14.6583 7.04882 14.8536 6.85355C15.0488 6.65829 15.0488 6.34171 14.8536 6.14645L12.8536 4.14645Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 4.5C3 4.22386 2.77614 4 2.5 4C2.22386 4 2 4.22386 2 4.5V11.5C2 11.7761 2.22386 12 2.5 12C2.77614 12 3 11.7761 3 11.5V8H7V11.5C7 11.7761 7.22386 12 7.5 12C7.77614 12 8 11.7761 8 11.5V4.5C8 4.22386 7.77614 4 7.5 4C7.22386 4 7 4.22386 7 4.5V7H3V4.5Z\" fill=\"#CED0D6\"/> <path d=\"M12.8536 4.14645C12.7598 4.05268 12.6326 4 12.5 4C12.3674 4 12.2402 4.05268 12.1464 4.14645L10.1464 6.14645C9.95118 6.34171 9.95118 6.65829 10.1464 6.85355C10.3417 7.04882 10.6583 7.04882 10.8536 6.85355L12 5.70711V11.5C12 11.7761 12.2239 12 12.5 12C12.7761 12 13 11.7761 13 11.5V5.70711L14.1464 6.85355C14.3417 7.04882 14.6583 7.04882 14.8536 6.85355C15.0488 6.65829 15.0488 6.34171 14.8536 6.14645L12.8536 4.14645Z\" fill=\"#CED0D6\"/> <\/svg>"}, "hDown": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 4.5C3 4.22386 2.77614 4 2.5 4C2.22386 4 2 4.22386 2 4.5V11.5C2 11.7761 2.22386 12 2.5 12C2.77614 12 3 11.7761 3 11.5V8H7V11.5C7 11.7761 7.22386 12 7.5 12C7.77614 12 8 11.7761 8 11.5V4.5C8 4.22386 7.77614 4 7.5 4C7.22386 4 7 4.22386 7 4.5V7H3V4.5Z\" fill=\"#6C707E\"/> <path d=\"M13 4.5C13 4.22386 12.7761 4 12.5 4C12.2239 4 12 4.22386 12 4.5V10.2929L10.8536 9.14645C10.6583 8.95118 10.3417 8.95118 10.1464 9.14645C9.95118 9.34171 9.95118 9.65829 10.1464 9.85355L12.1464 11.8536C12.3417 12.0488 12.6583 12.0488 12.8536 11.8536L14.8536 9.85355C15.0488 9.65829 15.0488 9.34171 14.8536 9.14645C14.6583 8.95118 14.3417 8.95118 14.1464 9.14645L13 10.2929V4.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M3 4.5C3 4.22386 2.77614 4 2.5 4C2.22386 4 2 4.22386 2 4.5V11.5C2 11.7761 2.22386 12 2.5 12C2.77614 12 3 11.7761 3 11.5V8H7V11.5C7 11.7761 7.22386 12 7.5 12C7.77614 12 8 11.7761 8 11.5V4.5C8 4.22386 7.77614 4 7.5 4C7.22386 4 7 4.22386 7 4.5V7H3V4.5Z\" fill=\"#CED0D6\"/> <path d=\"M13 4.5C13 4.22386 12.7761 4 12.5 4C12.2239 4 12 4.22386 12 4.5V10.2929L10.8536 9.14645C10.6583 8.95118 10.3417 8.95118 10.1464 9.14645C9.95118 9.34171 9.95118 9.65829 10.1464 9.85355L12.1464 11.8536C12.3417 12.0488 12.6583 12.0488 12.8536 11.8536L14.8536 9.85355C15.0488 9.65829 15.0488 9.34171 14.8536 9.14645C14.6583 8.95118 14.3417 8.95118 14.1464 9.14645L13 10.2929V4.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "table": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M1 4C1 2.89543 1.89543 2 3 2H13C14.1046 2 15 2.89543 15 4V12C15 13.1046 14.1046 14 13 14H3C1.89543 14 1 13.1046 1 12V4ZM6 3H10V5H6V3ZM5 5V3H3C2.44772 3 2 3.44772 2 4V5H5ZM2 6V12C2 12.5523 2.44772 13 3 13H5V6H2ZM6 6H10V13H6V6ZM11 6V13H13C13.5523 13 14 12.5523 14 12V6H11ZM14 5V4C14 3.44772 13.5523 3 13 3H11V5H14Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M1 4C1 2.89543 1.89543 2 3 2H13C14.1046 2 15 2.89543 15 4V12C15 13.1046 14.1046 14 13 14H3C1.89543 14 1 13.1046 1 12V4ZM6 3H10V5H6V3ZM5 5V3H3C2.44772 3 2 3.44772 2 4V5H5ZM2 6V12C2 12.5523 2.44772 13 3 13H5V6H2ZM6 6H10V13H6V6ZM11 6V13H13C13.5523 13 14 12.5523 14 12V6H11ZM14 5V4C14 3.44772 13.5523 3 13 3H11V5H14Z\" fill=\"#CED0D6\"/> <\/svg>"}, "alignL": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.5 3C2.22386 3 2 3.22386 2 3.5C2 3.77614 2.22386 4 2.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H2.5Z\" fill=\"#6C707E\"/> <path d=\"M2.5 6C2.22386 6 2 6.22386 2 6.5C2 6.77614 2.22386 7 2.5 7H9.5C9.77614 7 10 6.77614 10 6.5C10 6.22386 9.77614 6 9.5 6H2.5Z\" fill=\"#6C707E\"/> <path d=\"M2.5 12C2.22386 12 2 12.2239 2 12.5C2 12.7761 2.22386 13 2.5 13H9.5C9.77614 13 10 12.7761 10 12.5C10 12.2239 9.77614 12 9.5 12H2.5Z\" fill=\"#6C707E\"/> <path d=\"M2 9.5C2 9.22386 2.22386 9 2.5 9H13.5C13.7761 9 14 9.22386 14 9.5C14 9.77614 13.7761 10 13.5 10H2.5C2.22386 10 2 9.77614 2 9.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.5 3C2.22386 3 2 3.22386 2 3.5C2 3.77614 2.22386 4 2.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H2.5Z\" fill=\"#CED0D6\"/> <path d=\"M2.5 6C2.22386 6 2 6.22386 2 6.5C2 6.77614 2.22386 7 2.5 7H9.5C9.77614 7 10 6.77614 10 6.5C10 6.22386 9.77614 6 9.5 6H2.5Z\" fill=\"#CED0D6\"/> <path d=\"M2.5 12C2.22386 12 2 12.2239 2 12.5C2 12.7761 2.22386 13 2.5 13H9.5C9.77614 13 10 12.7761 10 12.5C10 12.2239 9.77614 12 9.5 12H2.5Z\" fill=\"#CED0D6\"/> <path d=\"M2 9.5C2 9.22386 2.22386 9 2.5 9H13.5C13.7761 9 14 9.22386 14 9.5C14 9.77614 13.7761 10 13.5 10H2.5C2.22386 10 2 9.77614 2 9.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "alignC": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.5 3C2.22386 3 2 3.22386 2 3.5C2 3.77614 2.22386 4 2.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H2.5Z\" fill=\"#6C707E\"/> <path d=\"M4.5 6C4.22386 6 4 6.22386 4 6.5C4 6.77614 4.22386 7 4.5 7H11.5C11.7761 7 12 6.77614 12 6.5C12 6.22386 11.7761 6 11.5 6H4.5Z\" fill=\"#6C707E\"/> <path d=\"M4.5 12C4.22386 12 4 12.2239 4 12.5C4 12.7761 4.22386 13 4.5 13H11.5C11.7761 13 12 12.7761 12 12.5C12 12.2239 11.7761 12 11.5 12H4.5Z\" fill=\"#6C707E\"/> <path d=\"M2 9.5C2 9.22386 2.22386 9 2.5 9H13.5C13.7761 9 14 9.22386 14 9.5C14 9.77614 13.7761 10 13.5 10H2.5C2.22386 10 2 9.77614 2 9.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2.5 3C2.22386 3 2 3.22386 2 3.5C2 3.77614 2.22386 4 2.5 4H13.5C13.7761 4 14 3.77614 14 3.5C14 3.22386 13.7761 3 13.5 3H2.5Z\" fill=\"#CED0D6\"/> <path d=\"M4.5 6C4.22386 6 4 6.22386 4 6.5C4 6.77614 4.22386 7 4.5 7H11.5C11.7761 7 12 6.77614 12 6.5C12 6.22386 11.7761 6 11.5 6H4.5Z\" fill=\"#CED0D6\"/> <path d=\"M4.5 12C4.22386 12 4 12.2239 4 12.5C4 12.7761 4.22386 13 4.5 13H11.5C11.7761 13 12 12.7761 12 12.5C12 12.2239 11.7761 12 11.5 12H4.5Z\" fill=\"#CED0D6\"/> <path d=\"M2 9.5C2 9.22386 2.22386 9 2.5 9H13.5C13.7761 9 14 9.22386 14 9.5C14 9.77614 13.7761 10 13.5 10H2.5C2.22386 10 2 9.77614 2 9.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "alignR": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13.5 3C13.7761 3 14 3.22386 14 3.5C14 3.77614 13.7761 4 13.5 4H2.5C2.22386 4 2 3.77614 2 3.5C2 3.22386 2.22386 3 2.5 3H13.5Z\" fill=\"#6C707E\"/> <path d=\"M13.5 6C13.7761 6 14 6.22386 14 6.5C14 6.77614 13.7761 7 13.5 7H6.5C6.22386 7 6 6.77614 6 6.5C6 6.22386 6.22386 6 6.5 6H13.5Z\" fill=\"#6C707E\"/> <path d=\"M13.5 12C13.7761 12 14 12.2239 14 12.5C14 12.7761 13.7761 13 13.5 13H6.5C6.22386 13 6 12.7761 6 12.5C6 12.2239 6.22386 12 6.5 12H13.5Z\" fill=\"#6C707E\"/> <path d=\"M14 9.5C14 9.22386 13.7761 9 13.5 9H2.5C2.22386 9 2 9.22386 2 9.5C2 9.77614 2.22386 10 2.5 10H13.5C13.7761 10 14 9.77614 14 9.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M13.5 3C13.7761 3 14 3.22386 14 3.5C14 3.77614 13.7761 4 13.5 4H2.5C2.22386 4 2 3.77614 2 3.5C2 3.22386 2.22386 3 2.5 3H13.5Z\" fill=\"#CED0D6\"/> <path d=\"M13.5 6C13.7761 6 14 6.22386 14 6.5C14 6.77614 13.7761 7 13.5 7H6.5C6.22386 7 6 6.77614 6 6.5C6 6.22386 6.22386 6 6.5 6H13.5Z\" fill=\"#CED0D6\"/> <path d=\"M13.5 12C13.7761 12 14 12.2239 14 12.5C14 12.7761 13.7761 13 13.5 13H6.5C6.22386 13 6 12.7761 6 12.5C6 12.2239 6.22386 12 6.5 12H13.5Z\" fill=\"#CED0D6\"/> <path d=\"M14 9.5C14 9.22386 13.7761 9 13.5 9H2.5C2.22386 9 2 9.22386 2 9.5C2 9.77614 2.22386 10 2.5 10H13.5C13.7761 10 14 9.77614 14 9.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "rowAbove": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M8 1.5C8 1.22386 7.77614 1 7.5 1C7.22386 1 7 1.22386 7 1.5V3H5.5C5.22386 3 5 3.22386 5 3.5C5 3.77614 5.22386 4 5.5 4H7V5.5C7 5.77614 7.22386 6 7.5 6C7.77614 6 8 5.77614 8 5.5V4H9.5C9.77614 4 10 3.77614 10 3.5C10 3.22386 9.77614 3 9.5 3H8V1.5Z\" fill=\"#6C707E\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 13C2 14.1046 2.89543 15 4 15H11C12.1046 15 13 14.1046 13 13V10C13 8.89543 12.1046 8 11 8H4C2.89543 8 2 8.89543 2 10V13ZM3 10L3 13C3 13.5523 3.44772 14 4 14H7L7 9H4C3.44772 9 3 9.44772 3 10ZM12 13C12 13.5523 11.5523 14 11 14H8L8 9H11C11.5523 9 12 9.44772 12 10V13Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M8 1.5C8 1.22386 7.77614 1 7.5 1C7.22386 1 7 1.22386 7 1.5V3H5.5C5.22386 3 5 3.22386 5 3.5C5 3.77614 5.22386 4 5.5 4H7V5.5C7 5.77614 7.22386 6 7.5 6C7.77614 6 8 5.77614 8 5.5V4H9.5C9.77614 4 10 3.77614 10 3.5C10 3.22386 9.77614 3 9.5 3H8V1.5Z\" fill=\"#CED0D6\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 13C2 14.1046 2.89543 15 4 15H11C12.1046 15 13 14.1046 13 13V10C13 8.89543 12.1046 8 11 8H4C2.89543 8 2 8.89543 2 10V13ZM3 10L3 13C3 13.5523 3.44772 14 4 14H7L7 9H4C3.44772 9 3 9.44772 3 10ZM12 13C12 13.5523 11.5523 14 11 14H8L8 9H11C11.5523 9 12 9.44772 12 10V13Z\" fill=\"#CED0D6\"/> <\/svg>"}, "rowBelow": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 6C2 7.10457 2.89543 8 4 8L11 8C12.1046 8 13 7.10457 13 6V3C13 1.89543 12.1046 1 11 1H4C2.89543 1 2 1.89543 2 3V6ZM3 3L3 6C3 6.55229 3.44772 7 4 7H7L7 2L4 2C3.44772 2 3 2.44772 3 3ZM11 7H8L8 2L11 2C11.5523 2 12 2.44772 12 3V6C12 6.55228 11.5523 7 11 7Z\" fill=\"#6C707E\"/> <path d=\"M8 10.5C8 10.2239 7.77614 10 7.5 10C7.22386 10 7 10.2239 7 10.5V12H5.5C5.22386 12 5 12.2239 5 12.5C5 12.7761 5.22386 13 5.5 13H7V14.5C7 14.7761 7.22386 15 7.5 15C7.77614 15 8 14.7761 8 14.5V13H9.5C9.77614 13 10 12.7761 10 12.5C10 12.2239 9.77614 12 9.5 12H8V10.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M2 6C2 7.10457 2.89543 8 4 8L11 8C12.1046 8 13 7.10457 13 6V3C13 1.89543 12.1046 1 11 1H4C2.89543 1 2 1.89543 2 3V6ZM3 3L3 6C3 6.55229 3.44772 7 4 7H7L7 2L4 2C3.44772 2 3 2.44772 3 3ZM11 7H8L8 2L11 2C11.5523 2 12 2.44772 12 3V6C12 6.55228 11.5523 7 11 7Z\" fill=\"#CED0D6\"/> <path d=\"M8 10.5C8 10.2239 7.77614 10 7.5 10C7.22386 10 7 10.2239 7 10.5V12H5.5C5.22386 12 5 12.2239 5 12.5C5 12.7761 5.22386 13 5.5 13H7V14.5C7 14.7761 7.22386 15 7.5 15C7.77614 15 8 14.7761 8 14.5V13H9.5C9.77614 13 10 12.7761 10 12.5C10 12.2239 9.77614 12 9.5 12H8V10.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "colLeft": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 2C8.89543 2 8 2.89543 8 4V11C8 12.1046 8.89543 13 10 13H13C14.1046 13 15 12.1046 15 11V4C15 2.89543 14.1046 2 13 2H10ZM13 3H10C9.44772 3 9 3.44772 9 4V7H14V4C14 3.44772 13.5523 3 13 3ZM10 12C9.44772 12 9 11.5523 9 11V8H14V11C14 11.5523 13.5523 12 13 12H10Z\" fill=\"#6C707E\"/> <path d=\"M4 5.5C4 5.22386 3.77614 5 3.5 5C3.22386 5 3 5.22386 3 5.5V7H1.5C1.22386 7 1 7.22386 1 7.5C1 7.77614 1.22386 8 1.5 8H3V9.5C3 9.77614 3.22386 10 3.5 10C3.77614 10 4 9.77614 4 9.5V8H5.5C5.77614 8 6 7.77614 6 7.5C6 7.22386 5.77614 7 5.5 7H4V5.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10 2C8.89543 2 8 2.89543 8 4V11C8 12.1046 8.89543 13 10 13H13C14.1046 13 15 12.1046 15 11V4C15 2.89543 14.1046 2 13 2H10ZM13 3H10C9.44772 3 9 3.44772 9 4V7H14V4C14 3.44772 13.5523 3 13 3ZM10 12C9.44772 12 9 11.5523 9 11V8H14V11C14 11.5523 13.5523 12 13 12H10Z\" fill=\"#CED0D6\"/> <path d=\"M4 5.5C4 5.22386 3.77614 5 3.5 5C3.22386 5 3 5.22386 3 5.5V7H1.5C1.22386 7 1 7.22386 1 7.5C1 7.77614 1.22386 8 1.5 8H3V9.5C3 9.77614 3.22386 10 3.5 10C3.77614 10 4 9.77614 4 9.5V8H5.5C5.77614 8 6 7.77614 6 7.5C6 7.22386 5.77614 7 5.5 7H4V5.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "colRight": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3 2C1.89543 2 1 2.89543 1 4V11C1 12.1046 1.89543 13 3 13H6C7.10457 13 8 12.1046 8 11V4C8 2.89543 7.10457 2 6 2H3ZM6 3H3C2.44772 3 2 3.44772 2 4V7H7V4C7 3.44772 6.55228 3 6 3ZM2 11V8H7V11C7 11.5523 6.55228 12 6 12H3C2.44772 12 2 11.5523 2 11Z\" fill=\"#6C707E\"/> <path d=\"M13 5.5C13 5.22386 12.7761 5 12.5 5C12.2239 5 12 5.22386 12 5.5V7H10.5C10.2239 7 10 7.22386 10 7.5C10 7.77614 10.2239 8 10.5 8H12V9.5C12 9.77614 12.2239 10 12.5 10C12.7761 10 13 9.77614 13 9.5V8H14.5C14.7761 8 15 7.77614 15 7.5C15 7.22386 14.7761 7 14.5 7H13V5.5Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M3 2C1.89543 2 1 2.89543 1 4V11C1 12.1046 1.89543 13 3 13H6C7.10457 13 8 12.1046 8 11V4C8 2.89543 7.10457 2 6 2H3ZM6 3H3C2.44772 3 2 3.44772 2 4V7H7V4C7 3.44772 6.55228 3 6 3ZM2 11V8H7V11C7 11.5523 6.55228 12 6 12H3C2.44772 12 2 11.5523 2 11Z\" fill=\"#CED0D6\"/> <path d=\"M13 5.5C13 5.22386 12.7761 5 12.5 5C12.2239 5 12 5.22386 12 5.5V7H10.5C10.2239 7 10 7.22386 10 7.5C10 7.77614 10.2239 8 10.5 8H12V9.5C12 9.77614 12.2239 10 12.5 10C12.7761 10 13 9.77614 13 9.5V8H14.5C14.7761 8 15 7.77614 15 7.5C15 7.22386 14.7761 7 14.5 7H13V5.5Z\" fill=\"#CED0D6\"/> <\/svg>"}, "editorOnly": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"3\" y=\"3\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"3\" y=\"6\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"3\" y=\"9\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"3\" y=\"12\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"3\" y=\"3\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"3\" y=\"6\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"3\" y=\"9\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"3\" y=\"12\" width=\"10\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <\/svg>"}, "editorPreview": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1\" y=\"3\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"1\" y=\"6\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"1\" y=\"9\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"1\" y=\"12\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <path d=\"M8.5 4C8.5 3.17157 9.17157 2.5 10 2.5H13C13.8284 2.5 14.5 3.17157 14.5 4V12C14.5 12.8284 13.8284 13.5 13 13.5H10C9.17157 13.5 8.5 12.8284 8.5 12V4Z\" stroke=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"1\" y=\"3\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"1\" y=\"6\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"1\" y=\"9\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"1\" y=\"12\" width=\"5\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <path d=\"M8.5 4C8.5 3.17157 9.17157 2.5 10 2.5H13C13.8284 2.5 14.5 3.17157 14.5 4V12C14.5 12.8284 13.8284 13.5 13 13.5H10C9.17157 13.5 8.5 12.8284 8.5 12V4Z\" stroke=\"#CED0D6\"/> <\/svg>"}, "editorPreviewV": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2 2.5C2 2.22386 2.22386 2 2.5 2L13.5 2C13.7761 2 14 2.22386 14 2.5C14 2.77614 13.7761 3 13.5 3L2.5 3C2.22386 3 2 2.77614 2 2.5Z\" fill=\"#6C707E\"/> <path d=\"M2 5.5C2 5.22386 2.22386 5 2.5 5L13.5 5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6L2.5 6C2.22386 6 2 5.77614 2 5.5Z\" fill=\"#6C707E\"/> <path d=\"M12 8.5C12.8284 8.5 13.5 9.17157 13.5 10L13.5 12C13.5 12.8284 12.8284 13.5 12 13.5L4 13.5C3.17157 13.5 2.5 12.8284 2.5 12L2.5 10C2.5 9.17157 3.17157 8.5 4 8.5L12 8.5Z\" stroke=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M2 2.5C2 2.22386 2.22386 2 2.5 2L13.5 2C13.7761 2 14 2.22386 14 2.5C14 2.77614 13.7761 3 13.5 3L2.5 3C2.22386 3 2 2.77614 2 2.5Z\" fill=\"#CED0D6\"/> <path d=\"M2 5.5C2 5.22386 2.22386 5 2.5 5L13.5 5C13.7761 5 14 5.22386 14 5.5C14 5.77614 13.7761 6 13.5 6L2.5 6C2.22386 6 2 5.77614 2 5.5Z\" fill=\"#CED0D6\"/> <path d=\"M12 8.5C12.8284 8.5 13.5 9.17157 13.5 10L13.5 12C13.5 12.8284 12.8284 13.5 12 13.5L4 13.5C3.17157 13.5 2.5 12.8284 2.5 12L2.5 10C2.5 9.17157 3.17157 8.5 4 8.5L12 8.5Z\" stroke=\"#CED0D6\"/> <\/svg>"}, "previewOnly": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6 3.02242V3C6 1.89543 6.89543 1 8 1H13C14.1046 1 15 1.89543 15 3V9C15 10.1046 14.1046 11 13 11H10.4003C10.5622 10.6832 10.6944 10.3486 10.793 10H13C13.5523 10 14 9.55228 14 9V3C14 2.44772 13.5523 2 13 2H8C7.44772 2 7 2.44772 7 3V3.20703C6.67772 3.11588 6.34341 3.05337 6 3.02242Z\" fill=\"#6C707E\"/> <path d=\"M9.74284 5C9.42948 4.62057 9.06621 4.28389 8.66308 4H12.5C12.7761 4 13 4.22386 13 4.5C13 4.77614 12.7761 5 12.5 5H9.74284Z\" fill=\"#6C707E\"/> <path d=\"M10.9776 8C10.9466 7.65659 10.8841 7.32228 10.793 7H12.5C12.7761 7 13 7.22386 13 7.5C13 7.77614 12.7761 8 12.5 8H10.9776Z\" fill=\"#6C707E\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M5.5 13C6.56251 13 7.53901 12.6318 8.30884 12.0159L11.1464 14.8536C11.3417 15.0488 11.6583 15.0488 11.8536 14.8536C12.0488 14.6583 12.0488 14.3417 11.8536 14.1464L9.01595 11.3088C9.63176 10.539 10 9.56251 10 8.5C10 6.01472 7.98528 4 5.5 4C3.01472 4 1 6.01472 1 8.5C1 10.9853 3.01472 13 5.5 13ZM5.5 12C7.433 12 9 10.433 9 8.5C9 6.567 7.433 5 5.5 5C3.567 5 2 6.567 2 8.5C2 10.433 3.567 12 5.5 12Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M6 3.02242V3C6 1.89543 6.89543 1 8 1H13C14.1046 1 15 1.89543 15 3V9C15 10.1046 14.1046 11 13 11H10.4003C10.5622 10.6832 10.6944 10.3486 10.793 10H13C13.5523 10 14 9.55228 14 9V3C14 2.44772 13.5523 2 13 2H8C7.44772 2 7 2.44772 7 3V3.20703C6.67772 3.11588 6.34341 3.05337 6 3.02242Z\" fill=\"#CED0D6\"/> <path d=\"M9.74284 5C9.42948 4.62057 9.06621 4.28389 8.66308 4H12.5C12.7761 4 13 4.22386 13 4.5C13 4.77614 12.7761 5 12.5 5H9.74284Z\" fill=\"#CED0D6\"/> <path d=\"M10.9776 8C10.9466 7.65659 10.8841 7.32228 10.793 7H12.5C12.7761 7 13 7.22386 13 7.5C13 7.77614 12.7761 8 12.5 8H10.9776Z\" fill=\"#CED0D6\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M5.5 13C6.56251 13 7.53901 12.6318 8.30884 12.0159L11.1464 14.8536C11.3417 15.0488 11.6583 15.0488 11.8536 14.8536C12.0488 14.6583 12.0488 14.3417 11.8536 14.1464L9.01595 11.3088C9.63176 10.539 10 9.56251 10 8.5C10 6.01472 7.98528 4 5.5 4C3.01472 4 1 6.01472 1 8.5C1 10.9853 3.01472 13 5.5 13ZM5.5 12C7.433 12 9 10.433 9 8.5C9 6.567 7.433 5 5.5 5C3.567 5 2 6.567 2 8.5C2 10.433 3.567 12 5.5 12Z\" fill=\"#CED0D6\"/> <\/svg>"}, "sync": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M8.5 8C8.77614 8 9 8.22386 9 8.5V9.326L9.181 9.16238C9.90358 8.44447 10.9005 8 12.0002 8C13.1046 8 14.1053 8.44826 14.8286 9.17157C15.1887 9.5316 15.4806 9.96029 15.6831 10.4368C15.8159 10.7493 15.9101 11.0822 15.9597 11.4292C15.9988 11.7026 15.8089 11.9559 15.5356 11.995C15.2622 12.0341 15.0089 11.8442 14.9698 11.5708C14.9326 11.3108 14.8621 11.0617 14.7627 10.8279C14.6111 10.4711 14.3922 10.1493 14.1215 9.87868C13.5781 9.33524 12.8288 9 12.0002 9C11.1716 9 10.4223 9.33524 9.87888 9.87868L9.86997 9.88759L9.74562 10H10.5C10.7761 10 11 10.2239 11 10.5C11 10.7761 10.7761 11 10.5 11H8.5C8.22386 11 8 10.7761 8 10.5V8.5C8 8.22386 8.22386 8 8.5 8Z\" fill=\"#3574F0\"/> <path d=\"M8.46491 12.005C8.73827 11.9659 8.99157 12.1558 9.03067 12.4292C9.12449 13.0851 9.43079 13.6732 9.87894 14.1213C10.4224 14.6648 11.1717 15 12.0003 15C12.8288 15 13.5781 14.6648 14.1216 14.1213L14.1305 14.1124L14.2487 14H13.5C13.2239 14 13 13.7761 13 13.5C13 13.2239 13.2239 13 13.5 13H15.5C15.7761 13 16 13.2239 16 13.5V15.5C16 15.7761 15.7761 16 15.5 16C15.2239 16 15 15.7761 15 15.5V14.6657L14.8241 14.833C14.1011 15.5536 13.1024 16 12.0003 16C10.8958 16 9.89515 15.5517 9.17184 14.8284C8.57574 14.2323 8.16618 13.4477 8.04075 12.5708C8.00165 12.2974 8.19155 12.0441 8.46491 12.005Z\" fill=\"#3574F0\"/> <path d=\"M4.50002 2C4.63262 2 4.7598 2.05268 4.85357 2.14645L6.85357 4.14645C7.04883 4.34171 7.04883 4.65829 6.85357 4.85355C6.65831 5.04882 6.34172 5.04882 6.14646 4.85355L5.00001 3.70711L5.00001 12.2929L6.14646 11.1464C6.34172 10.9512 6.6583 10.9512 6.85357 11.1464C7.04883 11.3417 7.04883 11.6583 6.85357 11.8535L4.85356 13.8536C4.6583 14.0488 4.34171 14.0488 4.14645 13.8536L2.14645 11.8536C1.95118 11.6583 1.95118 11.3417 2.14645 11.1464C2.34171 10.9512 2.65829 10.9512 2.85355 11.1464L4.00001 12.2929L4.00001 3.70711L2.85357 4.85355C2.65831 5.04882 2.34172 5.04882 2.14646 4.85355C1.9512 4.65829 1.9512 4.34171 2.14646 4.14645L4.14646 2.14645C4.24023 2.05268 4.36741 2 4.50002 2Z\" fill=\"#6C707E\"/> <path d=\"M11.5 2C11.6326 2 11.7598 2.05268 11.8536 2.14645L13.8536 4.14645C14.0488 4.34171 14.0488 4.65829 13.8536 4.85355C13.6583 5.04882 13.3417 5.04882 13.1465 4.85355L12 3.70711L12 7C11.6577 7.00001 11.3232 7.03455 11 7.10028L11 3.70711L9.85357 4.85355C9.65831 5.04882 9.34172 5.04882 9.14646 4.85355C8.9512 4.65829 8.9512 4.34171 9.14646 4.14645L11.1465 2.14645C11.2402 2.05268 11.3674 2 11.5 2Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M8.5 8C8.77614 8 9 8.22386 9 8.5V9.326L9.181 9.16238C9.90358 8.44447 10.9005 8 12.0002 8C13.1046 8 14.1053 8.44826 14.8286 9.17157C15.1887 9.5316 15.4806 9.96029 15.6831 10.4368C15.8159 10.7493 15.9101 11.0822 15.9597 11.4292C15.9988 11.7026 15.8089 11.9559 15.5356 11.995C15.2622 12.0341 15.0089 11.8442 14.9698 11.5708C14.9326 11.3108 14.8621 11.0617 14.7627 10.8279C14.6111 10.4711 14.3922 10.1493 14.1215 9.87868C13.5781 9.33524 12.8288 9 12.0002 9C11.1716 9 10.4223 9.33524 9.87888 9.87868L9.86997 9.88759L9.74562 10H10.5C10.7761 10 11 10.2239 11 10.5C11 10.7761 10.7761 11 10.5 11H8.5C8.22386 11 8 10.7761 8 10.5V8.5C8 8.22386 8.22386 8 8.5 8Z\" fill=\"#548AF7\"/> <path d=\"M8.46491 12.005C8.73827 11.9659 8.99157 12.1558 9.03067 12.4292C9.12449 13.0851 9.43079 13.6732 9.87894 14.1213C10.4224 14.6648 11.1717 15 12.0003 15C12.8288 15 13.5781 14.6648 14.1216 14.1213L14.1305 14.1124L14.2487 14H13.5C13.2239 14 13 13.7761 13 13.5C13 13.2239 13.2239 13 13.5 13H15.5C15.7761 13 16 13.2239 16 13.5V15.5C16 15.7761 15.7761 16 15.5 16C15.2239 16 15 15.7761 15 15.5V14.6657L14.8241 14.833C14.1011 15.5536 13.1024 16 12.0003 16C10.8958 16 9.89515 15.5517 9.17184 14.8284C8.57574 14.2323 8.16618 13.4477 8.04075 12.5708C8.00165 12.2974 8.19155 12.0441 8.46491 12.005Z\" fill=\"#548AF7\"/> <path d=\"M4.50002 2C4.63262 2 4.7598 2.05268 4.85357 2.14645L6.85357 4.14645C7.04883 4.34171 7.04883 4.65829 6.85357 4.85355C6.65831 5.04882 6.34172 5.04882 6.14646 4.85355L5.00001 3.70711L5.00001 12.2929L6.14646 11.1464C6.34172 10.9512 6.6583 10.9512 6.85357 11.1464C7.04883 11.3417 7.04883 11.6583 6.85357 11.8535L4.85356 13.8536C4.6583 14.0488 4.34171 14.0488 4.14645 13.8536L2.14645 11.8536C1.95118 11.6583 1.95118 11.3417 2.14645 11.1464C2.34171 10.9512 2.65829 10.9512 2.85355 11.1464L4.00001 12.2929L4.00001 3.70711L2.85357 4.85355C2.65831 5.04882 2.34172 5.04882 2.14646 4.85355C1.9512 4.65829 1.9512 4.34171 2.14646 4.14645L4.14646 2.14645C4.24023 2.05268 4.36741 2 4.50002 2Z\" fill=\"#CED0D6\"/> <path d=\"M11.5 2C11.6326 2 11.7598 2.05268 11.8536 2.14645L13.8536 4.14645C14.0488 4.34171 14.0488 4.65829 13.8536 4.85355C13.6583 5.04882 13.3417 5.04882 13.1465 4.85355L12 3.70711L12 7C11.6577 7.00001 11.3232 7.03455 11 7.10028L11 3.70711L9.85357 4.85355C9.65831 5.04882 9.34172 5.04882 9.14646 4.85355C8.9512 4.65829 8.9512 4.34171 9.14646 4.14645L11.1465 2.14645C11.2402 2.05268 11.3674 2 11.5 2Z\" fill=\"#CED0D6\"/> <\/svg>"}, "copy": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2.5\" y=\"3.5\" width=\"9\" height=\"10\" rx=\"1.5\" stroke=\"#6C707E\"/> <rect x=\"5\" y=\"6\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"5\" y=\"8\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <rect x=\"5\" y=\"10\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#6C707E\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11.0017 2H11.5998C12.373 2 12.9998 2.6268 12.9998 3.4V3.91081C13.0011 3.94038 13.0017 3.97011 13.0017 4V11.5482C13.6063 11.1124 13.9998 10.4021 13.9998 9.6V3.4C13.9998 2.07452 12.9253 1 11.5998 1H6.39978C5.59677 1 4.88587 1.39437 4.4502 2H6.39978H11.0017Z\" fill=\"#6C707E\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"2.5\" y=\"3.5\" width=\"9\" height=\"10\" rx=\"1.5\" stroke=\"#CED0D6\"/> <rect x=\"5\" y=\"6\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"5\" y=\"8\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <rect x=\"5\" y=\"10\" width=\"4\" height=\"1\" rx=\"0.5\" fill=\"#CED0D6\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11.0017 2H11.5998C12.373 2 12.9998 2.6268 12.9998 3.4V3.91081C13.0011 3.94038 13.0017 3.97011 13.0017 4V11.5482C13.6063 11.1124 13.9998 10.4021 13.9998 9.6V3.4C13.9998 2.07452 12.9253 1 11.5998 1H6.39978C5.59677 1 4.88587 1.39437 4.4502 2H6.39978H11.0017Z\" fill=\"#CED0D6\"/> <\/svg>"}, "run": {"light": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M12 6.13399C12.6667 6.51889 12.6667 7.48114 12 7.86604L3 13.0622C2.33333 13.4471 1.5 12.966 1.5 12.1962L1.5 1.80386C1.5 1.03406 2.33333 0.552935 3 0.937835L12 6.13399Z\" fill=\"#F2FCF3\" stroke=\"#208A3C\"/> <\/svg>", "dark": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M12 6.13399C12.6667 6.51889 12.6667 7.48114 12 7.86604L3 13.0622C2.33333 13.4471 1.5 12.966 1.5 12.1962L1.5 1.80386C1.5 1.03406 2.33333 0.552935 3 0.937835L12 6.13399Z\" fill=\"#253627\" stroke=\"#57965C\"/> <\/svg>"}, "chevron": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M11.5 6.25L8 9.75L4.5 6.25\" stroke=\"#818594\" stroke-linecap=\"round\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path d=\"M11.5 6.25L8 9.75L4.5 6.25\" stroke=\"#B4B8BF\" stroke-linecap=\"round\"/> <\/svg>"}, "note": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"#4682FA\"/> <path d=\"M7 11C7 11.5523 7.44772 12 8 12C8.55228 12 9 11.5523 9 11L9 8.5C9 7.94771 8.55228 7.5 8 7.5C7.44771 7.5 7 7.94772 7 8.5L7 11Z\" fill=\"white\"/> <path d=\"M8 4C7.44771 4 7 4.44772 7 5C7 5.55228 7.44771 6 8 6C8.55228 6 9 5.55228 9 5C9 4.44772 8.55228 4 8 4Z\" fill=\"white\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"#548AF7\"/> <path d=\"M7 11C7 11.5523 7.44772 12 8 12C8.55228 12 9 11.5523 9 11L9 8.5C9 7.94771 8.55228 7.5 8 7.5C7.44771 7.5 7 7.94772 7 8.5L7 11Z\" fill=\"white\"/> <path d=\"M8 4C7.44771 4 7 4.44772 7 5C7 5.55228 7.44771 6 8 6C8.55228 6 9 5.55228 9 5C9 4.44772 8.55228 4 8 4Z\" fill=\"white\"/> <\/svg>"}, "tip": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"5.70142\" y=\"12\" width=\"4.6\" height=\"1\" fill=\"#6C707E\"/> <path d=\"M6 14H10C10 14.5523 9.55228 15 9 15H7C6.44772 15 6 14.5523 6 14Z\" fill=\"#6C707E\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10.8704 9.14748C12.0417 8.27221 12.8 6.87465 12.8 5.3C12.8 2.64903 10.6509 0.5 7.99995 0.5C5.34898 0.5 3.19995 2.64903 3.19995 5.3C3.19995 6.87464 3.95817 8.27218 5.12943 9.14746L5.49994 11H10.4999L10.8704 9.14748Z\" fill=\"#FFAF0F\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <rect x=\"5.70142\" y=\"12\" width=\"4.6\" height=\"1\" fill=\"#CED0D6\"/> <path d=\"M6 14H10C10 14.5523 9.55228 15 9 15H7C6.44772 15 6 14.5523 6 14Z\" fill=\"#CED0D6\"/> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M10.8704 9.14748C12.0417 8.27221 12.8 6.87465 12.8 5.3C12.8 2.64903 10.6509 0.5 7.99995 0.5C5.34898 0.5 3.19995 2.64903 3.19995 5.3C3.19995 6.87464 3.95817 8.27218 5.12943 9.14746L5.49994 11H10.4999L10.8704 9.14748Z\" fill=\"#F2C55C\"/> <\/svg>"}, "important": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill=\"#EBECF0\" stroke=\"#6C707E\" stroke-linejoin=\"round\" d=\"M9.312 10.61A.5.5 0 0 0 9 10.5H4A1.5 1.5 0 0 1 2.5 9V4A1.5 1.5 0 0 1 4 2.5h8A1.5 1.5 0 0 1 13.5 4v9.96l-4.188-3.35Z\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill=\"#43454A\" stroke=\"#CED0D6\" stroke-linejoin=\"round\" d=\"M9.312 10.61A.5.5 0 0 0 9 10.5H4A1.5 1.5 0 0 1 2.5 9V4A1.5 1.5 0 0 1 4 2.5h8A1.5 1.5 0 0 1 13.5 4v9.96l-4.188-3.35Z\"/> <\/svg>"}, "warning": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M1.27603 10.8634L6.3028 1.98903C7.04977 0.670323 8.94893 0.670326 9.69589 1.98903L14.7227 10.8634C15.516 12.2639 14.5047 14 12.8956 14H3.10308C1.494 14 0.482737 12.2639 1.27603 10.8634Z\" fill=\"#FFAF0F\"/> <path d=\"M9 5C9 4.44772 8.55228 4 8 4C7.44772 4 7 4.44772 7 5V7.5C7 8.05229 7.44772 8.5 8 8.5C8.55229 8.5 9 8.05228 9 7.5L9 5Z\" fill=\"white\"/> <path d=\"M8 12C8.55228 12 9 11.5523 9 11C9 10.4477 8.55228 10 8 10C7.44772 10 7 10.4477 7 11C7 11.5523 7.44772 12 8 12Z\" fill=\"white\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M1.27603 10.8634L6.3028 1.98903C7.04977 0.670323 8.94893 0.670326 9.69589 1.98903L14.7227 10.8634C15.516 12.2639 14.5047 14 12.8956 14H3.10308C1.494 14 0.482737 12.2639 1.27603 10.8634Z\" fill=\"#F2C55C\"/> <path d=\"M9 5C9 4.44772 8.55228 4 8 4C7.44772 4 7 4.44772 7 5V7.5C7 8.05229 7.44772 8.5 8 8.5C8.55229 8.5 9 8.05228 9 7.5L9 5Z\" fill=\"#5E4D33\"/> <path d=\"M8 12C8.55228 12 9 11.5523 9 11C9 10.4477 8.55228 10 8 10C7.44772 10 7 10.4477 7 11C7 11.5523 7.44772 12 8 12Z\" fill=\"#5E4D33\"/> <\/svg>"}, "caution": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"#E55765\"/> <path d=\"M9 5C9 4.44772 8.55228 4 8 4C7.44772 4 7 4.44772 7 5V7.5C7 8.05229 7.44772 8.5 8 8.5C8.55229 8.5 9 8.05228 9 7.5L9 5Z\" fill=\"white\"/> <path d=\"M8 12C8.55228 12 9 11.5523 9 11C9 10.4477 8.55228 10 8 10C7.44772 10 7 10.4477 7 11C7 11.5523 7.44772 12 8 12Z\" fill=\"white\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <circle cx=\"8\" cy=\"8\" r=\"7\" fill=\"#DB5C5C\"/> <path d=\"M9 5C9 4.44772 8.55228 4 8 4C7.44772 4 7 4.44772 7 5V7.5C7 8.05229 7.44772 8.5 8 8.5C8.55229 8.5 9 8.05228 9 7.5L9 5Z\" fill=\"white\"/> <path d=\"M8 12C8.55228 12 9 11.5523 9 11C9 10.4477 8.55228 10 8 10C7.44772 10 7 10.4477 7 11C7 11.5523 7.44772 12 8 12Z\" fill=\"white\"/> <\/svg>"}, "mdFile": {"light": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12.5929 9.9438L12.5929 4.70001L13.7929 4.70002L13.7929 9.94379L15.0763 8.66037L15.9248 9.5089L13.1929 12.2409L10.4609 9.5089L11.3095 8.66037L12.5929 9.9438Z\" fill=\"#3574F0\"/> <path d=\"M0.5 4.70001H2.94558L4.65385 9.14463L4.76288 9.60155L4.85635 9.14463L6.51269 4.70001H8.98423V11.9692H7.14096V7.59732L7.17212 7.12482L5.34442 11.9692H4.08269L2.31212 7.17155L2.34327 7.59732V11.9692H0.5V4.70001Z\" fill=\"#3574F0\"/> <\/svg>", "dark": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12.5929 9.9438L12.5929 4.70001L13.7929 4.70002L13.7929 9.94379L15.0763 8.66037L15.9248 9.5089L13.1929 12.2409L10.4609 9.5089L11.3095 8.66037L12.5929 9.9438Z\" fill=\"#548AF7\"/> <path d=\"M0.5 4.70001H2.94558L4.65385 9.14463L4.76288 9.60155L4.85635 9.14463L6.51269 4.70001H8.98423V11.9692H7.14096V7.59732L7.17212 7.12482L5.34442 11.9692H4.08269L2.31212 7.17155L2.34327 7.59732V11.9692H0.5V4.70001Z\" fill=\"#548AF7\"/> <\/svg>"}, "image": {"light": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11 1H1V11H11V1ZM5.38775 7.25679L3.85714 5.20452L1.71429 8.2727H10.2857L7.53061 4.18179L5.38775 7.25679Z\" fill=\"#6E6E6E\"/> <\/svg>", "dark": "<svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"> <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M11 1H1V11H11V1ZM5.38775 7.25679L3.85714 5.20452L1.71429 8.2727H10.2857L7.53061 4.18179L5.38775 7.25679Z\" fill=\"#AFB1B3\"/> <\/svg>"}};
+const PS_CSS = "/*\nReworked by IntelliJ Team\n\nThe MIT License (MIT)\n\nCopyright (c) JetBrains\n\nAdapted from https://github.com/sindresorhus/github-markdown-css\n\nThe MIT License (MIT)\n\nCopyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n*/\n\n\n\nbody {\n  -webkit-text-size-adjust: 100%;\n  -ms-text-size-adjust: 100%;\n  font-family: Helvetica, Arial, freesans, sans-serif;\n  font-size: 14px;\n  line-height: 1.6;\n  word-wrap: break-word;\n  margin: 0 2em;\n}\n\nstrong {\n  font-weight: bold;\n}\n\nimg {\n  border: 0;\n}\n\ninput {\n  color: inherit;\n  font: inherit;\n  margin: 0;\n  line-height: normal;\n}\n\nhtml input[disabled] {\n  cursor: default;\n}\n\ninput[type=\"checkbox\"] {\n  appearance: none;\n  -webkit-appearance: none;\n  box-sizing: border-box;\n  width: 14px;\n  height: 14px;\n  margin: 0;\n  padding: 0;\n  border: 1px solid currentColor;\n  border-radius: 3px;\n  position: relative;\n  vertical-align: middle;\n}\n\ninput[type=\"checkbox\"]:checked::after {\n  content: \"\";\n  position: absolute;\n  left: 3px;\n  top: 0;\n  width: 4px;\n  height: 8px;\n  border-style: solid;\n  border-width: 0 2px 2px 0;\n  transform: rotate(45deg);\n}\n\nbody * {\n  box-sizing: border-box;\n}\n\ninput {\n  font: 13px/1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, \"Segoe UI Emoji\", \"Segoe UI Symbol\";\n}\n\na {\n  text-decoration: none;\n}\n\na:hover,\na:active {\n  text-decoration: underline;\n}\n\nhr {\n  height: 1px;\n  padding: 0;\n  margin: 20px 0;\n  border: 0 none;\n}\n\nhr:before {\n  display: table;\n  content: \"\";\n}\n\nhr:after {\n  display: table;\n  clear: both;\n  content: \"\";\n}\n\nblockquote {\n    margin: 0;\n}\n\nul,\nol {\n  padding: 0;\n  margin-top: 0;\n  margin-bottom: 0;\n}\n\nol ol,\nul ol {\n  list-style-type: lower-roman;\n}\n\nul ul ol,\nul ol ol,\nol ul ol,\nol ol ol {\n  list-style-type: lower-alpha;\n}\n\ndd {\n  margin-left: 0;\n}\n\n.octicon {\n  font: normal normal normal 16px/1 octicons-anchor;\n  display: inline-block;\n  text-decoration: none;\n  text-rendering: auto;\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n}\n\n.octicon-link:before {\n  content: '\\f05c';\n}\n\n.markdown-body > *:first-child {\n  margin-top: 0 !important;\n}\n\n.markdown-body > *:last-child {\n  margin-bottom: 0 !important;\n}\n\n\n.anchor {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: block;\n  padding-right: 6px;\n  padding-left: 30px;\n  margin-left: -30px;\n}\n\n.anchor:focus {\n  outline: none;\n}\n\nh1,\nh2,\nh3,\nh4,\nh5,\nh6 {\n  position: relative;\n  margin-top: 1em;\n  margin-bottom: 16px;\n  font-weight: bold;\n  line-height: 1.4;\n}\n\nh1 .octicon-link,\nh2 .octicon-link,\nh3 .octicon-link,\nh4 .octicon-link,\nh5 .octicon-link,\nh6 .octicon-link {\n  display: none;\n  color: #000;\n  vertical-align: middle;\n}\n\nh1:hover .anchor,\nh2:hover .anchor,\nh3:hover .anchor,\nh4:hover .anchor,\nh5:hover .anchor,\nh6:hover .anchor {\n  padding-left: 8px;\n  margin-left: -30px;\n  text-decoration: none;\n}\n\nh1:hover .anchor .octicon-link,\nh2:hover .anchor .octicon-link,\nh3:hover .anchor .octicon-link,\nh4:hover .anchor .octicon-link,\nh5:hover .anchor .octicon-link,\nh6:hover .anchor .octicon-link {\n  display: inline-block;\n}\n\nh1 {\n  font-size: 2.2em;\n  padding-top: 0.6em;\n}\n\nh1 .anchor {\n  line-height: 1;\n}\n\nh2 {\n  font-size: 1.8em;\n  line-height: 1.2;\n  padding-top: 0.6em;\n}\n\nh2 .anchor {\n  line-height: 1.2;\n}\n\nh3 {\n  font-size: 1.3em;\n  line-height: 1;\n  padding-top: 0.6em;\n}\n\nh3 .anchor {\n  line-height: 1.2;\n}\n\nh4 {\n  font-size: 1em;\n}\n\nh4 .anchor {\n  line-height: 1.2;\n}\n\nh5 {\n  font-size: 1em;\n}\n\nh5 .anchor {\n  line-height: 1.1;\n}\n\nh6 {\n  font-size: 1em;\n}\n\nh6 .anchor {\n  line-height: 1.1;\n}\n\np,\nblockquote,\nul,\nol,\ndl,\ntable,\npre {\n  margin-top: 16px;\n  margin-bottom: 16px;\n}\n\npre.frontmatter-header {\n  background-color: transparent;\n  margin: 0;\n  padding: 0;\n}\n\nul,\nol {\n  padding-left: 2em;\n}\n\nul ul,\nul ol,\nol ol,\nol ul {\n  margin-top: 0;\n  margin-bottom: 0;\n}\n\nli > p {\n  margin-top: 0;\n  margin-bottom: 0;\n}\n\ndl {\n  padding: 0;\n}\n\ndl dt {\n  padding: 0;\n  margin-top: 16px;\n  font-size: 1em;\n  font-style: italic;\n  font-weight: bold;\n}\n\ndl dd {\n  padding: 0 16px;\n  margin-bottom: 16px;\n}\n\nblockquote {\n  padding: 10px 10px 10px 16px;\n  border-left: 2px solid;\n  border-radius: 0 3px 3px 0;\n}\n\nblockquote > :first-child {\n  margin-top: 0;\n}\n\nblockquote > :last-child {\n  margin-bottom: 0;\n}\n\n.markdown-alert-title {\n  display: flex;\n  align-items: center;\n  font-weight: bold;\n  margin-top: 0;\n  margin-bottom: 8px;\n}\n\n.markdown-alert-title + * {\n  margin-top: 0;\n}\n\n.markdown-alert-title .markdown-alert-icon {\n  width: 1.2em;\n  height: 1.2em;\n  margin-right: 8px;\n  flex-shrink: 0;\n}\n\ntable {\n  display: block;\n  width: 100%;\n  overflow: auto;\n  word-break: normal;\n  border-collapse: collapse;\n  border-spacing: 0;\n  font-size: 1em;\n}\n\ntable th {\n  font-weight: bold;\n}\n\ntable th,\ntable td {\n  padding: 6px 13px;\n  background: transparent;\n}\n\ntable tr {\n  border-top: 1px solid;\n}\n\nimg {\n  max-width: 100%;\n  box-sizing: border-box;\n}\n\ncode {\n  font: 0.9em \"JetBrains Mono\", Consolas, \"Liberation Mono\", Menlo, Courier, monospace;\n  padding: 0.2em 0.4em;\n  margin: 2px;\n  border-radius: 3px;\n}\n\npre > code {\n  padding: 0;\n  margin: 0;\n  font-size: 100%;\n  word-break: normal;\n  white-space: pre;\n  background: transparent;\n  border: 0;\n}\n\n.highlight {\n  margin-bottom: 16px;\n}\n\n.highlight pre,\npre {\n  font: 0.85em \"JetBrains Mono\", Consolas, \"Liberation Mono\", Menlo, Courier, monospace;\n  padding: 16px;\n  overflow: auto;\n  line-height: 1.45;\n  border-radius: 3px;\n}\n\npre code {\n  display: inline;\n  max-width: initial;\n  padding: 0;\n  margin: 0;\n  overflow: initial;\n  line-height: inherit;\n  word-wrap: normal;\n  background-color: transparent;\n  border: 0;\n}\n\npre code:before,\npre code:after {\n  content: normal;\n}\n\nkbd {\n  font: 0.9em \"JetBrains Mono\", Consolas, \"Liberation Mono\", Menlo, Courier, monospace;\n  padding: 0.2em 0.4em;\n  margin: 2px;\n  border-radius: 3px;\n}\n\n.task-list-item {\n  list-style-type: none;\n}\n\n.task-list-item + .task-list-item {\n  margin-top: 3px;\n}\n\n.task-list-item input {\n  margin: 0 0.35em 0.25em -0.6em;\n  vertical-align: middle;\n}\n\n:checked + .radio-label {\n  z-index: 1;\n  position: relative;\n}\n\nspan.user-del {\n  text-decoration: line-through;\n}\n\n.footnotes {\n  margin-top: 40px;\n  padding-top: 20px;\n  border-top: 1px solid;\n}\n";
+const VS_CSS = "/*---------------------------------------------------------------------------------------------\n *  Copyright (c) Microsoft Corporation. All rights reserved.\n *  Licensed under the MIT License. See License.txt in the project root for license information.\n *--------------------------------------------------------------------------------------------*/\n\nhtml, body {\n\tfont-family: var(--markdown-font-family, -apple-system, BlinkMacSystemFont, \"Segoe WPC\", \"Segoe UI\", system-ui, \"Ubuntu\", \"Droid Sans\", sans-serif);\n\tfont-size: var(--markdown-font-size, 14px);\n\tpadding: 0 26px;\n\tline-height: var(--markdown-line-height, 22px);\n\tword-wrap: break-word;\n}\n\nbody {\n\tpadding-top: 1em;\n}\n\n/* Reset margin top for elements */\nh1, h2, h3, h4, h5, h6,\np, ol, ul, pre {\n\tmargin-top: 0;\n}\n\nh1, h2, h3, h4, h5, h6 {\n\tfont-weight: 600;\n\tmargin-top: 24px;\n\tmargin-bottom: 16px;\n\tline-height: 1.25;\n}\n\n#code-csp-warning {\n\tposition: fixed;\n\ttop: 0;\n\tright: 0;\n\tcolor: white;\n\tmargin: 16px;\n\ttext-align: center;\n\tfont-size: 12px;\n\tfont-family: sans-serif;\n\tbackground-color:#444444;\n\tcursor: pointer;\n\tpadding: 6px;\n\tbox-shadow: 1px 1px 1px rgba(0,0,0,.25);\n}\n\n#code-csp-warning:hover {\n\ttext-decoration: none;\n\tbackground-color:#007acc;\n\tbox-shadow: 2px 2px 2px rgba(0,0,0,.25);\n}\n\nbody.scrollBeyondLastLine {\n\tmargin-bottom: calc(100vh - 22px);\n}\n\nbody.showEditorSelection .code-line {\n\tposition: relative;\n}\n\n.code-line-diff {\n\tborder-radius: 2px;\n\tbox-shadow: -4px 0 0 transparent;\n}\n\n.code-line-diff-added {\n\tbackground-color: var(--vscode-diffEditor-insertedTextBackground);\n\tbox-shadow: -4px 0 0 var(--vscode-diffEditorGutter-insertedLineBackground);\n}\n\n.code-line-diff-deleted {\n\tbackground-color: var(--vscode-diffEditor-removedTextBackground);\n\tbox-shadow: -4px 0 0 var(--vscode-diffEditorGutter-removedLineBackground);\n}\n\n.vscode-high-contrast .code-line-diff-added {\n\toutline: 1px solid var(--vscode-diffEditor-insertedTextBorder);\n}\n\n.vscode-high-contrast .code-line-diff-deleted {\n\toutline: 1px solid var(--vscode-diffEditor-removedTextBorder);\n}\n\n::highlight(diff-inner-added) {\n\tbackground-color: var(--vscode-diffEditor-insertedTextBackground);\n}\n\n::highlight(diff-inner-deleted) {\n\tbackground-color: var(--vscode-diffEditor-removedTextBackground);\n}\n\n/* Hide the empty marker spans so they don't affect layout */\n[data-diff-start],\n[data-diff-end] {\n\tdisplay: contents;\n}\n\n/* Change indicator \u2014 shown where lines were deleted or modified */\n.diff-change-indicator {\n\tposition: relative;\n\theight: 4px;\n\toverflow: visible;\n\tz-index: 1;\n}\n\n/* Single visual element for the entire arrow + bar shape (avoids transparent color overlap) */\n.diff-change-indicator::before {\n\tcontent: \"\";\n\tposition: absolute;\n\ttop: -4px;\n\tleft: -12px;\n\tright: 0;\n\theight: 12px;\n\tbackground-color: var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));\n\tclip-path: polygon(\n\t\t0px 0px,\n\t\t4px 4px,\n\t\t100% 4px,\n\t\t100% 8px,\n\t\t4px 8px,\n\t\t0px 12px\n\t);\n\tpointer-events: none;\n}\n\n/* Transparent hover target over the gutter arrow area */\n.diff-change-indicator-arrow {\n\tdisplay: block;\n\tposition: absolute;\n\ttop: -4px;\n\tleft: -12px;\n\twidth: 12px;\n\theight: 12px;\n\tcursor: pointer;\n\tz-index: 2;\n}\n\n.diff-change-indicator-arrow:hover > .diff-change-indicator-tooltip,\n.diff-change-indicator-arrow > .diff-change-indicator-tooltip:hover {\n\tdisplay: block;\n}\n\n.diff-change-indicator-arrow > .diff-change-indicator-tooltip {\n\tleft: 8px;\n\ttop: 100%;\n\tright: auto;\n\twidth: max-content;\n\tmax-width: 80vw;\n}\n\n/* Modified lines override the left gutter bar color */\n.code-line-diff-modified.code-line-diff-added {\n\tbox-shadow: none;\n}\n\n/* Modification indicator uses a subtler style placed after the changed block */\n.diff-change-indicator-modification {\n\theight: 2px;\n\tbackground: repeating-linear-gradient(\n\t\t90deg,\n\t\tvar(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 0px,\n\t\tvar(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground)) 4px,\n\t\ttransparent 4px,\n\t\ttransparent 8px\n\t);\n}\n\n.diff-change-indicator-modification .diff-change-indicator-arrow {\n\tbackground: inherit;\n}\n\n/* Left gutter bar for modification blocks */\n.diff-modification-gutter {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: -12px;\n\twidth: 4px;\n\tz-index: 5;\n\tbackground-color: var(--vscode-editorGutter-modifiedBackground, #1b81a8);\n\tcursor: pointer;\n}\n\n.diff-modification-gutter:hover > .diff-change-indicator-tooltip,\n.diff-modification-gutter > .diff-change-indicator-tooltip:hover {\n\tdisplay: block;\n}\n\n.diff-modification-gutter > .diff-change-indicator-tooltip {\n\tleft: 4px;\n\ttop: 0;\n\tright: auto;\n\twidth: max-content;\n\tmax-width: 80vw;\n}\n\n.diff-change-indicator-tooltip {\n\tdisplay: none;\n\tposition: absolute;\n\ttop: 100%;\n\tleft: 0;\n\tright: 0;\n\tz-index: 10;\n\tbackground-color: var(--vscode-editor-background);\n\tborder: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, rgba(127, 127, 127, 0.35)));\n\tborder-radius: 3px;\n\tmax-height: min(400px, 80vh);\n\toverflow-y: auto;\n\toverflow-x: hidden;\n\toverscroll-behavior: contain;\n\tbox-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);\n}\n\n.diff-change-indicator-tooltip pre {\n\tmargin: 0;\n\tfont-size: 0.9em;\n\tbackground: transparent;\n\tborder: 0;\n\twhite-space: pre-wrap;\n\tword-break: break-word;\n\tcolor: var(--vscode-editor-foreground);\n}\n\n.diff-tooltip-deleted {\n\tbackground-color: var(--vscode-diffEditor-removedTextBackground);\n\tborder-left: 4px solid var(--vscode-diffEditorGutter-removedLineBackground, var(--vscode-diffEditor-removedTextBackground));\n\tpadding: 2px 6px;\n}\n\n.diff-tooltip-added {\n\tbackground-color: var(--vscode-diffEditor-insertedTextBackground);\n\tborder-left: 4px solid var(--vscode-diffEditorGutter-insertedLineBackground, var(--vscode-diffEditor-insertedTextBackground));\n\tpadding: 2px 6px;\n}\n\n.diff-tooltip-inner-deleted,\n.diff-tooltip-inner-added {\n\tbox-decoration-break: clone;\n}\n\n.diff-tooltip-inner-deleted {\n\tbackground-color: var(--vscode-diffEditor-removedTextBackground);\n\ttext-decoration: line-through;\n\ttext-decoration-color: var(--vscode-editor-foreground);\n}\n\n.diff-tooltip-inner-added {\n\tbackground-color: var(--vscode-diffEditor-insertedTextBackground);\n}\n\nbody.showEditorSelection :not(tr,ul,ol).code-active-line:before,\nbody.showEditorSelection :not(tr,ul,ol).code-line:hover:before {\n\tcontent: \"\";\n\tdisplay: block;\n\tposition: absolute;\n\ttop: 0;\n\tleft: -12px;\n\theight: 100%;\n}\n\n.vscode-high-contrast.showEditorSelection  :not(tr,ul,ol).code-line .code-line:hover:before {\n\tborder-left: none;\n}\n\nbody.showEditorSelection li.code-active-line:before,\nbody.showEditorSelection li.code-line:hover:before {\n\tleft: -30px;\n}\n\n.vscode-light.showEditorSelection .code-active-line:before {\n\tborder-left: 3px solid rgba(0, 0, 0, 0.15);\n}\n\n.vscode-light.showEditorSelection .code-line:hover:before {\n\tborder-left: 3px solid rgba(0, 0, 0, 0.40);\n}\n\n.vscode-dark.showEditorSelection .code-active-line:before {\n\tborder-left: 3px solid rgba(255, 255, 255, 0.4);\n}\n\n.vscode-dark.showEditorSelection .code-line:hover:before {\n\tborder-left: 3px solid rgba(255, 255, 255, 0.60);\n}\n\n.vscode-high-contrast.showEditorSelection .code-active-line:before {\n\tborder-left: 3px solid rgba(255, 160, 0, 0.7);\n}\n\n.vscode-high-contrast.showEditorSelection .code-line:hover:before {\n\tborder-left: 3px solid rgba(255, 160, 0, 1);\n}\n\n/* Prevent `sub` and `sup` elements from affecting line height */\nsub,\nsup {\n\tline-height: 0;\n}\n\nul ul:first-child,\nul ol:first-child,\nol ul:first-child,\nol ol:first-child {\n\tmargin-bottom: 0;\n}\n\nimg, video {\n\tmax-width: 100%;\n\tmax-height: 100%;\n}\n\na {\n\ttext-decoration: none;\n}\n\na:hover {\n\ttext-decoration: underline;\n}\n\na:focus,\ninput:focus,\nselect:focus,\ntextarea:focus {\n\toutline: 1px solid -webkit-focus-ring-color;\n\toutline-offset: -1px;\n}\n\np {\n\tmargin-bottom: 16px;\n}\n\nli p {\n\tmargin-bottom: 0.7em;\n}\n\nul,\nol {\n\tmargin-bottom: 0.7em;\n}\n\nhr {\n\tborder: 0;\n\theight: 1px;\n\tborder-bottom: 1px solid;\n}\n\nh1 {\n\tfont-size: 2em;\n\tmargin-top: 0;\n\tpadding-bottom: 0.3em;\n\tborder-bottom-width: 1px;\n\tborder-bottom-style: solid;\n}\n\nh2 {\n\tfont-size: 1.5em;\n\tpadding-bottom: 0.3em;\n\tborder-bottom-width: 1px;\n\tborder-bottom-style: solid;\n}\n\nh3 {\n\tfont-size: 1.25em;\n}\n\nh4 {\n\tfont-size: 1em;\n}\n\nh5 {\n\tfont-size: 0.875em;\n}\n\nh6 {\n\tfont-size: 0.85em;\n}\n\ntable {\n\tborder-collapse: collapse;\n\tmargin-bottom: 0.7em;\n}\n\nth {\n\ttext-align: left;\n\tborder-bottom: 1px solid;\n}\n\nth,\ntd {\n\tpadding: 5px 10px;\n}\n\ntable > tbody > tr + tr > td {\n\tborder-top: 1px solid;\n}\n\nblockquote {\n\tmargin: 0;\n\tpadding: 0px 16px 0 10px;\n\tborder-left-width: 5px;\n\tborder-left-style: solid;\n\tborder-radius: 2px;\n}\n\ncode {\n\tfont-family: var(--vscode-editor-font-family, \"SF Mono\", Monaco, Menlo, Consolas, \"Ubuntu Mono\", \"Liberation Mono\", \"DejaVu Sans Mono\", \"Courier New\", monospace);\n\tfont-size: 1em;\n\tline-height: 1.357em;\n}\n\nbody.wordWrap pre {\n\twhite-space: pre-wrap;\n}\n\npre:not(.hljs),\npre.hljs code > div {\n\tpadding: 16px;\n\tborder-radius: 3px;\n\toverflow: auto;\n}\n\npre code {\n\tdisplay: inline-block;\n\tcolor: var(--vscode-editor-foreground);\n\ttab-size: 4;\n\tbackground: none;\n}\n\n/** Theming */\n\npre {\n\tposition: relative;\n\tbackground-color: var(--vscode-textCodeBlock-background);\n\tborder: 1px solid var(--vscode-widget-border);\n}\n\n/* Code block copy button */\n.code-block-copy-button {\n\tposition: absolute;\n\ttop: 8px;\n\tright: 8px;\n\tdisplay: flex;\n\talign-items: center;\n\tjustify-content: center;\n\twidth: 28px;\n\theight: 28px;\n\tpadding: 0;\n\tborder: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));\n\tborder-radius: 4px;\n\tbackground-color: var(--vscode-textCodeBlock-background, var(--vscode-editor-background));\n\tcolor: var(--vscode-editor-foreground);\n\tcursor: pointer;\n\topacity: 0;\n\ttransition: opacity 0.15s ease;\n}\n\npre:hover > .code-block-copy-button,\n.code-block-copy-button:focus {\n\topacity: 1;\n}\n\n.code-block-copy-button:hover {\n\tbackground-color: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));\n}\n\n.code-block-copy-button:active {\n\tbackground-color: var(--vscode-toolbar-activeBackground, rgba(99, 102, 103, 0.31));\n}\n\n.code-block-copy-button.copied {\n\tcolor: var(--vscode-testing-iconPassed, #73c991);\n\topacity: 1;\n}\n\n.vscode-high-contrast h1 {\n\tborder-color: rgb(0, 0, 0);\n}\n\n.vscode-light th {\n\tborder-color: rgba(0, 0, 0, 0.69);\n}\n\n.vscode-dark th {\n\tborder-color: rgba(255, 255, 255, 0.69);\n}\n\n.vscode-light h1,\n.vscode-light h2,\n.vscode-light hr,\n.vscode-light td {\n\tborder-color: rgba(0, 0, 0, 0.18);\n}\n\n.vscode-dark h1,\n.vscode-dark h2,\n.vscode-dark hr,\n.vscode-dark td {\n\tborder-color: rgba(255, 255, 255, 0.18);\n}\n\n/* Frontmatter rendering */\ntable.frontmatter {\n\tmargin-bottom: 16px;\n\tborder-collapse: collapse;\n}\n\ntable.frontmatter th,\ntable.frontmatter td {\n\tpadding: 6px 13px;\n\tborder: 1px solid var(--vscode-widget-border, rgba(127, 127, 127, 0.35));\n\ttext-align: left;\n\tvertical-align: top;\n}\n\ntable.frontmatter th {\n\tfont-weight: 600;\n\twhite-space: nowrap;\n}\n\ntable.frontmatter td > ul {\n\tmargin: 0;\n\tpadding-left: 1.2em;\n}\n\npre.frontmatter {\n\tmargin-bottom: 16px;\n}\n\n.frontmatter-error {\n\tmargin-bottom: 16px;\n\tpadding: 8px 13px;\n\tborder-left: 4px solid var(--vscode-editorError-foreground, #f48771);\n\tbackground: var(--vscode-inputValidation-errorBackground, rgba(244, 135, 113, 0.1));\n\tcolor: var(--vscode-editorError-foreground, #f48771);\n}\n\n.frontmatter-error pre {\n\tmargin: 6px 0 0;\n\twhite-space: pre-wrap;\n\tcolor: inherit;\n\tbackground: transparent;\n\tpadding: 0;\n}\n";
+const LOGO = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231a2240%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230c1022%22/%3E%3C/linearGradient%3E%0A%20%20%20%3ClinearGradient%20id%3D%22beam%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%220%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c5cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232ee6d6%22/%3E%3C/linearGradient%3E%0A%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.6%22%20r%3D%220.5%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237c5cff%22%20stop-opacity%3D%220.5%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c5cff%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23bg%29%22/%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23glow%29%22/%3E%0A%20%20%20%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%22506%22%20height%3D%22506%22%20rx%3D%22110%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%226%22/%3E%0A%3Cpath%20d%3D%22M286%2084%20L150%20284%20H252%20L226%20428%20L362%20228%20H260%20Z%22%20fill%3D%22url%28%23beam%29%22%20stroke%3D%22url%28%23beam%29%22%20stroke-width%3D%2224%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%20%3Cpath%20d%3D%22M286%2084%20L150%20284%20H252%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.35%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E%0A";
+
+const state = { theme: 'dark', style: 'phpstorm', layout: 'split', orient: 'v', fontSize: 14, sync: 'on' };
+
+// Values PhpStorm computes in PreviewStyleScheme.fromCurrentTheme() for the matching PhpStorm themes
+// (Dark / Light new UI, which Storm New UI Dark / Light copy).
+const THEMES = {
+  dark: {
+    ui: { bg: '#1e1f22', fg: '#c2c4ca', link: '#6b9bfa', sep: '#393b40', info: '#6f737a', fence: 'rgba(212,222,231,0.098)',
+      alerts: { note: '#3993d4', tip: '#5c962c', important: '#a771bf', warning: '#a68a0d', caution: '#f0524f' } },
+    tok: { kw: '#cf8e6d', const: '#c77dbb', str: '#6aab73', link: '#56a8f5', dst: '#57aaf7', cm: '#7a7e85', fn: '#56a8f5', num: '#2aacb8', tag: '#d5b778' },
+    vs: { bg: '#1e1f22', fg: '#bcbec4', link: '#548af7', codeBg: 'rgba(10,10,10,0.4)', border: 'rgba(255,255,255,0.18)' },
+  },
+  light: {
+    ui: { bg: '#ffffff', fg: '#000000', link: '#315fbd', sep: '#ebecf0', info: '#818594', fence: 'rgba(212,222,231,0.247)',
+      alerts: { note: '#063fdb', tip: '#067d17', important: '#b309b3', warning: '#b28c00', caution: '#ce0505' } },
+    tok: { kw: '#0033b3', const: '#871094', str: '#067d17', link: '#006dcc', dst: '#00627a', cm: '#8c8c8c', fn: '#00627a', num: '#1750eb', tag: '#0033b3' },
+    vs: { bg: '#ffffff', fg: '#080808', link: '#2e55a3', codeBg: 'rgba(220,220,220,0.4)', border: 'rgba(0,0,0,0.18)' },
+  },
+};
+
+const icon = (name, mode) => ICONS[name][mode || state.theme] || '';
+const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// ------------------------------------------------------------------ editor content
+// Each line: [html, gutterIcon?, lensKind?, current?]
+const S = (cls, t) => `<span class="${cls}">${t}</span>`;
+const LINES = [
+  [S('t-mk', '---')],
+  [S('t-fn', 'title') + ': Storm Parity'],
+  [S('t-fn', 'tags') + ': [' + S('t-str', 'vscode') + ', ' + S('t-str', 'phpstorm') + ']'],
+  [S('t-mk', '---')],
+  [''],
+  [S('t-mk', '# ') + S('t-hd', 'Storm Parity')],
+  [''],
+  ['PhpStorm-style ' + S('t-mk', '**') + S('t-b', 'Markdown') + S('t-mk', '**') + ' editing for ' + S('t-mk', '*') + S('t-i', 'VS Code') + S('t-mk', '*') + ', with ' + S('t-mk', '~~') + S('t-s', 'no') + S('t-mk', '~~') + ' ' + S('t-mk', '`') + S('t-str', 'compromises') + S('t-mk', '`'), null, null, true],
+  ['and ' + S('t-mk', '[') + S('t-lnk', 'links') + S('t-mk', '](') + S('t-dst', 'https://github.com/itemcoder') + S('t-mk', ')') + '.'],
+  [''],
+  [S('t-mk', '> ') + S('t-al', '[!NOTE]'), 'note'],
+  [S('t-mk', '> ') + S('t-str', 'Preview colors follow the editor theme, like PhpStorm.')],
+  [''],
+  [S('t-mk', '> ') + S('t-al', '[!WARNING]'), 'warning'],
+  [S('t-mk', '> ') + S('t-str', 'Floating toolbars need an editor overlay API.')],
+  [''],
+  [S('t-mk', '## ') + S('t-hd', 'Install')],
+  [''],
+  [S('t-mk', '```') + S('t-lang', 'bash'), null, 'run'],
+  [S('t-fn', 'bun') + ' install'],
+  [S('t-fn', 'bun') + ' run package ' + S('t-cm', '# storm-parity-0.13.0.vsix')],
+  [S('t-mk', '```')],
+  [''],
+  [S('t-mk', '## ') + S('t-hd', 'Keymap')],
+  [''],
+  [S('t-mk', '| ') + 'Action ' + S('t-mk', '| ') + 'PhpStorm ' + S('t-mk', '| ') + 'VS Code ' + S('t-mk', '|'), null, 'table'],
+  [S('t-mk', '|:-------|:--------:|--------:|')],
+  [S('t-mk', '| ') + 'Bold   ' + S('t-mk', '| ') + '   ⌘B    ' + S('t-mk', '| ') + '     ⌘B ' + S('t-mk', '|')],
+  [S('t-mk', '| ') + 'Insert ' + S('t-mk', '| ') + '   ⌘N    ' + S('t-mk', '| ') + '     ⌘N ' + S('t-mk', '|')],
+  [''],
+  [S('t-mk', '- [x] ') + 'Preview stylesheet'],
+  [S('t-mk', '- [ ] ') + 'Alerts with icons'],
+  [S('t-mk', '1. ') + 'First item'],
+  [S('t-mk', '2. ') + 'Second item'],
+  [''],
+  [S('t-mk', '![') + S('t-lnk', 'Logo') + S('t-mk', '](') + S('t-dst', 'media/icon.svg') + S('t-mk', ')'), 'image'],
+  [''],
+  [S('t-mk', '> ') + S('t-str', 'A plain blockquote keeps the 2px rule.')],
+  [''],
+  ['Press ' + S('t-html', '&lt;kbd&gt;') + '⌘' + S('t-html', '&lt;/kbd&gt;') + ' ' + S('t-html', '&lt;kbd&gt;') + 'N' + S('t-html', '&lt;/kbd&gt;') + ' to insert a table' + S('t-mk', '[^1]') + '.'],
+  [''],
+  [S('t-mk', '###### ') + S('t-hd', 'Small print uses the info color')],
+  [''],
+  [S('t-mk', '---')],
+  [''],
+  [S('t-mk', '[^1]: ') + 'Same as PhpStorm\'s Insert popup.'],
+];
+
+function editorHtml() {
+  const out = [];
+  LINES.forEach(([html, g, lens, cur], i) => {
+    if (lens === 'run') out.push(`<div class="lens"><a data-act="run">&#9655; Run in Terminal</a><b>|</b><a data-act="copy">Copy</a></div>`);
+    if (lens === 'table') out.push(`<div class="lens"><a>Format Table</a><b>|</b><a>+ Row</a><b>|</b><a>+ Column</a><b>|</b><a class="newlens">Align &#9662;</a><b>|</b><a class="newlens">Move &#9662;</a></div>`);
+    let gi = '';
+    if (g === 'image') gi = `<span class="gi" data-tip="Image gutter preview (new): the image itself as the gutter icon"><img src="${LOGO}"></span>`;
+    else if (g) gi = `<span class="gi" data-tip="Alert gutter icon (new): ${g.toUpperCase()}">${icon(g)}</span>`;
+    out.push(`<div class="ln${cur ? ' cur' : ''}"><div class="gut">${gi}<span>${i + 1}</span></div><div class="code">${html || ' '}</div></div>`);
+  });
+  return `<div class="editor" id="ed">${out.join('')}<div style="height:160px"></div></div>`;
+}
+
+// ------------------------------------------------------------------ preview content
+function previewBody(ps) {
+  const t = THEMES[state.theme];
+  const alert = (type, title, text) => ps
+    ? `<blockquote class="markdown-alert markdown-alert-${type}"><p class="markdown-alert-title"><img class="markdown-alert-icon" src="${svgUri(icon(type))}" alt="">${title}</p><p>${text}</p></blockquote>`
+    : `<blockquote><p>[!${type.toUpperCase()}]<br>${text}</p></blockquote>`;
+  const copyBtn = (content) => ps ? `<div class="code-fence-highlighter-copy-button" data-fence-content="${esc(content)}"><img class="code-fence-highlighter-copy-button-icon"><span class="tooltiptext">Copy to clipboard</span></div>` : '';
+  const runIcon = (cmd) => ps ? `<a class="run-icon" href="#" data-cmd="${esc(cmd)}" title="Run '${esc(cmd)}'"><img src="${svgUri(icon('run'))}"></a>` : '';
+  const c = t.tok;
+  const k = (s, col) => ps ? `<span style="color:${col}">${s}</span>` : `<span class="hljs-${col === c.fn ? 'built_in' : 'comment'}">${s}</span>`;
+  const front = ps ? `<pre class="frontmatter-header"><code>title: Storm Parity\ntags: [vscode, phpstorm]</code></pre>`
+                   : `<table><thead><tr><th>title</th><th>tags</th></tr></thead><tbody><tr><td>Storm Parity</td><td>vscode,phpstorm</td></tr></tbody></table>`;
+  return `
+${front}
+<h1>Storm Parity</h1>
+<p>PhpStorm-style <strong>Markdown</strong> editing for <em>VS Code</em>, with <del>no</del> <code>compromises</code>
+and <a href="#">links</a>.</p>
+${alert('note', 'Note', 'Preview colors follow the editor theme, like PhpStorm.')}
+${alert('warning', 'Warning', 'Floating toolbars need an editor overlay API.')}
+<h2>Install</h2>
+<pre class="code-fence">${copyBtn('bun install\nbun run package')}<code class="language-bash">${runIcon('bun install')}${k('bun', c.fn)} install
+${runIcon('bun run package')}${k('bun', c.fn)} run package ${k('# storm-parity-0.13.0.vsix', c.cm)}</code></pre>
+<h2>Keymap</h2>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:center">PhpStorm</th><th style="text-align:right">VS Code</th></tr></thead>
+<tbody><tr><td style="text-align:left">Bold</td><td style="text-align:center">⌘B</td><td style="text-align:right">⌘B</td></tr>
+<tr><td style="text-align:left">Insert</td><td style="text-align:center">⌘N</td><td style="text-align:right">⌘N</td></tr></tbody></table>
+<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" checked disabled> Preview stylesheet</li>
+<li class="task-list-item"><input type="checkbox" disabled> Alerts with icons</li></ul>
+<ol><li>First item</li><li>Second item</li></ol>
+<p><img src="${LOGO}" alt="Logo" width="96"></p>
+<blockquote><p>A plain blockquote keeps the 2px rule.</p></blockquote>
+<p>Press <kbd>⌘</kbd> <kbd>N</kbd> to insert a table<sup class="footnote-ref"><a href="#fn1">1</a></sup>.</p>
+<h6>Small print uses the info color</h6>
+<hr>
+<section class="footnotes"><ol><li id="fn1"><p>Same as PhpStorm's Insert popup.</p></li></ol></section>`;
+}
+
+// PreviewLAFThemeStyles.createStylesheet(), with the values above.
+function psTheme() {
+  const u = THEMES[state.theme].ui;
+  const link40 = u.link + '66';
+  const alerts = Object.entries(u.alerts).map(([type, col]) => `
+    blockquote.markdown-alert-${type} { border-left-color: ${col}; }
+    blockquote.markdown-alert-${type} .markdown-alert-title { color: ${col}; }`).join('');
+  return `
+    :root { --default-font-size: ${state.fontSize}px; }
+    body { background-color: ${u.bg}; font-size: var(--default-font-size) !important; }
+    body, p, blockquote, ul, ol, dl, table, pre, code, tr { color: ${u.fg}; }
+    a { color: ${u.link}; }
+    table td, table th { border: 1px solid ${u.sep}; }
+    hr { background-color: ${u.sep}; }
+    kbd, tr { border: 1px solid ${u.sep}; }
+    h6 { color: ${u.info}; }
+    blockquote { border-left: 2px solid ${u.sep}; }
+    .footnotes { border-top-color: ${u.sep}; }
+    input[type="checkbox"]:checked { border-color: ${u.link}; background-color: ${link40}; }
+    input[type="checkbox"]:checked::after { border-color: ${u.link}; }
+    blockquote, code, pre { background-color: ${u.fence}; }
+    ${alerts}
+    /* copy-button.css + commandRunner.css */
+    pre.code-fence { position: relative; }
+    .code-fence-highlighter-copy-button { display: flex; position: absolute; float: left; margin-left: -1em; margin-top: -1em; cursor: pointer; }
+    .code-fence-highlighter-copy-button-icon { visibility: hidden; max-width: 1em; width: 1em; }
+    .code-fence:hover .code-fence-highlighter-copy-button-icon { visibility: visible; content: url("${svgUri(icon('copy'))}"); }
+    .code-fence-highlighter-copy-button .tooltiptext { visibility: hidden; width: 120px; background-color: rgba(85,85,85,.4); color: #fff; text-align: center;
+      border-radius: 6px; padding: 2px 0; position: absolute; font-size: 10px; z-index: 1; top: -4px; left: 120%; opacity: 0; transition: opacity .3s; }
+    .code-fence-highlighter-copy-button:hover .tooltiptext { visibility: visible; opacity: 1; }
+    .run-icon { display: inline-block; width: 0; }
+    .run-icon > img { width: 1em; max-width: 1em; vertical-align: text-top; margin-left: -1.3em; }
+    body { padding: 1em 0 3em; }
+    sup a { text-decoration: none; }
+    del { text-decoration: line-through; }`;
+}
+
+// VS Code's own markdown.css (copied from the installed VS Code) with its theme variables filled in.
+function vsTheme() {
+  const v = THEMES[state.theme].vs;
+  return `
+    :root { --markdown-font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, sans-serif; --markdown-font-size: ${state.fontSize}px; --markdown-line-height: 1.6;
+      --vscode-editor-background: ${v.bg}; --vscode-editor-foreground: ${v.fg}; --vscode-textCodeBlock-background: ${v.codeBg};
+      --vscode-widget-border: ${v.border}; --vscode-editor-font-family: "JetBrains Mono", Menlo, monospace; }
+    body { background: ${v.bg}; color: ${v.fg}; }
+    a { color: ${v.link}; }
+    .hljs-built_in { color: ${state.theme === 'dark' ? '#4ec9b0' : '#267f99'}; } .hljs-comment { color: ${state.theme === 'dark' ? '#6a9955' : '#008000'}; }
+    input[type=checkbox] { margin: 0 .3em .2em -1.4em; }`;
+}
+
+function previewDoc() {
+  const ps = state.style === 'phpstorm';
+  const css = ps ? PS_CSS + psTheme() : VS_CSS + vsTheme();
+  const cls = ps ? 'markdown-body' : (state.theme === 'dark' ? 'vscode-body vscode-dark' : 'vscode-body vscode-light');
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body class="${cls}">${previewBody(ps)}
+<script>
+  addEventListener('click', (e) => {
+    const btn = e.target.closest('.code-fence-highlighter-copy-button');
+    if (btn) {
+      navigator.clipboard?.writeText(btn.getAttribute('data-fence-content')).catch(() => {});
+      const tip = btn.querySelector('.tooltiptext'); tip.textContent = 'Copied!';
+      setTimeout(() => { tip.textContent = 'Copy to clipboard'; }, 1500);
+    }
+    const run = e.target.closest('.run-icon');
+    if (run) { e.preventDefault(); parent.postMessage({ run: run.getAttribute('data-cmd') }, '*'); }
+    if (e.target.closest('a[href="#"], a[href^="#fn"]')) e.preventDefault();
+  });
+  addEventListener('scroll', () => parent.postMessage({ scroll: scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) }, '*'));
+<\/script></body></html>`;
+}
+
+// ------------------------------------------------------------------ title bar actions
+const NEW = new Set(['sync', 'orient', 'hUp', 'hDown']);
+function actionsHtml(isPreview) {
+  const a = (id, ic, tip, keys, pressed) =>
+    `<button class="act${NEW.has(id) ? ' new' : ''}" data-act="${id}" data-tip="${tip}" data-keys="${keys || ''}"${pressed !== undefined ? ` aria-pressed="${pressed}"` : ''}>${ic}</button>`;
+  const dd = (id, ic, tip) => `<button class="act dd" data-act="${id}" data-tip="${tip}">${ic}${icon('chevron')}</button>`;
+  const fmt = isPreview ? '' : [
+    dd('header', icon('hUp'), 'Header: Normal Text, Header 1-6 (Set Header Style)'),
+    `<span class="sep"></span>`,
+    a('bold', icon('bold'), 'Bold', '⌘B'), a('italic', icon('italic'), 'Italic', '⌘I'),
+    a('strike', icon('strike'), 'Strikethrough', '⇧⌘S (proposed)'), a('code', icon('code'), 'Code', '⇧⌘C (proposed)'),
+    a('link', icon('link'), 'Create Link', '⇧⌘U (proposed)'),
+    `<span class="sep"></span>`,
+    dd('list', icon('bullet'), 'Create Or Change List: Bulleted, Numbered, Checklist'),
+    `<span class="sep"></span>`,
+  ].join('');
+  const L = state.layout;
+  const split = state.orient === 'v' ? icon('editorPreview') : icon('editorPreviewV');
+  return fmt + [
+    a('editor', icon('editorOnly'), 'Editor Only', '', L === 'editor'),
+    a('split', split, 'Editor and Preview', '', L === 'split'),
+    a('preview', icon('previewOnly'), 'Preview Only', '', L === 'preview'),
+    L === 'split' ? a('orient', state.orient === 'v' ? icon('editorPreviewV') : icon('editorPreview'), state.orient === 'v' ? 'Change Preview Layout: Split Horizontally' : 'Change Preview Layout: Split Vertically') : '',
+    L !== 'editor' ? a('sync', icon('sync'), 'Sync Scroll (toggle)', '', state.sync === 'on') : '',
+  ].join('');
+}
+
+function tabHtml(label, isPreview) {
+  const ic = isPreview ? icon('previewOnly') : icon('mdFile');
+  return `<div class="tab active">${ic}<span>${label}</span><span class="x">&times;</span></div>`;
+}
+
+// ------------------------------------------------------------------ render
+function render() {
+  const win = document.getElementById('win');
+  win.classList.toggle('light', state.theme === 'light');
+  const tok = THEMES[state.theme].tok;
+  for (const [k, v] of Object.entries(tok)) win.style.setProperty('--t-' + k, v);
+  const groups = document.getElementById('groups');
+  groups.classList.toggle('horizontal', state.layout === 'split' && state.orient === 'h');
+  const edGroup = `<div class="group"><div class="tabsrow">${tabHtml('README.md', false)}<div class="actions">${actionsHtml(false)}</div></div>${editorHtml()}</div>`;
+  const pvGroup = (withActions) => `<div class="group"><div class="tabsrow">${tabHtml('Preview README.md', true)}<div class="actions">${withActions ? actionsHtml(true) : ''}</div></div><div class="preview-wrap"><iframe id="pv" title="preview"></iframe></div></div>`;
+  groups.innerHTML = state.layout === 'editor' ? edGroup : state.layout === 'preview' ? pvGroup(true) : edGroup + pvGroup(false);
+  const pv = document.getElementById('pv');
+  if (pv) pv.srcdoc = previewDoc();
+  const ed = document.getElementById('ed');
+  if (ed) ed.addEventListener('scroll', () => {
+    if (state.sync !== 'on' || !pv?.contentWindow) return;
+    const r = ed.scrollTop / Math.max(1, ed.scrollHeight - ed.clientHeight);
+    const d = pv.contentDocument?.documentElement;
+    if (d) pv.contentWindow.scrollTo(0, r * (d.scrollHeight - pv.clientHeight));
+  });
+  document.querySelectorAll('.seg[data-key]').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(state[seg.dataset.key] === b.dataset.val))));
+  document.getElementById('fs-val').textContent = state.fontSize;
+  renderRefs();
+}
+
+// PhpStorm reference mocks always use the dark icons (Dark new UI).
+function renderRefs() {
+  const d = (n) => icon(n, 'dark');
+  document.getElementById('ps-ref1').innerHTML = `
+    <div class="bar"><div class="tab active">${d('mdFile')}<span>README.md</span></div></div>
+    <div class="layoutbar"><span>${d('editorOnly')}</span><span class="on">${d('editorPreview')}</span><span>${d('previewOnly')}</span><span>${d('sync')}</span></div>
+    <div class="floating"><span class="hdr">Normal text ${d('chevron')}</span><i></i><span>${d('bold')}</span><span>${d('italic')}</span><span>${d('strike')}</span><span>${d('code')}</span><span>${d('link')}</span><i></i><span>${d('bullet')}</span></div>
+    <div class="body"><span style="color:#cf8e6d"># </span><span style="color:#c77dbb;font-style:italic">Storm Parity</span>
+
+PhpStorm-style <span style="background:#214283">Markdown editing</span> for VS Code.
+
+<span style="color:#cf8e6d">- </span>Floating toolbar appears over
+  the selection.</div>`;
+  document.getElementById('ps-ref2').innerHTML = `
+    <div class="bar"><div class="tab active">${d('mdFile')}<span>README.md</span></div></div>
+    <div class="body" style="padding-left:24px"><span style="color:#cf8e6d">| </span>Action <span style="color:#cf8e6d">| </span>Key <span style="color:#cf8e6d">|</span>
+<span style="color:#cf8e6d">|--------|-----|</span>
+<span style="color:#cf8e6d">| </span>Bold   <span style="color:#cf8e6d">| </span>⌘B  <span style="color:#cf8e6d">|</span></div>
+    <div class="popup" style="left:22px;top:110px"><div class="h">Insert</div>
+      <div class="on">${d('table')} Table</div><div>${d('image')} Image</div><div>${d('link')} Link</div><div>${d('bullet')} Table Of Contents</div></div>
+    <div class="popup" style="left:236px;top:44px"><div class="h">Table</div>
+      <div>${d('colLeft')} Insert Column Left</div><div>${d('colRight')} Insert Column Right</div><div>${d('rowAbove')} Insert Row Above</div><div>${d('rowBelow')} Insert Row Below</div>
+      <div class="on">${d('alignC')} Column Alignment <kbd>&#9656;</kbd></div><div>Move Column Left / Right</div><div>Remove Column / Row</div></div>`;
+}
+
+// ------------------------------------------------------------------ events
+document.querySelectorAll('.seg[data-key] button').forEach((b) => b.addEventListener('click', () => {
+  state[b.parentElement.dataset.key] = b.dataset.val;
+  if (b.parentElement.dataset.key === 'orient' && state.layout !== 'split') state.layout = 'split';
+  render();
+}));
+document.getElementById('fs-inc').onclick = () => { state.fontSize = Math.min(32, state.fontSize + 1); render(); };
+document.getElementById('fs-dec').onclick = () => { state.fontSize = Math.max(8, state.fontSize - 1); render(); };
+document.getElementById('fs-val').onclick = () => { state.fontSize = 14; render(); };
+document.getElementById('groups').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (['editor', 'split', 'preview'].includes(act)) { state.layout = act; render(); }
+  else if (act === 'orient') { state.orient = state.orient === 'v' ? 'h' : 'v'; render(); }
+  else if (act === 'sync') { state.sync = state.sync === 'on' ? 'off' : 'on'; render(); }
+  else if (act === 'run') flash(b, 'Runs "bun install && bun run package" in the Storm terminal');
+  else if (act === 'copy') flash(b, 'Copied!');
+});
+addEventListener('message', (e) => {
+  if (e.data?.run) toast(`Run '${e.data.run}' from the preview? A confirmation like PhpStorm's, then it runs in the terminal.`);
+  if (e.data?.scroll !== undefined && state.sync === 'on') {
+    const ed = document.getElementById('ed');
+    if (ed && document.activeElement?.id === 'pv') ed.scrollTop = e.data.scroll * (ed.scrollHeight - ed.clientHeight);
+  }
+});
+const tip = document.getElementById('tip');
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.style.display = 'none'; return; }
+  const r = t.getBoundingClientRect();
+  tip.innerHTML = t.dataset.tip + (t.dataset.keys ? `<kbd>${t.dataset.keys}</kbd>` : '') + (t.classList.contains('new') ? '<em>New in this proposal</em>' : '');
+  tip.style.display = 'block';
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, r.left) + 'px';
+  tip.style.top = (r.bottom + 6) + 'px';
+});
+function flash(el, text) { const old = el.textContent; el.textContent = text; setTimeout(() => { el.textContent = old; }, 1400); }
+function toast(text) {
+  const t = document.createElement('div');
+  t.textContent = text;
+  Object.assign(t.style, { position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)', background: '#2b2d30', color: '#dfe1e5',
+    border: '1px solid #43454a', padding: '10px 16px', borderRadius: '8px', boxShadow: '0 8px 24px rgba(0,0,0,.4)', zIndex: 99, fontSize: '13px' });
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll('.view').forEach((v) => { v.hidden = v.id !== 'view-' + b.dataset.view; });
+  scrollTo(0, 0);
+}));
+document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = icon(el.dataset.icon, 'dark'); });
+render();
+</script>
+</body>
+</html>

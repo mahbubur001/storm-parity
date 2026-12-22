@@ -39,15 +39,19 @@ export type EnterResult =
   /** Replace characters [from, to) of the line with `text`, then put the caret at `caret` (offset in `text`). */
   | { kind: 'edit'; from: number; to: number; text: string; caret: number };
 
+/** How new ordered items are numbered (PhpStorm's Smart Keys > Markdown > List numerating). */
+export type Numbering = 'sequential' | 'ones' | 'previous';
+
 /** What Enter does with the caret at `ch` on `line`. */
-export function onEnter(line: string, ch: number): EnterResult {
+export function onEnter(line: string, ch: number, numbering: Numbering = 'sequential'): EnterResult {
   const item = parseItem(line);
   if (!item || ch < item.contentStart - item.task.length) return { kind: 'none' };
   if (item.content.trim() === '') {
     // Enter on an empty item ends the list (PhpStorm): the marker goes away.
     return { kind: 'edit', from: 0, to: line.length, text: '', caret: 0 };
   }
-  const marker = ordered(item) ? `${number(item) + 1}${delim(item)}` : item.marker;
+  const next = numbering === 'ones' ? 1 : numbering === 'previous' ? number(item) : number(item) + 1;
+  const marker = ordered(item) ? `${next}${delim(item)}` : item.marker;
   const task = item.task ? '[ ] ' : '';
   const prefix = item.indent + marker + (ordered(item) ? ' ' : item.gap) + task;
   const tail = line.slice(ch).trimStart();
@@ -63,8 +67,22 @@ export function renumberAfter(lines: string[], line: number): Map<number, string
   const out = new Map<number, string>();
   const first = parseItem(lines[line] ?? '');
   if (!first || !ordered(first)) return out;
-  const level = width(first.indent);
   let n = number(first);
+  for (const i of runItems(lines, line).slice(1)) {
+    const text = lines[i];
+    const item = parseItem(text)!;
+    n++;
+    if (number(item) !== n) out.set(i, item.indent + `${n}${delim(item)}` + text.slice(item.indent.length + item.marker.length));
+  }
+  return out;
+}
+
+/** Lines of the ordered items at the level of `line`, from `line` down to the end of the run. */
+export function runItems(lines: string[], line: number): number[] {
+  const first = parseItem(lines[line] ?? '');
+  if (!first || !ordered(first)) return [];
+  const level = width(first.indent);
+  const out = [line];
   for (let i = line + 1; i < lines.length; i++) {
     const text = lines[i];
     if (text.trim() === '') {
@@ -76,16 +94,15 @@ export function renumberAfter(lines: string[], line: number): Map<number, string
     const indent = width(/^\s*/.exec(text)![0]);
     if (indent > level) continue;
     if (!item || indent < level || !ordered(item)) break;
-    n++;
-    if (number(item) !== n) out.set(i, item.indent + `${n}${delim(item)}` + text.slice(item.indent.length + item.marker.length));
+    out.push(i);
   }
   return out;
 }
 
-/** Renumbers the whole ordered run that `line` belongs to, from its first item. */
-export function renumberRun(lines: string[], line: number): Map<number, string> {
+/** First item of the ordered run that `line` belongs to. */
+export function runStart(lines: string[], line: number): number | undefined {
   const item = parseItem(lines[line] ?? '');
-  if (!item || !ordered(item)) return new Map();
+  if (!item || !ordered(item)) return undefined;
   const level = width(item.indent);
   let first = line;
   for (let i = line - 1; i >= 0; i--) {
@@ -97,7 +114,52 @@ export function renumberRun(lines: string[], line: number): Map<number, string> 
     if (indent < level || !it || !ordered(it)) break;
     first = i;
   }
-  return renumberAfter(lines, first);
+  return first;
+}
+
+/** Renumbers the whole ordered run that `line` belongs to, from its first item. */
+export function renumberRun(lines: string[], line: number): Map<number, string> {
+  const first = runStart(lines, line);
+  return first === undefined ? new Map() : renumberAfter(lines, first);
+}
+
+/**
+ * Ordered items numbered out of sequence (PhpStorm's "Incorrectly numbered list item"). A run is fine when it
+ * counts up from its first number or repeats one number throughout (`1.` `1.` `1.`).
+ */
+export function misnumbered(lines: string[], code?: boolean[]): { line: number; expected: number; got: number; start: number; end: number }[] {
+  const out: { line: number; expected: number; got: number; start: number; end: number }[] = [];
+  const done = new Set<number>();
+  for (let i = 0; i < lines.length; i++) {
+    if (code?.[i] || done.has(i)) continue;
+    const first = runStart(lines, i);
+    if (first === undefined || first !== i) continue;
+    const run = runItems(lines, first).filter((l) => !code?.[l]);
+    run.forEach((l) => done.add(l));
+    const nums = run.map((l) => number(parseItem(lines[l])!));
+    if (nums.every((n) => n === nums[0])) continue;
+    run.forEach((l, k) => {
+      const item = parseItem(lines[l])!;
+      if (nums[k] !== nums[0] + k) out.push({ line: l, expected: nums[0] + k, got: nums[k], start: item.indent.length, end: item.indent.length + item.marker.length });
+    });
+  }
+  return out;
+}
+
+/**
+ * Smart Backspace with the caret at the start of an item's text: drops a task box, else moves a nested item one
+ * level out, else removes the marker. Undefined when Backspace should do its usual thing.
+ */
+export function onBackspace(lines: string[], line: number, ch: number): { text: string; caret: number } | undefined {
+  const text = lines[line];
+  const item = parseItem(text);
+  if (!item || ch !== item.contentStart) return undefined;
+  if (item.task) return { text: text.slice(0, ch - item.task.length) + text.slice(ch), caret: ch - item.task.length };
+  if (item.indent !== '') {
+    const out = outdentItem(lines, line);
+    if (out !== undefined) return { text: out, caret: Math.max(0, ch - (text.length - out.length)) };
+  }
+  return { text: item.content, caret: 0 };
 }
 
 /** Renumbers the ordered run starting at `line` from 1 (an item's children after Shift+Tab). */

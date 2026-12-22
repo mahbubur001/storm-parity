@@ -220,3 +220,61 @@ export function newTable(rows: number, cols: number, indent = ''): string[] {
   const body = Array.from({ length: Math.max(0, rows) }, () => new Array<string>(cols).fill(''));
   return formatTable({ start: 0, end: 0, indent, rows: [header, ...body], aligns: new Array<Align>(cols).fill('none') });
 }
+
+/** Table with column `col` aligned (`none` drops the colons). */
+export function setAlign(table: Table, col: number, align: Align): Table {
+  const t = clone(table);
+  while (t.aligns.length <= col) t.aligns.push('none');
+  t.aligns[col] = align;
+  return t;
+}
+
+/** Table with body row `row` swapped with its neighbour (`dir` -1 up, 1 down); the header row stays put. */
+export function moveRow(table: Table, row: number, dir: 1 | -1): Table | undefined {
+  const to = row + dir;
+  if (row < 1 || to < 1 || to >= table.rows.length) return undefined;
+  const t = clone(table);
+  [t.rows[row], t.rows[to]] = [t.rows[to], t.rows[row]];
+  return t;
+}
+
+/** Table with column `col` swapped with its neighbour (`dir` -1 left, 1 right). */
+export function moveColumn(table: Table, col: number, dir: 1 | -1): Table | undefined {
+  const n = columns(table);
+  const to = col + dir;
+  if (to < 0 || to >= n) return undefined;
+  const t = clone(table);
+  for (const r of t.rows) {
+    while (r.length < n) r.push('');
+    [r[col], r[to]] = [r[to], r[col]];
+  }
+  while (t.aligns.length < n) t.aligns.push('none');
+  [t.aligns[col], t.aligns[to]] = [t.aligns[to], t.aligns[col]];
+  return t;
+}
+
+/** True when every line of the table starts and ends with a pipe (PhpStorm's "Table doesn't have side borders"). */
+export function hasSideBorders(lines: string[], table: Table): boolean {
+  for (let i = table.start; i <= table.end; i++) {
+    const t = lines[i].trim();
+    if (!t.startsWith('|') || !t.endsWith('|') || t.endsWith('\\|')) return false;
+  }
+  return true;
+}
+
+/** Unescaped `|` characters inside code spans of a table line: they split the cell (PhpStorm's "Unescaped pipe in code span"). */
+export function pipesInCodeSpans(line: string): number[] {
+  const out: number[] = [];
+  const span = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g;
+  for (const m of line.matchAll(span)) {
+    const from = m.index! + m[1].length;
+    for (let i = from; i < from + m[2].length; i++) if (line[i] === '|' && line[i - 1] !== '\\') out.push(i);
+  }
+  return out;
+}
+
+/** Start and end character of the cell text of every cell in a line produced by `formatTable`. */
+export function cellRanges(formattedLine: string): [number, number][] {
+  const n = pipes(formattedLine).length - 1;
+  return Array.from({ length: Math.max(0, n) }, (_, c) => cellRange(formattedLine, c));
+}

@@ -77,13 +77,20 @@ The title bar always centres the window title and has no left-hand slot for exte
 
 ### Markdown
 PhpStorm's Markdown editor, on top of VS Code's built-in Markdown preview (which already gives link completion, Cmd+click, header rename, broken link checks, math and paste-image). Replaces Markdown All in One, markdownlint and Markdown Mermaid.
-- **Editor / Editor and Preview / Preview** buttons in the editor title bar; `stormParity.markdown.defaultLayout` picks the layout a file opens in.
-- **Formatting** buttons next to them (bold, italic, strikethrough, code, link, header level, bulleted / numbered / checklist), also in the right-click *Markdown* menu. Cmd+B bold and Cmd+I italic. VS Code can't float a toolbar over the selection, hence the title bar. Hide the buttons with `stormParity.markdown.toolbar`.
-- **Lists**: Enter continues a list (next number, unchecked task), Enter on an empty item ends it, Tab / Shift+Tab nest an item when the caret sits at its start, and ordered lists renumber.
-- **Tables**: Tab / Shift+Tab move between cells and realign the table (Tab in the last cell adds a row). *Incorrect table formatting* is reported with a *Reformat table* quick fix; Quick Fix (Cmd+.) inside a table inserts or removes rows and columns. Tables and front matter fold.
-- **Generate** (Cmd+N): Table, Table of Contents (between `<!-- TOC -->` markers, updated on save), Link (project files and headers), Image, Code Block.
-- **Run code blocks**: *Run in Terminal* and *Copy* above `bash` / `sh` / `zsh` / `shell` / `console` blocks (only the `$` lines of `console` blocks run).
+- **PhpStorm preview**: PhpStorm's preview stylesheet (Helvetica, tinted code blocks and quotes, no rules under headers, code colored like the editor) with its colors taken from the editor theme; `stormParity.markdown.previewStyle: vscode` brings VS Code's look back. The colors are theme colors (`stormParity.markdownPreview.*`), so a theme or `workbench.colorCustomizations` can change them.
+- **Alerts** (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) render with PhpStorm's icons and colors in the preview; in the editor the title takes the alert color and an icon sits in the gutter (`stormParity.markdown.alertIcons`).
+- **Editor / Editor and Preview / Preview** buttons in the editor title bar with PhpStorm's icons; `stormParity.markdown.defaultLayout` picks the layout a file opens in and `stormParity.markdown.previewLayout` puts the preview to the right or below (*Change Preview Layout* switches). With a preview open, **Sync Scroll** toggles scroll syncing both ways.
+- **Preview font size**: Cmd+= / Cmd+- in the preview, *Reset Preview Font Size* (back to the editor font size) and *Adjust Preview Font Size...*.
+- **Formatting** buttons in PhpStorm's floating toolbar order (Set Header Style, Bold, Italic, Strikethrough, Code, Create Link, Create Or Change List), also in the right-click *Markdown* menu. Cmd+B bold, Cmd+I italic, Cmd+Shift+S strikethrough, Cmd+Shift+C code, Cmd+Shift+U link (again on a link removes it), Cmd+U image. *Increase / Decrease Header Level* and *Convert to Reference* (inline link to reference link) too. VS Code can't float a toolbar over the selection, hence the title bar. Hide the buttons with `stormParity.markdown.toolbar`.
+- **Lists**: Enter continues a list (next number, unchecked task), Enter on an empty item ends it, Backspace at the start of an item's text removes its marker or moves it out a level, Tab / Shift+Tab nest an item when the caret sits at its start, and ordered lists renumber. `stormParity.markdown.listNumbering` picks 1. 2. 3., 1. 1. 1. or the previous number.
+- **Tables**: Tab / Shift+Tab move between cells and realign the table (Tab in the last cell adds a row), Shift+Enter adds a row, Enter in a cell inserts `<br/>`. The right-click *Table* menu and the *Align* / *Move* CodeLens set column alignment, move rows and columns and select a row or a column's cells; Quick Fix (Cmd+.) inserts or removes rows and columns. `stormParity.markdown.table.reformatOnType` realigns while typing.
+- **Inspections** with quick fixes: incorrect table formatting, incorrectly numbered list items, an outdated table of contents, tables without side borders, unescaped `|` in code spans inside tables, links with spaces.
+- **Gutter**: a thumbnail of local images next to `![...](image.png)` lines (`stormParity.markdown.imageGutter`).
+- **Folding**: tables, front matter and the table of contents fold; `stormParity.markdown.collapseByDefault` folds front matter, tables, code fences or the TOC when a file first opens.
+- **Insert** (Cmd+N): Table, Image, Link (project files and headers), Table Of Contents (between `<!-- TOC -->` markers, updated on save), Code Block.
+- **Run code blocks**: *Run in Terminal* and *Copy* above `bash` / `sh` / `zsh` / `shell` / `console` blocks (only the `$` lines of `console` blocks run). In the preview, run icons sit next to each command and ask before running it (`stormParity.markdown.previewRun`); VS Code may also ask once to let Storm Parity open the link.
 - **Mermaid** diagrams in the preview (```` ```mermaid ````), following the light / dark theme.
+- **Group documents**: `stormParity.markdown.groupDocuments` nests `README.html` / `.docx` / `.pdf` under `README.md` in the Explorer.
 - **Reformat** (Cmd+Opt+L): aligns tables, one space after `#`, a blank line around headers, code blocks and tables, at most one blank line in a row. Also registered as a Markdown formatter.
 - **File Structure** (Cmd+F12): the file's headers.
 - **Export Markdown File To...** HTML, PDF (printed by Chrome / Edge / Chromium / Brave) or DOCX (Pandoc), and **Import from Word** (Pandoc). In the Explorer's context menu too, next to *New Markdown File...*.
@@ -152,6 +159,13 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Generate (PHP) | Cmd+N | Alt+Insert | New Text File (PHP files only) |
 | Exit Presentation Mode | Escape Escape | Escape Escape | - (only while presenting) |
 | Markdown: Bold / Italic | Cmd+B / Cmd+I | Ctrl+B / Ctrl+I | Toggle Primary Side Bar / Inline Chat, Trigger Suggest (Markdown files only) |
+| Markdown: Strikethrough | Cmd+Shift+S | Ctrl+Shift+S | Save As (Markdown files only) |
+| Markdown: Code | Cmd+Shift+C | Ctrl+Shift+C | Open New External Terminal (Markdown files only) |
+| Markdown: Create / Remove Link | Cmd+Shift+U | Ctrl+Shift+U | Toggle Output, Storm Toggle Case (Markdown files only) |
+| Markdown: Insert Image | Cmd+U | Ctrl+U | Cursor Undo (Markdown files only) |
+| Markdown: Preview Font Size | Cmd+= / Cmd+- | Ctrl+= / Ctrl+- | Zoom In / Out (Markdown preview only) |
+| Markdown: Add Table Row | Shift+Enter | Shift+Enter | - (only in tables) |
+| Markdown: Backspace | Backspace | Backspace | only at the start of a list item's text |
 | Markdown: Generate | Cmd+N | Alt+Insert | New Text File (Markdown files only) |
 | Markdown: Reformat | Cmd+Opt+L | Ctrl+Alt+L | - |
 | Markdown: File Structure | Cmd+F12 | Ctrl+F12 | Go to Implementations (Markdown files only) |

@@ -7,7 +7,7 @@ import * as path from 'path';
  */
 export type Layout = 'editor' | 'split' | 'preview';
 
-const isPreview = (tab: vscode.Tab): boolean => tab.input instanceof vscode.TabInputWebview && tab.input.viewType.endsWith('markdown.preview');
+export const isPreview = (tab: vscode.Tab): boolean => tab.input instanceof vscode.TabInputWebview && tab.input.viewType.endsWith('markdown.preview');
 
 /** Preview tabs showing `uri` (VS Code labels them "Preview <file name>"). */
 function previewTabs(uri: vscode.Uri): vscode.Tab[] {
@@ -19,6 +19,23 @@ function textTabs(uri: vscode.Uri, group?: vscode.TabGroup): vscode.Tab[] {
   return (group ? group.tabs : vscode.window.tabGroups.all.flatMap((g) => g.tabs)).filter(
     (t) => t.input instanceof vscode.TabInputText && t.input.uri.toString() === uri.toString(),
   );
+}
+
+/**
+ * The layout the active Markdown file is shown in, for the pressed state of the layout buttons: a preview or an
+ * editor of the same file visible next to it is Editor and Preview.
+ */
+export function currentLayout(): Layout | undefined {
+  const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+  if (tab && isPreview(tab)) {
+    const name = tab.label.replace(/^Preview /, '');
+    const source = vscode.window.visibleTextEditors.some((e) => e.document.languageId === 'markdown' && path.basename(e.document.uri.path) === name);
+    return source ? 'split' : 'preview';
+  }
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.document.languageId !== 'markdown' || !(tab?.input instanceof vscode.TabInputText)) return undefined;
+  const shown = previewTabs(editor.document.uri).some((t) => t.isActive && t.group.viewColumn !== editor.viewColumn);
+  return shown ? 'split' : 'editor';
 }
 
 /** The Markdown file behind the active editor or the active preview. */
@@ -51,7 +68,13 @@ export async function applyLayout(layout: Layout, source?: { doc: vscode.TextDoc
     const here = previews.filter((t) => t.group.viewColumn === group.viewColumn);
     if (here.length) await vscode.window.tabGroups.close(here);
     if (!previews.some((t) => t.group.viewColumn !== group.viewColumn)) {
-      await vscode.commands.executeCommand('markdown.showPreviewToSide', doc.uri);
+      if (vscode.workspace.getConfiguration('stormParity.markdown').get<string>('previewLayout', 'vertical') === 'horizontal') {
+        // PhpStorm's "Split horizontally": the preview goes below the editor.
+        await vscode.commands.executeCommand('workbench.action.newGroupBelow');
+        await vscode.commands.executeCommand('markdown.showPreview', doc.uri);
+      } else {
+        await vscode.commands.executeCommand('markdown.showPreviewToSide', doc.uri);
+      }
       await vscode.window.showTextDocument(doc, { viewColumn: editor.viewColumn, preserveFocus: false });
     }
     return;

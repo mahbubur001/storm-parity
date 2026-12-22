@@ -2,22 +2,46 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { fenceBody, scanBlocks, type Fence } from './blocks';
 import { exportDocument, importDocx } from './exporter';
-import { headerLevel, makeLink, setHeader, toggleStyle, type LineEdit, type Style } from './inline';
+import { activateDecorations } from './decorations';
+import { headerLevel, inlineLinks, linkAt, makeLink, referenceLabel, setHeader, shiftHeader, toggleStyle, unlink, type LineEdit, type Style } from './inline';
+import { inspect as inspectLines, type IssueCode } from './inspections';
 import { applyLayout, type Layout } from './layout';
-import { indentItem, onEnter, outdentItem, parseItem, renumberAfter, renumberRun, restartRun, siblingAfter, siblingBefore, toggleList, type ListKind } from './lists';
+import {
+  indentItem,
+  onBackspace,
+  onEnter,
+  outdentItem,
+  parseItem,
+  renumberAfter,
+  renumberRun,
+  restartRun,
+  siblingAfter,
+  siblingBefore,
+  toggleList,
+  type ListKind,
+  type Numbering,
+} from './lists';
+import { activatePreview } from './preview';
 import { reformat } from './reformat';
 import {
   cellRange,
+  cellRanges,
   columnAt,
   findTable,
   findTables,
   formatTable,
   insertColumn,
   insertRow,
+  isDelimiterRow,
+  lineOfRow,
+  moveColumn,
+  moveRow,
   newTable,
   removeColumn,
   removeRow,
   rowOf,
+  setAlign,
+  type Align,
   type Table,
 } from './table';
 import { buildToc, headings, tocRange } from './toc';
@@ -48,11 +72,22 @@ export function activate(ctx: vscode.ExtensionContext): void {
     lensChanged,
     // Formatting
     ...(['bold', 'italic', 'strike', 'code'] as Style[]).map((s) => reg(`toggle${s[0].toUpperCase()}${s.slice(1)}`, () => style(s))),
-    reg('createLink', () => lineEdit((line, s, e) => makeLink(line, s, e))),
+    // Create Link on an existing link removes it (PhpStorm's Create Link / Remove Link toggle).
+    reg('createLink', () => lineEdit((line, s, e) => {
+      const link = linkAt(line, s, e);
+      return link ? unlink(line, link) : makeLink(line, s, e);
+    })),
+    reg('convertToReference', convertToReference),
     ...[0, 1, 2, 3, 4, 5, 6].map((level) => reg(`header${level}`, () => header(level))),
+    reg('headerUp', () => shiftHeaders(-1)),
+    reg('headerDown', () => shiftHeaders(1)),
     ...(['bullet', 'numbered', 'task'] as ListKind[]).map((kind) => reg(`${kind}List`, () => list(kind))),
     // Layout
     ...(['editor', 'split', 'preview'] as Layout[]).map((layout) => reg(`layout.${layout}`, () => applyLayout(layout))),
+    reg('layout.splitHorizontal', () => applyLayout('split')),
+    // Pressed twins of the layout buttons, shown for the current layout.
+    ...(['editor', 'split', 'preview'] as Layout[]).map((layout) => reg(`layout.${layout}On`, () => applyLayout(layout))),
+    reg('layout.splitHorizontalOn', () => applyLayout('split')),
     // Generate
     reg('generate', generate),
     reg('insertTable', insertTable),
@@ -64,6 +99,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     reg('enter', enter),
     reg('tab', () => tab(false)),
     reg('shiftTab', () => tab(true)),
+    reg('backspace', backspace),
     reg('reformat', reformatActive),
     // Tables
     reg('table.format', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t) => t)),
@@ -75,6 +111,33 @@ export function activate(ctx: vscode.ExtensionContext): void {
     reg('table.removeColumn', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, _r, col) => removeColumn(t, col), (row, col) => [row, Math.max(0, col - 1)])),
     reg('table.addRow', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t) => insertRow(t, t.rows.length), (_r, _c, t) => [t.rows.length, 0])),
     reg('table.addColumn', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t) => insertColumn(t, t.aligns.length), (_r, _c, t) => [0, t.aligns.length])),
+    ...(['left', 'center', 'right', 'none'] as Align[]).map((a) =>
+      reg(`table.align${a[0].toUpperCase()}${a.slice(1)}`, (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, _r, col) => setAlign(t, col, a))),
+    ),
+    reg('table.moveRowUp', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, row) => moveRow(t, row, -1), (row, col) => [row - 1, col])),
+    reg('table.moveRowDown', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, row) => moveRow(t, row, 1), (row, col) => [row + 1, col])),
+    reg('table.moveColumnLeft', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, _r, col) => moveColumn(t, col, -1), (row, col) => [row, col - 1])),
+    reg('table.moveColumnRight', (uri?: vscode.Uri, line?: number) => tableOp(uri, line, (t, _r, col) => moveColumn(t, col, 1), (row, col) => [row, col + 1])),
+    reg('table.selectRow', () => selectCells('row')),
+    reg('table.selectColumn', () => selectCells('column')),
+    reg('table.alignPick', (uri?: vscode.Uri, line?: number) =>
+      pick('Set Column Alignment', [
+        ['$(arrow-left) Align Left', 'table.alignLeft'],
+        ['$(arrow-both) Align Center', 'table.alignCenter'],
+        ['$(arrow-right) Align Right', 'table.alignRight'],
+        ['$(circle-slash) No Alignment', 'table.alignNone'],
+      ], uri, line),
+    ),
+    reg('table.movePick', (uri?: vscode.Uri, line?: number) =>
+      pick('Move', [
+        ['$(arrow-up) Move Row Up', 'table.moveRowUp'],
+        ['$(arrow-down) Move Row Down', 'table.moveRowDown'],
+        ['$(arrow-left) Move Column Left', 'table.moveColumnLeft'],
+        ['$(arrow-right) Move Column Right', 'table.moveColumnRight'],
+        ['$(selection) Select Row', 'table.selectRow'],
+        ['$(list-flat) Select Column Cells', 'table.selectColumn'],
+      ], uri, line),
+    ),
     // Code blocks
     reg('runBlock', runBlock),
     reg('copyBlock', async (uri: vscode.Uri, line: number) => {
@@ -103,27 +166,35 @@ export function activate(ctx: vscode.ExtensionContext): void {
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration(`${CMD}.codeLens`)) lensChanged.fire();
-      if (e.affectsConfiguration(`${CMD}.tableInspection`)) vscode.workspace.textDocuments.forEach(inspect);
+      if (e.affectsConfiguration(`${CMD}.tableInspection`) || e.affectsConfiguration(`${CMD}.inspections`)) vscode.workspace.textDocuments.forEach(inspect);
+      if (e.affectsConfiguration(`${CMD}.groupDocuments`)) void groupDocuments(config().get<boolean>('groupDocuments', false));
     }),
   );
+  activatePreview(ctx, reg);
+  activateDecorations(ctx);
+  if (config().get<boolean>('groupDocuments', false)) void groupDocuments(true);
 
-  // Table inspection
+  // Inspections: PhpStorm's table formatting one plus list numbering, TOC, table borders, pipes and links.
   const pending = new Map<string, NodeJS.Timeout>();
   const inspect = (doc: vscode.TextDocument): void => {
     if (doc.languageId !== 'markdown') return;
-    if (!config().get<boolean>('tableInspection', true)) {
-      diagnostics.delete(doc.uri);
-      return;
-    }
     const lines = linesOf(doc);
     const found: vscode.Diagnostic[] = [];
-    for (const t of findTables(lines, scanBlocks(lines).code)) {
-      const formatted = formatTable(t);
-      if (formatted.every((l, k) => l === lines[t.start + k])) continue;
-      const d = new vscode.Diagnostic(new vscode.Range(t.start, 0, t.end, lines[t.end].length), 'Incorrect table formatting', vscode.DiagnosticSeverity.Information);
+    const add = (range: vscode.Range, message: string, code: string): void => {
+      const d = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Information);
       d.source = 'Storm';
-      d.code = 'table-format';
+      d.code = code;
       found.push(d);
+    };
+    if (config().get<boolean>('tableInspection', true)) {
+      for (const t of findTables(lines, scanBlocks(lines).code)) {
+        const formatted = formatTable(t);
+        if (formatted.every((l, k) => l === lines[t.start + k])) continue;
+        add(new vscode.Range(t.start, 0, t.end, lines[t.end].length), 'Incorrect table formatting', 'table-format');
+      }
+    }
+    if (config().get<boolean>('inspections', true)) {
+      for (const i of inspectLines(lines)) add(new vscode.Range(i.line, i.start, i.endLine, i.end), i.message, i.code);
     }
     diagnostics.set(doc.uri, found);
   };
@@ -146,20 +217,31 @@ export function activate(ctx: vscode.ExtensionContext): void {
   );
   vscode.workspace.textDocuments.forEach(inspect);
 
-  // Context keys that let Enter / Tab through to VS Code everywhere except list items and tables.
-  const context = { enter: false, tab: false };
+  // Context keys that let Enter / Tab / Backspace / Shift+Enter through to VS Code everywhere except list items and tables.
+  const context: Record<string, boolean> = { listEnter: false, tab: false, backspace: false, inTable: false };
+  const setKey = (key: string, value: boolean): void => {
+    if (context[key] !== value) void vscode.commands.executeCommand('setContext', `${CMD}.${key}`, (context[key] = value));
+  };
   const updateContext = (editor: vscode.TextEditor | undefined): void => {
     let enter = false;
     let tabKey = false;
+    let back = false;
+    let inTable = false;
     if (editor?.document.languageId === 'markdown' && editor.selections.length === 1) {
       const pos = editor.selection.active;
       const text = editor.document.lineAt(pos.line).text;
       const item = parseItem(text);
-      enter = editor.selection.isEmpty && onEnter(text, pos.character).kind !== 'none';
-      tabKey = (!!item && (pos.character <= item.contentStart || item.content.trim() === '')) || (text.includes('|') && !!tableAt(editor.document, pos.line));
+      const smart = config().get<boolean>('smartEnterBackspace', true);
+      const table = text.includes('|') ? tableAt(editor.document, pos.line) : undefined;
+      inTable = !!table && !isDelimiterRow(text);
+      enter = editor.selection.isEmpty && ((smart && onEnter(text, pos.character).kind !== 'none') || (inTable && config().get<boolean>('table.enterInsertsBreak', true) && insideCell(text, pos.character)));
+      tabKey = (!!item && (pos.character <= item.contentStart || item.content.trim() === '')) || !!table;
+      back = smart && editor.selection.isEmpty && !!item && pos.character === item.contentStart;
     }
-    if (enter !== context.enter) void vscode.commands.executeCommand('setContext', `${CMD}.listEnter`, (context.enter = enter));
-    if (tabKey !== context.tab) void vscode.commands.executeCommand('setContext', `${CMD}.tab`, (context.tab = tabKey));
+    setKey('listEnter', enter);
+    setKey('tab', tabKey);
+    setKey('backspace', back);
+    setKey('inTable', inTable);
   };
   ctx.subscriptions.push(
     vscode.window.onDidChangeTextEditorSelection((e) => updateContext(e.textEditor)),
@@ -178,7 +260,27 @@ export function activate(ctx: vscode.ExtensionContext): void {
       seen.add(key);
       const layout = config().get<Layout>('defaultLayout', 'editor');
       if (layout !== 'editor' && editor.viewColumn) void applyLayout(layout, { doc, column: editor.viewColumn });
+      collapseByDefault(editor);
     }),
+  );
+
+  // Reformat table when typing (opt-in): realign the table at the caret once typing pauses.
+  const retype = new Map<string, NodeJS.Timeout>();
+  ctx.subscriptions.push(
+    vscode.workspace.onDidChangeTextDocument((e) => {
+      if (e.document.languageId !== 'markdown' || !e.contentChanges.length || !config().get<boolean>('table.reformatOnType', false)) return;
+      const key = e.document.uri.toString();
+      clearTimeout(retype.get(key));
+      retype.set(
+        key,
+        setTimeout(() => {
+          retype.delete(key);
+          const editor = vscode.window.activeTextEditor;
+          if (editor?.document === e.document) void realignTable(editor);
+        }, 700),
+      );
+    }),
+    { dispose: () => retype.forEach((t) => clearTimeout(t)) },
   );
 }
 
@@ -230,6 +332,69 @@ async function header(level: number): Promise<void> {
   });
 }
 
+/** Increase (`dir` -1) / Decrease (`dir` 1) Header Level on every header line in the selections. */
+async function shiftHeaders(dir: 1 | -1): Promise<void> {
+  const editor = mdEditor();
+  if (!editor) return;
+  const doc = editor.document;
+  const lines = new Set<number>();
+  for (const sel of editor.selections) for (let l = sel.start.line; l <= sel.end.line; l++) lines.add(l);
+  await editor.edit((b) => {
+    for (const l of lines) {
+      const next = shiftHeader(doc.lineAt(l).text, dir);
+      if (next !== undefined) b.replace(doc.lineAt(l).range, next);
+    }
+  });
+}
+
+/** Convert to Reference: `[text](url)` becomes `[text][label]` (every link to the same URL) plus a definition at the end. */
+async function convertToReference(): Promise<void> {
+  const editor = mdEditor();
+  if (!editor) return;
+  const doc = editor.document;
+  const pos = editor.selection.active;
+  const link = linkAt(doc.lineAt(pos.line).text, pos.character);
+  if (!link) {
+    void vscode.window.showInformationMessage('Storm: put the caret on an inline link to convert it.');
+    return;
+  }
+  const lines = linesOf(doc);
+  const { code } = scanBlocks(lines);
+  const defs = new Map<string, string>();
+  for (const l of lines) {
+    const m = /^\s{0,3}\[([^\]]+)\]:\s*<?([^\s>]+)>?/.exec(l);
+    if (m) defs.set(m[1].toLowerCase(), m[2]);
+  }
+  let label = [...defs].find(([, url]) => url === link.url)?.[0];
+  const define = label === undefined;
+  if (define) {
+    const suggested = referenceLabel(link.text);
+    label = await vscode.window.showInputBox({
+      title: 'Convert to Reference',
+      prompt: 'Reference label',
+      value: suggested,
+      validateInput: (v) => (!v.trim() ? 'Enter a label' : defs.has(v.trim().toLowerCase()) && defs.get(v.trim().toLowerCase()) !== link.url ? 'This label already points elsewhere' : undefined),
+    });
+    if (!label?.trim()) return;
+    label = label.trim();
+  }
+  const eol = eolOf(doc);
+  await editor.edit((b) => {
+    lines.forEach((text, i) => {
+      if (code[i]) return;
+      for (const l of inlineLinks(text)) {
+        if (l.url !== link.url) continue;
+        b.replace(new vscode.Range(i, l.start, i, l.end), `[${l.text}][${label}]`);
+      }
+    });
+    if (define) {
+      const last = doc.lineAt(doc.lineCount - 1);
+      const gap = last.text.trim() === '' ? '' : eol + eol;
+      b.insert(last.range.end, `${gap}[${label}]: ${/\s/.test(link.url) ? `<${link.url}>` : link.url}${link.title ? ` ${link.title}` : ''}${eol}`);
+    }
+  });
+}
+
 async function list(kind: ListKind): Promise<void> {
   const editor = mdEditor();
   if (!editor) return;
@@ -244,19 +409,56 @@ async function list(kind: ListKind): Promise<void> {
 // ---------------------------------------------------------------------------------------------------------------
 // Enter / Tab
 
+/** True when `ch` is between the first and the last pipe of a table line. */
+function insideCell(text: string, ch: number): boolean {
+  const first = text.indexOf('|');
+  const last = text.lastIndexOf('|');
+  return first >= 0 && ch > first && (last === first || ch <= last);
+}
+
 async function enter(): Promise<void> {
   const editor = mdEditor();
   if (!editor || !editor.selection.isEmpty) return void vscode.commands.executeCommand('type', { text: '\n' });
   const doc = editor.document;
   const pos = editor.selection.active;
-  const result = onEnter(doc.lineAt(pos.line).text, pos.character);
+  const text = doc.lineAt(pos.line).text;
+  // Enter inside a table cell: an HTML line break keeps the row on one line (PhpStorm).
+  if (text.includes('|') && config().get<boolean>('table.enterInsertsBreak', true) && insideCell(text, pos.character)) {
+    const table = tableAt(doc, pos.line);
+    if (table && !isDelimiterRow(text)) {
+      await editor.insertSnippet(new vscode.SnippetString('<br/>'));
+      return;
+    }
+  }
+  if (!config().get<boolean>('smartEnterBackspace', true)) return void vscode.commands.executeCommand('type', { text: '\n' });
+  const numbering = config().get<Numbering>('listNumbering', 'sequential');
+  const result = onEnter(text, pos.character, numbering);
   if (result.kind === 'none') return void vscode.commands.executeCommand('type', { text: '\n' });
   const ok = await editor.edit((b) => b.replace(new vscode.Range(pos.line, result.from, pos.line, result.to), result.text), { undoStopBefore: true, undoStopAfter: false });
   if (!ok) return;
   const caret = result.text.includes('\n') ? new vscode.Position(pos.line + 1, result.caret - 1) : new vscode.Position(pos.line, result.from + result.caret);
   editor.selection = new vscode.Selection(caret, caret);
-  if (result.text.includes('\n')) await applyLines(editor, renumberAfter(linesOf(doc), pos.line + 1));
+  if (result.text.includes('\n') && numbering === 'sequential') await applyLines(editor, renumberAfter(linesOf(doc), pos.line + 1));
   editor.revealRange(editor.selection);
+}
+
+async function backspace(): Promise<void> {
+  const editor = mdEditor();
+  if (!editor) return;
+  const doc = editor.document;
+  const pos = editor.selection.active;
+  const result = editor.selection.isEmpty ? onBackspace(linesOf(doc), pos.line, pos.character) : undefined;
+  if (!result) return void vscode.commands.executeCommand('deleteLeft');
+  const ok = await editor.edit((b) => b.replace(doc.lineAt(pos.line).range, result.text));
+  if (!ok) return;
+  const caret = new vscode.Position(pos.line, result.caret);
+  editor.selection = new vscode.Selection(caret, caret);
+  if (config().get<Numbering>('listNumbering', 'sequential') === 'sequential') {
+    const now = linesOf(doc);
+    const changes = renumberRun(now, pos.line);
+    if (pos.line + 1 < now.length) for (const [k, v] of renumberRun(now, pos.line + 1)) changes.set(k, v);
+    await applyLines(editor, changes);
+  }
 }
 
 async function tab(back: boolean): Promise<void> {
@@ -355,19 +557,77 @@ async function tableOp(
   await replaceTable(editor, table, next, r, c);
 }
 
+/** Select Row / Select Column Cells: one selection per cell text. */
+async function selectCells(what: 'row' | 'column'): Promise<void> {
+  const editor = mdEditor();
+  if (!editor) return;
+  const doc = editor.document;
+  const pos = editor.selection.active;
+  const table = tableAt(doc, pos.line);
+  if (!table) return;
+  const sels: vscode.Selection[] = [];
+  if (what === 'row') {
+    const line = pos.line === table.start + 1 ? table.start : pos.line;
+    for (const [s, e] of cellRanges(doc.lineAt(line).text)) sels.push(new vscode.Selection(line, s, line, e));
+  } else {
+    const col = columnAt(doc.lineAt(pos.line).text, pos.character);
+    for (let r = 0; r < table.rows.length; r++) {
+      const line = lineOfRow(table, r);
+      const ranges = cellRanges(doc.lineAt(line).text);
+      if (ranges[col]) sels.push(new vscode.Selection(line, ranges[col][0], line, ranges[col][1]));
+    }
+  }
+  if (sels.length) editor.selections = sels;
+}
+
+/** Quick pick of table actions (the Align / Move CodeLens), run on the caret's cell when it is in that table. */
+async function pick(title: string, items: [string, string][], uri?: vscode.Uri, line?: number): Promise<void> {
+  const choice = await vscode.window.showQuickPick(items.map(([label, cmd]) => ({ label, cmd })), { title });
+  if (!choice) return;
+  const editor = mdEditor();
+  const here =
+    editor && uri && line !== undefined && editor.document.uri.toString() === uri.toString() && tableAt(editor.document, editor.selection.active.line)?.start === tableAt(editor.document, line)?.start;
+  await vscode.commands.executeCommand(`${CMD}.${choice.cmd}`, ...(here || !uri ? [] : [uri, line]));
+}
+
+/** Reformat table when typing: realigns the table at the caret, keeping the caret in its cell. */
+async function realignTable(editor: vscode.TextEditor): Promise<void> {
+  if (editor.selections.length !== 1 || !editor.selection.isEmpty) return;
+  const doc = editor.document;
+  const pos = editor.selection.active;
+  const text = doc.lineAt(pos.line).text;
+  // Never right after a space: the user is still typing the cell.
+  if (!text.includes('|') || /\s/.test(text[pos.character - 1] ?? '')) return;
+  const table = tableAt(doc, pos.line);
+  if (!table) return;
+  const formatted = formatTable(table);
+  if (formatted.every((l, k) => l === doc.lineAt(table.start + k).text)) return;
+  const k = pos.line - table.start;
+  const col = columnAt(text, pos.character);
+  const [s, e] = cellRange(text, col);
+  const offset = Math.min(Math.max(0, pos.character - s), e - s);
+  const range = new vscode.Range(table.start, 0, table.end, doc.lineAt(table.end).text.length);
+  const ok = await editor.edit((b) => b.replace(range, formatted.join(eolOf(doc))), { undoStopBefore: false, undoStopAfter: false });
+  if (!ok) return;
+  const [s2] = cellRange(formatted[k], col);
+  const caret = new vscode.Position(pos.line, k === 1 ? Math.min(pos.character, formatted[k].length) : s2 + offset);
+  editor.selection = new vscode.Selection(caret, caret);
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Generate
 
 async function generate(): Promise<void> {
+  // PhpStorm's Insert popup order, plus Code Block.
   const items: (vscode.QuickPickItem & { cmd: string })[] = [
-    { label: '$(table) Table...', cmd: 'insertTable' },
-    { label: '$(list-tree) Table of Contents', cmd: 'insertToc' },
-    { label: '$(link) Link...', cmd: 'insertLink' },
-    { label: '$(file-media) Image...', cmd: 'insertImage' },
-    { label: '$(code) Code Block...', cmd: 'insertCodeBlock' },
+    { label: '$(table) Table', cmd: 'insertTable' },
+    { label: '$(file-media) Image', cmd: 'insertImage' },
+    { label: '$(link) Link', cmd: 'insertLink' },
+    { label: '$(list-tree) Table Of Contents', cmd: 'insertToc' },
+    { label: '$(code) Code Block', cmd: 'insertCodeBlock' },
   ];
-  const pick = await vscode.window.showQuickPick(items, { title: 'Generate' });
-  if (pick) await vscode.commands.executeCommand(`${CMD}.${pick.cmd}`);
+  const choice = await vscode.window.showQuickPick(items, { title: 'Insert' });
+  if (choice) await vscode.commands.executeCommand(`${CMD}.${choice.cmd}`);
 }
 
 /** Inserts lines as a block of their own at the caret line, with blank lines around it. Returns its first line. */
@@ -569,29 +829,64 @@ function codeLenses(doc: vscode.TextDocument): vscode.CodeLens[] {
       new vscode.CodeLens(range, { title: 'Format Table', command: `${CMD}.table.format`, arguments: [doc.uri, t.start] }),
       new vscode.CodeLens(range, { title: '+ Row', command: `${CMD}.table.addRow`, arguments: [doc.uri, t.end] }),
       new vscode.CodeLens(range, { title: '+ Column', command: `${CMD}.table.addColumn`, arguments: [doc.uri, t.start] }),
+      new vscode.CodeLens(range, { title: 'Align $(chevron-down)', command: `${CMD}.table.alignPick`, arguments: [doc.uri, t.start] }),
+      new vscode.CodeLens(range, { title: 'Move $(chevron-down)', command: `${CMD}.table.movePick`, arguments: [doc.uri, t.start] }),
     );
   }
   return out;
 }
 
 function codeActions(doc: vscode.TextDocument, range: vscode.Range | vscode.Selection, context: vscode.CodeActionContext): vscode.CodeAction[] {
-  const table = tableAt(doc, range.start.line);
-  if (!table) return [];
+  const out = [...fixes(doc, context)];
   const action = (title: string, cmd: string, kind = vscode.CodeActionKind.Refactor): vscode.CodeAction => {
     const a = new vscode.CodeAction(title, kind);
     a.command = { title, command: `${CMD}.${cmd}` };
     return a;
   };
+  if (linkAt(doc.lineAt(range.start.line).text, range.start.character)) out.push(action('Convert to Reference', 'convertToReference', vscode.CodeActionKind.RefactorRewrite));
+  const table = tableAt(doc, range.start.line);
+  if (!table) return out;
   const fix = action('Reformat table', 'table.format', vscode.CodeActionKind.QuickFix);
-  fix.diagnostics = context.diagnostics.filter((d) => d.code === 'table-format');
+  fix.diagnostics = context.diagnostics.filter((d) => d.code === 'table-format' || d.code === 'table-borders');
   fix.isPreferred = true;
-  const out = [fix];
+  out.push(fix);
   if (range.start.line !== table.start + 1) {
     out.push(action('Insert Row Above', 'table.rowAbove'), action('Insert Row Below', 'table.rowBelow'));
   }
   out.push(action('Insert Column Left', 'table.columnLeft'), action('Insert Column Right', 'table.columnRight'));
   if (rowOf(table, range.start.line) > 0) out.push(action('Remove Row', 'table.removeRow'));
   if (Math.max(...table.rows.map((r) => r.length)) > 1) out.push(action('Remove Column', 'table.removeColumn'));
+  out.push(action('Set Column Alignment...', 'table.alignPick'));
+  return out;
+}
+
+/** Quick fixes for the Storm Markdown inspections. */
+function fixes(doc: vscode.TextDocument, context: vscode.CodeActionContext): vscode.CodeAction[] {
+  const out: vscode.CodeAction[] = [];
+  for (const d of context.diagnostics) {
+    if (d.source !== 'Storm') continue;
+    const code = d.code as IssueCode;
+    const fix = (title: string, edit: (e: vscode.WorkspaceEdit) => void): void => {
+      const a = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
+      a.diagnostics = [d];
+      a.isPreferred = true;
+      a.edit = new vscode.WorkspaceEdit();
+      edit(a.edit);
+      out.push(a);
+    };
+    if (code === 'list-numbering') {
+      fix('Fix list item numbering', (e) => {
+        for (const [line, text] of renumberRun(linesOf(doc), d.range.start.line)) e.replace(doc.uri, doc.lineAt(line).range, text);
+      });
+    } else if (code === 'toc-outdated') {
+      const edit = tocEdit(doc);
+      if (edit) fix('Update table of contents section', (e) => e.replace(doc.uri, edit.range, edit.newText));
+    } else if (code === 'table-pipe') {
+      fix("Escape '|'", (e) => e.insert(doc.uri, d.range.start, '\\'));
+    } else if (code === 'link-spaces') {
+      fix('Replace spaces with %20', (e) => e.replace(doc.uri, d.range, doc.getText(d.range).replace(/\s/g, '%20')));
+    }
+  }
   return out;
 }
 
@@ -600,5 +895,41 @@ function foldingRanges(doc: vscode.TextDocument): vscode.FoldingRange[] {
   const blocks = scanBlocks(lines);
   const out = findTables(lines, blocks.code).map((t) => new vscode.FoldingRange(t.start, t.end));
   if (blocks.frontMatter) out.push(new vscode.FoldingRange(blocks.frontMatter.start, blocks.frontMatter.end));
+  const toc = tocRange(lines);
+  if (toc) out.push(new vscode.FoldingRange(toc.start, toc.end));
   return out;
+}
+
+/** PhpStorm's Code Folding > Collapse by default for Markdown, on the first time a file shows up. */
+function collapseByDefault(editor: vscode.TextEditor): void {
+  const want = config().get<Record<string, boolean>>('collapseByDefault', {});
+  if (!Object.values(want).some(Boolean)) return;
+  const lines = linesOf(editor.document);
+  const blocks = scanBlocks(lines);
+  const starts: number[] = [];
+  if (want.frontMatter && blocks.frontMatter) starts.push(blocks.frontMatter.start);
+  if (want.tables) starts.push(...findTables(lines, blocks.code).map((t) => t.start));
+  if (want.codeFences) starts.push(...blocks.fences.map((f) => f.start));
+  const toc = tocRange(lines);
+  if (want.toc && toc) starts.push(toc.start);
+  if (!starts.length) return;
+  // The folding model needs a moment after the editor opens.
+  setTimeout(() => {
+    if (vscode.window.activeTextEditor?.document !== editor.document) return;
+    void vscode.commands.executeCommand('editor.fold', { levels: 1, selectionLines: starts });
+  }, 600);
+}
+
+/** PhpStorm's "Group documents with the same name": nests README.html / .docx / .pdf under README.md in the Explorer. */
+const NESTED = ['${capture}.html', '${capture}.docx', '${capture}.pdf'];
+async function groupDocuments(on: boolean): Promise<void> {
+  const explorer = vscode.workspace.getConfiguration('explorer');
+  const patterns = { ...(explorer.inspect<Record<string, string>>('fileNesting.patterns')?.globalValue ?? {}) };
+  const current = (patterns['*.md'] ?? '').split(',').map((p) => p.trim()).filter(Boolean);
+  const next = on ? [...new Set([...current, ...NESTED])] : current.filter((p) => !NESTED.includes(p));
+  if (next.join(', ') === current.join(', ')) return;
+  if (next.length) patterns['*.md'] = next.join(', ');
+  else delete patterns['*.md'];
+  await explorer.update('fileNesting.patterns', patterns, vscode.ConfigurationTarget.Global);
+  if (on && !explorer.get<boolean>('fileNesting.enabled')) await explorer.update('fileNesting.enabled', true, vscode.ConfigurationTarget.Global);
 }

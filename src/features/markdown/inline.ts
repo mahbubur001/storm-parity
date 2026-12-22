@@ -108,3 +108,70 @@ export function makeLink(line: string, start: number, end: number): LineEdit {
   const caret = start + sel.length + 3;
   return { text: line.slice(0, start) + text + line.slice(end), start: sel ? caret : start + 1, end: sel ? caret : start + 1 };
 }
+
+/** Header one level up (`dir` -1, fewer `#`) or down (`dir` 1, more `#`); undefined when the line can't move. */
+export function shiftHeader(line: string, dir: 1 | -1): string | undefined {
+  const level = headerLevel(line);
+  if (level === 0) return undefined;
+  const next = level + dir;
+  return next < 1 || next > 6 ? undefined : setHeader(line, next);
+}
+
+export interface InlineLink {
+  start: number;
+  end: number;
+  text: string;
+  /** Destination without angle brackets. */
+  url: string;
+  /** Title including its quotes, or ''. */
+  title: string;
+}
+
+const INLINE_LINK = /(?<![!\\])\[((?:[^[\]\\]|\\.)*)\]\(\s*(<[^>\n]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+("[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/g;
+
+/** Inline links (not images) on a line. */
+export function inlineLinks(line: string): InlineLink[] {
+  return [...line.matchAll(INLINE_LINK)].map((m) => ({
+    start: m.index!,
+    end: m.index! + m[0].length,
+    text: m[1],
+    url: m[2].startsWith('<') ? m[2].slice(1, -1) : m[2],
+    title: m[3] ?? '',
+  }));
+}
+
+/** The inline link around character `ch`, or covering [start, end). */
+export function linkAt(line: string, start: number, end = start): InlineLink | undefined {
+  return inlineLinks(line).find((l) => (start === end ? start > l.start && start < l.end : start >= l.start && end <= l.end));
+}
+
+/** Remove Link: the link's text replaces the link. */
+export function unlink(line: string, link: InlineLink): LineEdit {
+  return { text: line.slice(0, link.start) + link.text + line.slice(link.end), start: link.start, end: link.start + link.text.length };
+}
+
+/** Link destinations with unescaped spaces (PhpStorm's "Links should not contain spaces"): [start, end) of each. */
+export function destinationsWithSpaces(line: string): [number, number][] {
+  const out: [number, number][] = [];
+  for (const m of line.matchAll(/\]\(([^()\n]*)\)/g)) {
+    let dest = m[1];
+    const from = m.index! + 2;
+    if (dest.trimStart().startsWith('<')) continue;
+    dest = dest.replace(/\s+("[^"]*"|'[^']*')\s*$/, '');
+    const lead = dest.length - dest.trimStart().length;
+    const core = dest.trim();
+    if (/\s/.test(core)) out.push([from + lead, from + lead + core.length]);
+  }
+  return out;
+}
+
+/** Label for a new reference link: the link text, lower-cased, spaces to dashes. */
+export function referenceLabel(text: string): string {
+  return (
+    text
+      .replace(/[[\]\\`*_]/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-') || 'link'
+  );
+}

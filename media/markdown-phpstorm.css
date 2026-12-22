@@ -1,0 +1,364 @@
+/*
+ * Storm Parity: PhpStorm's Markdown preview look for VS Code's built-in preview.
+ *
+ * The layout rules are PhpStorm's default.css (markdown plugin, "Reworked by IntelliJ Team", MIT, Copyright (c)
+ * JetBrains; adapted from github-markdown-css, MIT, Copyright (c) Sindre Sorhus). The colors follow PhpStorm's
+ * PreviewLAFThemeStyles: background and text from the editor theme, the rest from the stormParity.markdownPreview.*
+ * theme colors, whose defaults are PhpStorm's Dark / Light values.
+ *
+ * Everything applies only while the markdown-it plugin adds the .storm-ps marker to the page, i.e. while
+ * stormParity.markdown.previewStyle is "phpstorm". Alerts are styled in both styles (VS Code has none).
+ */
+
+body:has(.storm-ps) {
+  --storm-fg: color-mix(in srgb, var(--vscode-editor-foreground) 90%, white);
+  --storm-link: var(--vscode-stormParity-markdownPreview-link, #6b9bfa);
+  --storm-separator: var(--vscode-stormParity-markdownPreview-separator, #393b40);
+  --storm-info: var(--vscode-stormParity-markdownPreview-info, #6f737a);
+  --storm-fence: var(--vscode-stormParity-markdownPreview-fenceBackground, rgba(212, 222, 231, 0.098));
+  --storm-mono: "JetBrains Mono", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+
+  &.vscode-light {
+    --storm-fg: color-mix(in srgb, var(--vscode-editor-foreground) 90%, black);
+  }
+
+  & {
+    -webkit-text-size-adjust: 100%;
+    font-family: Helvetica, Arial, freesans, sans-serif;
+    font-size: var(--markdown-font-size, 14px);
+    line-height: 1.6;
+    word-wrap: break-word;
+    padding: 1em 2em;
+    margin: 0;
+    color: var(--storm-fg);
+    background-color: var(--vscode-editor-background);
+  }
+
+  .markdown-body > *:first-child,
+  .markdown-body > .storm-ps:first-child + * {
+    margin-top: 0 !important;
+  }
+
+  body, p, blockquote, ul, ol, dl, table, pre, code, tr {
+    color: var(--storm-fg);
+  }
+
+  strong { font-weight: bold; }
+  img { border: 0; max-width: 100%; box-sizing: border-box; }
+  * { box-sizing: border-box; }
+
+  a { color: var(--storm-link); text-decoration: none; }
+  a:hover, a:active { text-decoration: underline; }
+
+  hr {
+    height: 1px;
+    padding: 0;
+    margin: 20px 0;
+    border: 0 none;
+    background-color: var(--storm-separator);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    position: relative;
+    margin-top: 1em;
+    margin-bottom: 16px;
+    font-weight: bold;
+    line-height: 1.4;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  h1 { font-size: 2.2em; padding-top: 0.6em; }
+  h2 { font-size: 1.8em; line-height: 1.2; padding-top: 0.6em; }
+  h3 { font-size: 1.3em; line-height: 1; padding-top: 0.6em; }
+  h4, h5 { font-size: 1em; }
+  h6 { font-size: 1em; color: var(--storm-info); }
+
+  p, blockquote, ul, ol, dl, table, pre {
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  ul, ol { padding: 0 0 0 2em; }
+  ol ol, ul ol { list-style-type: lower-roman; }
+  ul ul ol, ul ol ol, ol ul ol, ol ol ol { list-style-type: lower-alpha; }
+  ul ul, ul ol, ol ol, ol ul { margin-top: 0; margin-bottom: 0; }
+  li > p { margin-top: 0; margin-bottom: 0; }
+  li p { margin-bottom: 0; }
+
+  dl { padding: 0; }
+  dl dt { padding: 0; margin-top: 16px; font-size: 1em; font-style: italic; font-weight: bold; }
+  dl dd { padding: 0 16px; margin: 0 0 16px; }
+
+  blockquote {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 10px 10px 10px 16px;
+    border-left: 2px solid var(--storm-separator);
+    border-radius: 0 3px 3px 0;
+    background-color: var(--storm-fence);
+  }
+  blockquote > :first-child { margin-top: 0; }
+  blockquote > :last-child { margin-bottom: 0; }
+  blockquote.markdown-alert { border-left-color: var(--storm-alert); }
+  blockquote.markdown-alert .markdown-alert-title { color: var(--storm-alert); }
+
+  table {
+    display: block;
+    width: 100%;
+    overflow: auto;
+    word-break: normal;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 1em;
+  }
+  table th { font-weight: bold; }
+  table th, table td {
+    padding: 6px 13px;
+    background: transparent;
+    border: 1px solid var(--storm-separator);
+  }
+  table tr { border-top: 1px solid var(--storm-separator); }
+  table > thead > tr > th { border-bottom: 1px solid var(--storm-separator); }
+  table > thead > tr > th,
+  table > thead > tr > td,
+  table > tbody > tr > th,
+  table > tbody > tr > td {
+    padding: 6px 13px;
+  }
+
+  code {
+    font: 0.9em var(--storm-mono);
+    padding: 0.2em 0.4em;
+    margin: 2px;
+    border-radius: 3px;
+    background-color: var(--storm-fence);
+    color: var(--storm-fg);
+  }
+
+  pre {
+    position: relative;
+    font: 0.85em var(--storm-mono);
+    padding: 16px;
+    overflow: auto;
+    line-height: 1.45;
+    border-radius: 3px;
+    border: 0;
+    background-color: var(--storm-fence);
+    white-space: pre;
+  }
+  pre > code, pre code {
+    display: inline;
+    max-width: initial;
+    padding: 0;
+    margin: 0;
+    overflow: initial;
+    font-size: 100%;
+    line-height: inherit;
+    word-wrap: normal;
+    word-break: normal;
+    white-space: pre;
+    background: transparent;
+    border: 0;
+  }
+
+  kbd {
+    font: 0.9em var(--storm-mono);
+    padding: 0.2em 0.4em;
+    margin: 2px;
+    border-radius: 3px;
+    border: 1px solid var(--storm-separator);
+    box-shadow: none;
+    background: transparent;
+    color: var(--storm-fg);
+  }
+
+  /* Task lists: PhpStorm draws its own checkbox. */
+  .task-list-item, .contains-task-list > li { list-style-type: none; }
+  .task-list-item + .task-list-item { margin-top: 3px; }
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    margin: 0 0.35em 0.25em -1.3em;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    position: relative;
+    vertical-align: middle;
+    color: var(--storm-fg);
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--storm-link);
+    background-color: color-mix(in srgb, var(--storm-link) 40%, transparent);
+  }
+  input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 4px;
+    height: 8px;
+    border-style: solid;
+    border-color: var(--storm-link);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .footnotes, section.footnotes {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--storm-separator);
+  }
+  hr.footnotes-sep { display: none; }
+
+  /* Front matter, shown as a plain block like PhpStorm. */
+  pre.frontmatter-header {
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Code fence copy button (VS Code's own button, in PhpStorm's place and look). */
+  .code-block-copy-button {
+    top: 4px;
+    left: 4px;
+    right: auto;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    background: transparent url("markdown/icons/copy_dark.svg") center / 14px no-repeat;
+    opacity: 0;
+    cursor: pointer;
+  }
+  &.vscode-light .code-block-copy-button { background-image: url("markdown/icons/copy.svg"); }
+  .code-block-copy-button > svg { display: none; }
+  .code-block-copy-button.copied { background-image: none; }
+  .code-block-copy-button.copied > svg { display: block; width: 14px; height: 14px; }
+  pre:hover > .code-block-copy-button { opacity: 1; }
+  .code-block-copy-button:hover { background-color: transparent; }
+  .code-block-copy-button::after {
+    content: "Copy to clipboard";
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s;
+    position: absolute;
+    left: 120%;
+    top: 0;
+    width: 120px;
+    padding: 2px 0;
+    border-radius: 6px;
+    background-color: rgba(85, 85, 85, 0.4);
+    color: #fff;
+    font: 10px Helvetica, Arial, sans-serif;
+    text-align: center;
+    z-index: 1;
+  }
+  .code-block-copy-button.copied::after { content: "Copied!"; }
+  .code-block-copy-button:hover::after,
+  .code-block-copy-button.copied::after {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Code highlighting in the editor's colors (PhpStorm Dark / Light new UI). */
+  pre code .hljs-keyword, pre code .hljs-literal, pre code .hljs-selector-tag, pre code .hljs-built_in { color: #cf8e6d; }
+  pre code .hljs-string, pre code .hljs-regexp, pre code .hljs-template-tag, pre code .hljs-addition { color: #6aab73; }
+  pre code .hljs-comment, pre code .hljs-quote, pre code .hljs-deletion { color: #7a7e85; }
+  pre code .hljs-number { color: #2aacb8; }
+  pre code .hljs-title, pre code .hljs-section, pre code .hljs-function .hljs-title { color: #56a8f5; }
+  pre code .hljs-variable, pre code .hljs-template-variable { color: #c77dbb; }
+  pre code .hljs-name, pre code .hljs-tag { color: #d5b778; }
+  pre code .hljs-attr, pre code .hljs-attribute, pre code .hljs-selector-attr { color: #bababa; }
+  pre code .hljs-meta { color: #b3ae60; }
+  pre code .hljs-type, pre code .hljs-class, pre code .hljs-params, pre code .hljs-symbol, pre code .hljs-link { color: var(--storm-fg); }
+  &.vscode-light {
+    pre code .hljs-keyword, pre code .hljs-literal, pre code .hljs-selector-tag, pre code .hljs-built_in { color: #0033b3; }
+    pre code .hljs-string, pre code .hljs-regexp, pre code .hljs-template-tag, pre code .hljs-addition { color: #067d17; }
+    pre code .hljs-comment, pre code .hljs-quote, pre code .hljs-deletion { color: #8c8c8c; font-style: italic; }
+    pre code .hljs-number { color: #1750eb; }
+    pre code .hljs-title, pre code .hljs-section, pre code .hljs-function .hljs-title { color: #00627a; }
+    pre code .hljs-variable, pre code .hljs-template-variable { color: #871094; }
+    pre code .hljs-name, pre code .hljs-tag { color: #0033b3; }
+    pre code .hljs-attr, pre code .hljs-attribute, pre code .hljs-selector-attr { color: #174ad4; }
+    pre code .hljs-meta { color: #9e880d; }
+  }
+
+  /* Mermaid (mermaid.css): centered, no fence background. */
+  .storm-mermaid { background: transparent; }
+}
+
+/* Run icons on shell fences (PhpStorm's commandRunner): links back to the extension. */
+.storm-run-line,
+.storm-run-block {
+  display: inline-block;
+  width: 0;
+  height: 1em;
+  text-decoration: none !important;
+}
+.storm-run-line::before,
+.storm-run-block::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: -1.3em;
+  vertical-align: text-top;
+  background: url("markdown/icons/run_dark.svg") center / 0.85em no-repeat;
+}
+.vscode-light .storm-run-line::before,
+.vscode-light .storm-run-block::before {
+  background-image: url("markdown/icons/run.svg");
+}
+.storm-run-block {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 1em;
+}
+.storm-run-block::before { margin-left: 0; }
+pre:has(.storm-run-line) .storm-run-block { display: none; }
+pre:has(.storm-run-line, .storm-run-block) { position: relative; padding-left: 2em; }
+
+/* GitHub alerts (> [!NOTE] ...), PhpStorm's markup and colors. */
+blockquote.markdown-alert {
+  --storm-alert: var(--vscode-stormParity-markdownAlert-note, #3993d4);
+  border-left: 2px solid var(--storm-alert);
+  padding: 10px 10px 10px 16px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--vscode-stormParity-markdownPreview-fenceBackground, rgba(212, 222, 231, 0.098));
+}
+blockquote.markdown-alert > :first-child { margin-top: 0; }
+blockquote.markdown-alert > :last-child { margin-bottom: 0; }
+blockquote.markdown-alert-tip { --storm-alert: var(--vscode-stormParity-markdownAlert-tip, #5c962c); }
+blockquote.markdown-alert-important { --storm-alert: var(--vscode-stormParity-markdownAlert-important, #a771bf); }
+blockquote.markdown-alert-warning { --storm-alert: var(--vscode-stormParity-markdownAlert-warning, #a68a0d); }
+blockquote.markdown-alert-caution { --storm-alert: var(--vscode-stormParity-markdownAlert-caution, #f0524f); }
+.markdown-alert-title {
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--storm-alert);
+}
+.markdown-alert-title + * { margin-top: 0; }
+.markdown-alert-title::before {
+  content: "";
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 8px;
+  flex-shrink: 0;
+  background: url("markdown/icons/alertNote_dark.svg") center / contain no-repeat;
+}
+.markdown-alert-tip .markdown-alert-title::before { background-image: url("markdown/icons/alertTip_dark.svg"); }
+.markdown-alert-important .markdown-alert-title::before { background-image: url("markdown/icons/alertImportant_dark.svg"); }
+.markdown-alert-warning .markdown-alert-title::before { background-image: url("markdown/icons/alertWarning_dark.svg"); }
+.markdown-alert-caution .markdown-alert-title::before { background-image: url("markdown/icons/alertCaution_dark.svg"); }
+.vscode-light .markdown-alert-note .markdown-alert-title::before { background-image: url("markdown/icons/alertNote.svg"); }
+.vscode-light .markdown-alert-tip .markdown-alert-title::before { background-image: url("markdown/icons/alertTip.svg"); }
+.vscode-light .markdown-alert-important .markdown-alert-title::before { background-image: url("markdown/icons/alertImportant.svg"); }
+.vscode-light .markdown-alert-warning .markdown-alert-title::before { background-image: url("markdown/icons/alertWarning.svg"); }
+.vscode-light .markdown-alert-caution .markdown-alert-title::before { background-image: url("markdown/icons/alertCaution.svg"); }
+.vscode-light blockquote.markdown-alert { background-color: var(--vscode-stormParity-markdownPreview-fenceBackground, rgba(212, 222, 231, 0.247)); }

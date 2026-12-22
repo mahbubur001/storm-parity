@@ -97,6 +97,13 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` â
 6. **Xdebug listen toggle**: PHP Debug's listen configuration as a status bar / toolbar toggle.
 7. **View Mode**: Presentation (Zen + zoom), Distraction Free (Zen), Full Screen, Centered Layout. Ctrl+` (PhpStorm's Quick Switch Scheme) stays VS Code's terminal toggle.
 
+### Phase 12: Markdown parity with PhpStorm 2026.2 (done 2026-12-22, 0.13.0)
+- Researched against the installed PhpStorm's Markdown plugin (default.css, the generated theme layer in `PreviewLAFThemeStyles`, actions, settings, inspections, icons); report and design preview in `docs/research/phpstorm-markdown.html`.
+- Preview: `media/markdown-phpstorm.css` is PhpStorm's stylesheet nested under `body:has(.storm-ps)`; the markdown-it plugin emits the marker only while `previewStyle` is `phpstorm`, so a setting change needs just a `markdown.preview.refresh`. Colors are contributed theme colors (`stormParity.markdownPreview.*`, `stormParity.markdownAlert.*`): webviews expose them as CSS variables.
+- Run from preview: the preview leaves `vscode:` links to VS Code, which routes them to our UriHandler (`/markdown/run`), only for files of the window, with a modal confirmation.
+- VS Code 1.151 already adds a copy button to preview code blocks: restyled, not replaced.
+- Not possible: floating selection toolbar, table inlay bars, collapsing links inline, problems inside code fences.
+
 ## Backlog (to evaluate)
 - Nothing queued.
 

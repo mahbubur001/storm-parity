@@ -1,10 +1,29 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { alertLines, alertMarker } from '../features/markdown/alerts';
 import { fenceBody, scanBlocks } from '../features/markdown/blocks';
-import { makeLink, setHeader, toggleStyle } from '../features/markdown/inline';
-import { indentItem, onEnter, outdentItem, renumberAfter, restartRun, toggleList } from '../features/markdown/lists';
+import { destinationsWithSpaces, linkAt, makeLink, referenceLabel, setHeader, shiftHeader, toggleStyle, unlink } from '../features/markdown/inline';
+import { inspect } from '../features/markdown/inspections';
+import { indentItem, misnumbered, onBackspace, onEnter, outdentItem, renumberAfter, restartRun, toggleList } from '../features/markdown/lists';
+import { isCommandLine } from '../features/markdown/markdownIt';
 import { reformat } from '../features/markdown/reformat';
-import { cellRange, columnAt, findTable, formatTable, insertColumn, insertRow, newTable, removeColumn, splitRow } from '../features/markdown/table';
+import {
+  cellRange,
+  cellRanges,
+  columnAt,
+  findTable,
+  formatTable,
+  hasSideBorders,
+  insertColumn,
+  insertRow,
+  moveColumn,
+  moveRow,
+  newTable,
+  pipesInCodeSpans,
+  removeColumn,
+  setAlign,
+  splitRow,
+} from '../features/markdown/table';
 import { buildToc, headings, slugify, tocRange } from '../features/markdown/toc';
 
 /** Applies a toggle at `[` `]` selection markers (or a `|` caret) and returns the line with the new selection marked. */
@@ -24,7 +43,27 @@ suite('markdown', () => {
 
   test('commands are registered', async () => {
     const all = await vscode.commands.getCommands(true);
-    for (const id of ['toggleBold', 'layout.split', 'generate', 'enter', 'tab', 'reformat', 'export', 'runBlock']) {
+    for (const id of [
+      'toggleBold',
+      'layout.split',
+      'generate',
+      'enter',
+      'tab',
+      'reformat',
+      'export',
+      'runBlock',
+      'headerUp',
+      'convertToReference',
+      'backspace',
+      'table.alignCenter',
+      'table.moveRowUp',
+      'table.selectColumn',
+      'preview.fontIncrease',
+      'preview.syncScrollOn',
+      'preview.changeLayout',
+      'layout.splitOn',
+      'layout.previewOn',
+    ]) {
       assert.ok(all.includes(`stormParity.markdown.${id}`), id);
     }
   });
@@ -65,6 +104,30 @@ suite('markdown', () => {
     assert.deepStrictEqual(makeLink('https://x.io', 0, 12), { text: '[](https://x.io)', start: 1, end: 1 });
   });
 
+  test('alerts', () => {
+    assert.deepStrictEqual(alertMarker('[!NOTE]\nText'), { type: 'note', length: 8 });
+    assert.deepStrictEqual(alertMarker('[!warning]'), { type: 'warning', length: 10 });
+    assert.strictEqual(alertMarker('[!NOTE] trailing'), undefined);
+    assert.strictEqual(alertMarker('[!OTHER]'), undefined);
+    const lines = ['> [!TIP]', '> text', '', '> quote', '> [!NOTE]', '```', '> [!CAUTION]', '```'];
+    assert.deepStrictEqual(alertLines(lines, scanBlocks(lines).code), [{ line: 0, type: 'tip', start: 2, end: 8 }]);
+  });
+
+  test('header levels and links', () => {
+    assert.strictEqual(shiftHeader('## A', -1), '# A');
+    assert.strictEqual(shiftHeader('# A', -1), undefined);
+    assert.strictEqual(shiftHeader('# A', 1), '## A');
+    assert.strictEqual(shiftHeader('###### A', 1), undefined);
+    assert.strictEqual(shiftHeader('text', 1), undefined);
+    const line = 'see [docs](a/b.md "T") and ![img](x.png)';
+    const link = linkAt(line, 6)!;
+    assert.deepStrictEqual([link.text, link.url, link.title], ['docs', 'a/b.md', '"T"']);
+    assert.strictEqual(linkAt(line, 30), undefined);
+    assert.deepStrictEqual(unlink(line, link), { text: 'see docs and ![img](x.png)', start: 4, end: 8 });
+    assert.deepStrictEqual(destinationsWithSpaces('[a](my file.md) [b](<ok file.md>) [c](x.md "a title")'), [[4, 14]]);
+    assert.strictEqual(referenceLabel('Getting *Started*'), 'getting-started');
+  });
+
   test('Enter continues and ends lists', () => {
     const apply = (line: string): string => {
       const ch = line.indexOf('|');
@@ -83,6 +146,24 @@ suite('markdown', () => {
     assert.strictEqual(apply('- |'), '|');
     assert.strictEqual(apply('plain|'), 'none');
     assert.strictEqual(apply('---|'), 'none');
+    assert.strictEqual(onEnter('3. c', 4, 'ones').kind === 'edit' && (onEnter('3. c', 4, 'ones') as any).text, '\n1. ');
+    assert.strictEqual((onEnter('3. c', 4, 'previous') as any).text, '\n3. ');
+  });
+
+  test('smart Backspace and numbering inspection', () => {
+    assert.deepStrictEqual(onBackspace(['- [ ] x'], 0, 6), { text: '- x', caret: 2 });
+    assert.deepStrictEqual(onBackspace(['- a', '  - b'], 1, 4), { text: '- b', caret: 2 });
+    assert.deepStrictEqual(onBackspace(['- a'], 0, 2), { text: 'a', caret: 0 });
+    assert.strictEqual(onBackspace(['- a'], 0, 3), undefined);
+    assert.deepStrictEqual(
+      misnumbered(['1. a', '3. b', '4. c']).map((m) => [m.line, m.expected, m.got]),
+      [
+        [1, 2, 3],
+        [2, 3, 4],
+      ],
+    );
+    assert.deepStrictEqual(misnumbered(['1. a', '1. b', '1. c']), []);
+    assert.deepStrictEqual(misnumbered(['5. a', '6. b']), []);
   });
 
   test('renumbering, nesting and list toggles', () => {
@@ -125,6 +206,44 @@ suite('markdown', () => {
     assert.deepStrictEqual(formatTable(insertColumn(t, 1))[0], '| a   |     | b   |');
     assert.deepStrictEqual(formatTable(removeColumn(t, 0)!), ['| b   |', '|-----|', '| d   |']);
     assert.deepStrictEqual(newTable(1, 2), ['| Column 1 | Column 2 |', '|----------|----------|', '|          |          |']);
+  });
+
+  test('tables: align, move, borders, pipes', () => {
+    const t = findTable(['| a | b |', '|---|---|', '| c | d |', '| e | f |'], 0)!;
+    assert.deepStrictEqual(formatTable(setAlign(t, 1, 'center'))[1], '|-----|:---:|');
+    assert.deepStrictEqual(formatTable(moveRow(t, 1, 1)!).slice(2), ['| e   | f   |', '| c   | d   |']);
+    assert.strictEqual(moveRow(t, 1, -1), undefined);
+    assert.deepStrictEqual(formatTable(moveColumn(t, 0, 1)!)[0], '| b   | a   |');
+    assert.strictEqual(moveColumn(t, 1, 1), undefined);
+    const bare = ['a | b', '--|--', 'c | d'];
+    assert.strictEqual(hasSideBorders(bare, findTable(bare, 0)!), false);
+    assert.strictEqual(hasSideBorders(['| a | b |', '|---|---|'], findTable(['| a | b |', '|---|---|'], 0)!), true);
+    assert.deepStrictEqual(pipesInCodeSpans('| `a|b` | `c\\|d` |'), [4]);
+    assert.deepStrictEqual(cellRanges('| a   | bb  |'), [
+      [2, 3],
+      [8, 10],
+    ]);
+  });
+
+  test('inspections', () => {
+    const lines = ['# A', '', '<!-- TOC -->', '* [Old](#old)', '<!-- TOC -->', '', '1. a', '3. b', '', 'a | b', '--|--', '', '[x](my file.md)'];
+    assert.deepStrictEqual(
+      inspect(lines).map((i) => [i.code, i.line]),
+      [
+        ['list-numbering', 7],
+        ['toc-outdated', 2],
+        ['table-borders', 9],
+        ['link-spaces', 12],
+      ],
+    );
+  });
+
+  test('preview run lines', () => {
+    assert.strictEqual(isCommandLine('bun install', undefined, 'bash'), true);
+    assert.strictEqual(isCommandLine('# comment', undefined, 'bash'), false);
+    assert.strictEqual(isCommandLine('  --flag', 'bun run x \\', 'bash'), false);
+    assert.strictEqual(isCommandLine('$ ls', undefined, 'console'), true);
+    assert.strictEqual(isCommandLine('file.txt', undefined, 'console'), false);
   });
 
   test('table of contents', () => {
@@ -206,6 +325,31 @@ suite('markdown', () => {
       const e = await open('say hel|lo\n');
       await vscode.commands.executeCommand('stormParity.markdown.toggleBold');
       assert.strictEqual(caretText(e), 'say **hel|lo**\n');
+    });
+
+    test('Create Link toggles a link off, headers move a level', async () => {
+      const e = await open('see [do|cs](x.md)\n## H\n');
+      await vscode.commands.executeCommand('stormParity.markdown.createLink');
+      assert.strictEqual(e.document.lineAt(0).text, 'see docs');
+      e.selection = new vscode.Selection(1, 3, 1, 3);
+      await vscode.commands.executeCommand('stormParity.markdown.headerUp');
+      assert.strictEqual(e.document.lineAt(1).text, '# H');
+      await vscode.commands.executeCommand('stormParity.markdown.headerDown');
+      await vscode.commands.executeCommand('stormParity.markdown.headerDown');
+      assert.strictEqual(e.document.lineAt(1).text, '### H');
+    });
+
+    test('Enter in a table cell inserts a line break; table alignment and moves', async () => {
+      const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: '| a | b |\n|---|---|\n| c | d |\n| e | f |\n' });
+      const e = await vscode.window.showTextDocument(doc);
+      e.selection = new vscode.Selection(2, 3, 2, 3);
+      await vscode.commands.executeCommand('stormParity.markdown.enter');
+      assert.strictEqual(e.document.lineAt(2).text, '| c<br/> | d |');
+      e.selection = new vscode.Selection(2, 2, 2, 2);
+      await vscode.commands.executeCommand('stormParity.markdown.table.moveRowDown');
+      assert.deepStrictEqual([e.document.lineAt(2).text, e.document.lineAt(3).text], ['| e      | f   |', '| c<br/> | d   |']);
+      await vscode.commands.executeCommand('stormParity.markdown.table.alignRight');
+      assert.strictEqual(e.document.lineAt(1).text, '|-------:|-----|');
     });
 
     test('Reformat Markdown', async () => {

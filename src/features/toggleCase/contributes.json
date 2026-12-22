@@ -13,7 +13,7 @@
       "command": "stormParity.toggleCase.toggleCase",
       "mac": "cmd+shift+u",
       "key": "ctrl+shift+u",
-      "when": "editorTextFocus && !editorReadonly"
+      "when": "editorTextFocus && !editorReadonly && (editorLangId != markdown || !config.stormParity.markdown.enabled)"
     },
     {
       "command": "stormParity.toggleCase.cycleCase",

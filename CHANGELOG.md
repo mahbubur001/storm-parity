@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0
+
+- **Markdown, closer to PhpStorm 2026.2** (researched against the installed IDE's Markdown plugin):
+  - **PhpStorm preview style**: PhpStorm's preview stylesheet with its theme-derived colors (`stormParity.markdown.previewStyle`, theme colors `stormParity.markdownPreview.*`), editor-colored code, a top-left copy button with *Copy to clipboard* / *Copied!*, front matter as a plain block.
+  - **Alerts** (`> [!NOTE]` ... `[!CAUTION]`) with PhpStorm's icons and colors in the preview, colored titles and gutter icons in the editor.
+  - **Run from the preview**: run icons next to shell commands, with PhpStorm's confirmation before anything runs.
+  - **Preview**: font size (Cmd+= / Cmd+-, reset, adjust), Sync Scroll toggle, split vertically or horizontally (*Change Preview Layout*).
+  - **Editing**: Cmd+Shift+S strikethrough, Cmd+Shift+C code, Cmd+Shift+U create / remove link, Cmd+U image; Increase / Decrease Header Level; Convert to Reference; PhpStorm's icons and floating toolbar order in the title bar.
+  - **Tables**: column alignment, move rows and columns, select row / column cells (right-click *Table* menu, *Align* / *Move* CodeLens), Shift+Enter adds a row, Enter in a cell inserts `<br/>`, optional reformat while typing.
+  - **Lists**: smart Backspace, numbering style (`stormParity.markdown.listNumbering`).
+  - **Inspections** with quick fixes: list numbering, outdated TOC, table side borders, pipes in code spans, links with spaces.
+  - **Gutter** image thumbnails, TOC folding, collapse by default, *Group documents with the same name* (Explorer file nesting).
+  - Storm New UI themes color Markdown like PhpStorm (purple italic headers, orange markers, green code and quotes, blue links).
+
 ## 0.12.0
 
 - **Storm New UI Dark** and **Storm New UI Light** color themes: IntelliJ's New UI palette and default editor colors.

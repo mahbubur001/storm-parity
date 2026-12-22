@@ -17,6 +17,11 @@ th, td { border: 1px solid #d1d9e0; padding: 6px 13px; }
 blockquote { margin: 0; padding: 0 1em; color: #59636e; border-left: .25em solid #d1d9e0; }
 img { max-width: 100%; }
 .storm-mermaid { text-align: center; }
+.storm-ps, .storm-run-line, .storm-run-block { display: none; }
+blockquote.markdown-alert { color: inherit; border-left-color: var(--alert); }
+.markdown-alert-title { font-weight: 600; color: var(--alert); }
+.markdown-alert-note { --alert: #063fdb; } .markdown-alert-tip { --alert: #067d17; } .markdown-alert-important { --alert: #b309b3; }
+.markdown-alert-warning { --alert: #b28c00; } .markdown-alert-caution { --alert: #ce0505; }
 `;
 
 function run(cmd: string, args: string[], cwd: string): Promise<void> {
