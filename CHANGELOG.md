@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+- **Storm New UI Dark** and **Storm New UI Light** color themes: IntelliJ's New UI palette and default editor colors.
+
 ## 0.11.1
 
 - The **Debug** button (status bar and title bar) only shows when the selected run configuration is a launch.json debug configuration. In PHP projects the bar is now Run Configuration, Run and the Xdebug listen toggle; *Debug...* stays in the Command Palette (Ctrl+Opt+D).

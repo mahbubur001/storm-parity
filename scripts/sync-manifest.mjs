@@ -25,6 +25,8 @@ const out = {
   configuration: [...(base.configuration ?? [])],
   walkthroughs: [...(base.walkthroughs ?? [])],
   taskDefinitions: [...(base.taskDefinitions ?? [])],
+  // Color themes are not features (they cannot be switched off by a setting): they live in the base manifest only.
+  themes: [...(base.themes ?? [])],
 };
 
 const mergeMap = (target, src) => {

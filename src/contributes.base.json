@@ -86,5 +86,17 @@
         }
       ]
     }
+  ],
+  "themes": [
+    {
+      "label": "Storm New UI Dark",
+      "uiTheme": "vs-dark",
+      "path": "./media/themes/storm-new-ui-dark.json"
+    },
+    {
+      "label": "Storm New UI Light",
+      "uiTheme": "vs",
+      "path": "./media/themes/storm-new-ui-light.json"
+    }
   ]
 }
