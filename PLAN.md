@@ -104,6 +104,12 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` â
 - VS Code 1.151 already adds a copy button to preview code blocks: restyled, not replaced.
 - Not possible: floating selection toolbar, table inlay bars, collapsing links inline, problems inside code fences.
 
+### Phase 13: Git and Commit parity (done 2026-12-22, 0.14.0)
+- Researched the installed PhpStorm's Git plugin, platform VCS UI and the user's own usage, with live screenshots through the PhpStorm MCP; report in `docs/research/phpstorm-git.html`.
+- `src/features/git`: Branches popup, Merge/Rebase widget, Conflicts resolver, VCS Operations, Push preview, dialogs, Rollback Lines (own line diff against the index), Annotate (decorations), history / compare. git CLI for everything; VS Code's Git API only for repositories and `toGitUri`.
+- Commit view lives in `changelists` (`commitView.ts`): a TreeView with `checkboxState` (the SCM view has no per-file checkboxes) and a WebviewView for the message. Amending an older commit = `--fixup` + `rebase -i --autosquash` with `GIT_SEQUENCE_EDITOR=true`.
+- Not built (GitLens covers it): the log window with filters and details, the interactive rebase editor. Cmd+9 opens VS Code's Graph view.
+
 ## Backlog (to evaluate)
 - Nothing queued.
 

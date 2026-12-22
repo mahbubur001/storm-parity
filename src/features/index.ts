@@ -24,6 +24,7 @@ import * as completeStatement from './completeStatement';
 import * as unwrap from './unwrap';
 import * as newPhpClass from './newPhpClass';
 import * as markdown from './markdown';
+import * as git from './git';
 import * as moveStatement from './moveStatement';
 import * as updateProject from './updateProject';
 import * as phpGenerate from './phpGenerate';
@@ -62,6 +63,7 @@ const features: Feature[] = [
   { id: 'unwrap', activate: unwrap.activate },
   { id: 'newPhpClass', activate: newPhpClass.activate },
   { id: 'markdown', activate: markdown.activate },
+  { id: 'git', activate: git.activate },
   { id: 'moveStatement', activate: moveStatement.activate },
   { id: 'updateProject', activate: updateProject.activate },
   { id: 'phpGenerate', activate: phpGenerate.activate },

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0
+
+- **Git and Commit, PhpStorm style** (researched against PhpStorm 2026.2 and screenshots of it):
+  - **Commit view** in the Activity Bar (Cmd+0): changes tree with checkboxes by changelist, Unversioned Files and Merge Conflicts; Amend with a last-commit picker, message history (Ctrl+M), Commit (Cmd+Enter / Cmd+K) and Commit and Push (Opt+Cmd+K); commit options popover with Author, Sign-off, Run Git hooks, Check TODO and post-commit checks.
+  - **Branches popup** from the status bar branch: Recent / Local / Remote / Tags with incoming and outgoing counts, favorites and every per-branch action (Smart Checkout, compare, rebase, merge, update, push, rename, delete with Restore).
+  - **Push...** (Shift+Cmd+K) with a preview of the outgoing commits, force with lease and protected branches.
+  - **Merge / Rebase widget** with Resolve / Continue / Abort and a **Conflicts** resolver (Accept Yours / Theirs / Merge).
+  - **Rollback Lines** (Opt+Cmd+Z), next / previous change keys, **Annotate** column, file history, history for selection, compare with branch or revision, a **Git** context submenu.
+  - Pull, Merge, Rebase, Reset, Stash / Unstash, New Branch, New Tag, Remotes, Revert, Undo and Edit message as Quick Pick dialogs with PhpStorm's options; VCS Operations popup; Cmd+9 opens the Graph view.
+  - Storm themes: PhpStorm's change marker and file status colors.
+
 ## 0.13.0
 
 - **Markdown, closer to PhpStorm 2026.2** (researched against the installed IDE's Markdown plugin):

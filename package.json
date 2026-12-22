@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -174,6 +174,140 @@
         "icon": "$(go-to-file)"
       },
       {
+        "command": "stormParity.commit.focus",
+        "title": "Commit Tool Window",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/commit.svg",
+          "dark": "media/git/icons/commit_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.commit",
+        "title": "Commit",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/commit.svg",
+          "dark": "media/git/icons/commit_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.commitAndPush",
+        "title": "Commit and Push...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/push.svg",
+          "dark": "media/git/icons/push_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.refresh",
+        "title": "Refresh",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/refresh.svg",
+          "dark": "media/git/icons/refresh_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.openChange",
+        "title": "Show Diff",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.showDiff",
+        "title": "Show Diff",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/diff.svg",
+          "dark": "media/git/icons/diff_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.rollback",
+        "title": "Rollback...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/revert.svg",
+          "dark": "media/git/icons/revert_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.addToVcs",
+        "title": "Add to VCS",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.ignore",
+        "title": "Add to .gitignore",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.commitFile",
+        "title": "Commit File...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.groupByDirectory",
+        "title": "Group by Directory",
+        "category": "Storm",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "stormParity.commit.ungroup",
+        "title": "Show Flat",
+        "category": "Storm",
+        "icon": "$(list-flat)"
+      },
+      {
+        "command": "stormParity.commit.toggleAmend",
+        "title": "Amend Commit",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.messageHistory",
+        "title": "Commit Message History...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/history.svg",
+          "dark": "media/git/icons/history_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.options",
+        "title": "Commit Options...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/settings.svg",
+          "dark": "media/git/icons/settings_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.commit.moveToChangelist",
+        "title": "Move to Another Changelist...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.setActiveList",
+        "title": "Set Active Changelist",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.renameList",
+        "title": "Edit Changelist...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.deleteList",
+        "title": "Delete Changelist",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.commit.openFile",
+        "title": "Open File",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.clipboardHistory.copy",
         "title": "Copy (Record in History)",
         "category": "Storm"
@@ -332,6 +466,210 @@
       {
         "command": "stormParity.externalLibraries.copyPath",
         "title": "Copy Path",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.branches",
+        "title": "Branches...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/branch.svg",
+          "dark": "media/git/icons/branch_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.operationMenu",
+        "title": "Git Operation in Progress...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.continue",
+        "title": "Continue Merge / Rebase",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.abort",
+        "title": "Abort Merge / Rebase",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.resolveConflicts",
+        "title": "Resolve Conflicts...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/merge.svg",
+          "dark": "media/git/icons/merge_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.vcsOperations",
+        "title": "VCS Operations Popup...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.rollbackLines",
+        "title": "Rollback Lines",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/revert.svg",
+          "dark": "media/git/icons/revert_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.rollbackFile",
+        "title": "Rollback File...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/revert.svg",
+          "dark": "media/git/icons/revert_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.showDiff",
+        "title": "Show Diff",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/diff.svg",
+          "dark": "media/git/icons/diff_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.showHistory",
+        "title": "Show History",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/history.svg",
+          "dark": "media/git/icons/history_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.showHistoryForSelection",
+        "title": "Show History for Selection",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.compareWithBranch",
+        "title": "Compare with Branch or Tag...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.compareWithRevision",
+        "title": "Compare with Revision...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.annotate",
+        "title": "Annotate with Git Blame",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.closeAnnotations",
+        "title": "Close Annotations",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.showCommit",
+        "title": "Show Commit",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.push",
+        "title": "Push...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/push.svg",
+          "dark": "media/git/icons/push_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.pull",
+        "title": "Pull...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.merge",
+        "title": "Merge...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.rebase",
+        "title": "Rebase...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.reset",
+        "title": "Reset HEAD...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.stash",
+        "title": "Stash Changes...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/stash.svg",
+          "dark": "media/git/icons/stash_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.stashSilently",
+        "title": "Stash Silently",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/stash.svg",
+          "dark": "media/git/icons/stash_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.unstash",
+        "title": "Unstash Changes...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.newBranch",
+        "title": "New Branch...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/add.svg",
+          "dark": "media/git/icons/add_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.newTag",
+        "title": "New Tag...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.remotes",
+        "title": "Manage Remotes...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.revertCommit",
+        "title": "Revert Commit...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.undoCommit",
+        "title": "Undo Last Commit...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.editMessage",
+        "title": "Edit Last Commit Message...",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.git.cherryPick",
+        "title": "Cherry-Pick...",
+        "category": "Storm",
+        "icon": {
+          "light": "media/git/icons/cherryPick.svg",
+          "dark": "media/git/icons/cherryPick_dark.svg"
+        }
+      },
+      {
+        "command": "stormParity.git.showLog",
+        "title": "Show Git Log",
         "category": "Storm"
       },
       {
@@ -1121,6 +1459,54 @@
         "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (editorTextFocus && !editorReadonly))"
       },
       {
+        "command": "stormParity.commit.focus",
+        "key": "alt+0",
+        "mac": "cmd+0",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled)"
+      },
+      {
+        "command": "stormParity.commit.commit",
+        "key": "ctrl+k",
+        "mac": "cmd+k",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.changes || focusedView == stormParity.commit.message || focusedView == workbench.scm))"
+      },
+      {
+        "command": "stormParity.commit.commitAndPush",
+        "key": "ctrl+alt+k",
+        "mac": "alt+cmd+k",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled)"
+      },
+      {
+        "command": "stormParity.commit.toggleAmend",
+        "key": "ctrl+alt+m",
+        "mac": "ctrl+alt+m",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.message))"
+      },
+      {
+        "command": "stormParity.commit.messageHistory",
+        "key": "ctrl+m",
+        "mac": "ctrl+m",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.message))"
+      },
+      {
+        "command": "stormParity.commit.options",
+        "key": "ctrl+o",
+        "mac": "ctrl+o",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.message))"
+      },
+      {
+        "command": "stormParity.commit.rollback",
+        "key": "ctrl+alt+z",
+        "mac": "alt+cmd+z",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.changes))"
+      },
+      {
+        "command": "stormParity.commit.showDiff",
+        "key": "ctrl+d",
+        "mac": "cmd+d",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.changelists.enabled && (focusedView == stormParity.commit.changes))"
+      },
+      {
         "command": "stormParity.clipboardHistory.copy",
         "key": "ctrl+c",
         "mac": "cmd+c",
@@ -1149,6 +1535,34 @@
         "mac": "cmd+alt+shift+c",
         "key": "ctrl+alt+shift+c",
         "when": "config.stormParity.keymap.enabled && (config.stormParity.copyReference.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "stormParity.git.rollbackLines",
+        "key": "ctrl+alt+z",
+        "mac": "alt+cmd+z",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.git.enabled && (editorTextFocus && resourceScheme == file && !editorReadonly))"
+      },
+      {
+        "command": "workbench.action.editor.nextChange",
+        "key": "ctrl+alt+shift+down",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.git.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "workbench.action.editor.previousChange",
+        "key": "ctrl+alt+shift+up",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.git.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "stormParity.git.push",
+        "key": "ctrl+shift+k",
+        "mac": "cmd+shift+k",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.git.enabled)"
+      },
+      {
+        "command": "stormParity.git.showLog",
+        "key": "alt+9",
+        "mac": "cmd+9",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.git.enabled)"
       },
       {
         "command": "stormParity.markdown.toggleBold",
@@ -1424,6 +1838,18 @@
     ],
     "submenus": [
       {
+        "id": "stormParity.commit.changelistsMenu",
+        "label": "Changelists",
+        "icon": {
+          "light": "media/git/icons/changelist.svg",
+          "dark": "media/git/icons/changelist_dark.svg"
+        }
+      },
+      {
+        "id": "stormParity.git.fileMenu",
+        "label": "Git"
+      },
+      {
         "id": "stormParity.markdown.headerMenu",
         "label": "Set Header Style",
         "icon": {
@@ -1464,6 +1890,66 @@
         },
         {
           "command": "stormParity.changelists.openFile",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.openChange",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.showDiff",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.rollback",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.addToVcs",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.ignore",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.groupByDirectory",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.ungroup",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.toggleAmend",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.moveToChangelist",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.setActiveList",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.renameList",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.deleteList",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.openFile",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.messageHistory",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.commit.options",
           "when": "false"
         },
         {
@@ -1517,6 +2003,22 @@
         {
           "command": "stormParity.externalLibraries.refresh",
           "when": "false"
+        },
+        {
+          "command": "stormParity.git.showCommit",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.git.closeAnnotations",
+          "when": "false"
+        },
+        {
+          "command": "stormParity.git.continue",
+          "when": "stormParity.git.operation"
+        },
+        {
+          "command": "stormParity.git.abort",
+          "when": "stormParity.git.operation"
         },
         {
           "command": "stormParity.localHistory.showHistory",
@@ -2020,51 +2522,52 @@
           "when": "scmProvider == stormParity.changelists"
         }
       ],
-      "editor/context": [
-        {
-          "command": "stormParity.compareClipboard.compare",
-          "group": "9_cutcopypaste@20"
-        },
-        {
-          "command": "stormParity.copyReference.copyReference",
-          "group": "9_cutcopypaste@10"
-        },
-        {
-          "command": "stormParity.copyReference.copyReferenceAs",
-          "group": "9_cutcopypaste@11"
-        },
-        {
-          "command": "stormParity.localHistory.showHistory",
-          "when": "resourceScheme == file",
-          "group": "z_storm@10"
-        },
-        {
-          "command": "stormParity.localHistory.showHistoryForSelection",
-          "when": "resourceScheme == file && editorHasSelection",
-          "group": "z_storm@11"
-        },
-        {
-          "submenu": "stormParity.markdown.contextMenu",
-          "when": "editorLangId == markdown",
-          "group": "1_modification@90"
-        },
-        {
-          "submenu": "stormParity.markdown.tableMenu",
-          "when": "editorLangId == markdown && stormParity.markdown.inTable",
-          "group": "1_modification@91"
-        },
-        {
-          "command": "stormParity.phpGenerate.generate",
-          "when": "editorLangId == php",
-          "group": "1_modification@91"
-        },
-        {
-          "command": "stormParity.scratches.newFromSelection",
-          "when": "editorHasSelection",
-          "group": "9_cutcopypaste@9"
-        }
-      ],
       "view/title": [
+        {
+          "command": "stormParity.commit.refresh",
+          "when": "view == stormParity.commit.changes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "stormParity.commit.rollback",
+          "when": "view == stormParity.commit.changes",
+          "group": "navigation@2"
+        },
+        {
+          "command": "stormParity.commit.showDiff",
+          "when": "view == stormParity.commit.changes",
+          "group": "navigation@3"
+        },
+        {
+          "submenu": "stormParity.commit.changelistsMenu",
+          "when": "view == stormParity.commit.changes",
+          "group": "navigation@4"
+        },
+        {
+          "command": "stormParity.git.stashSilently",
+          "when": "view == stormParity.commit.changes && config.stormParity.git.enabled",
+          "group": "navigation@5"
+        },
+        {
+          "command": "stormParity.commit.groupByDirectory",
+          "when": "view == stormParity.commit.changes && !stormParity.commit.groupByDirectory",
+          "group": "navigation@6"
+        },
+        {
+          "command": "stormParity.commit.ungroup",
+          "when": "view == stormParity.commit.changes && stormParity.commit.groupByDirectory",
+          "group": "navigation@6"
+        },
+        {
+          "command": "stormParity.commit.messageHistory",
+          "when": "view == stormParity.commit.message",
+          "group": "navigation@1"
+        },
+        {
+          "command": "stormParity.commit.options",
+          "when": "view == stormParity.commit.message",
+          "group": "navigation@2"
+        },
         {
           "command": "stormParity.composer.require",
           "when": "view == stormParity.composer",
@@ -2131,7 +2634,89 @@
           "group": "more@1"
         }
       ],
+      "stormParity.commit.changelistsMenu": [
+        {
+          "command": "stormParity.changelists.new",
+          "group": "1@1"
+        },
+        {
+          "command": "stormParity.changelists.rename",
+          "group": "1@2"
+        },
+        {
+          "command": "stormParity.changelists.delete",
+          "group": "1@3"
+        },
+        {
+          "command": "stormParity.changelists.setActive",
+          "group": "1@4"
+        },
+        {
+          "command": "stormParity.commit.moveToChangelist",
+          "group": "1@5"
+        }
+      ],
       "view/item/context": [
+        {
+          "command": "stormParity.commit.showDiff",
+          "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./",
+          "group": "1_open@1"
+        },
+        {
+          "command": "stormParity.commit.openFile",
+          "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.deleted",
+          "group": "1_open@2"
+        },
+        {
+          "command": "stormParity.commit.rollback",
+          "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.untracked && viewItem != file.conflict",
+          "group": "2_change@1"
+        },
+        {
+          "command": "stormParity.commit.moveToChangelist",
+          "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.untracked",
+          "group": "2_change@2"
+        },
+        {
+          "command": "stormParity.commit.addToVcs",
+          "when": "view == stormParity.commit.changes && viewItem == file.untracked",
+          "group": "2_change@3"
+        },
+        {
+          "command": "stormParity.commit.ignore",
+          "when": "view == stormParity.commit.changes && viewItem == file.untracked",
+          "group": "2_change@4"
+        },
+        {
+          "command": "stormParity.git.resolveConflicts",
+          "when": "view == stormParity.commit.changes && (viewItem == file.conflict || viewItem == conflicts)",
+          "group": "inline"
+        },
+        {
+          "command": "stormParity.git.resolveConflicts",
+          "when": "view == stormParity.commit.changes && (viewItem == file.conflict || viewItem == conflicts)",
+          "group": "1_open@0"
+        },
+        {
+          "command": "stormParity.commit.addToVcs",
+          "when": "view == stormParity.commit.changes && viewItem == unversioned",
+          "group": "1_vcs@1"
+        },
+        {
+          "command": "stormParity.commit.setActiveList",
+          "when": "view == stormParity.commit.changes && viewItem == list",
+          "group": "1_list@1"
+        },
+        {
+          "command": "stormParity.commit.renameList",
+          "when": "view == stormParity.commit.changes && viewItem =~ /^list/",
+          "group": "1_list@2"
+        },
+        {
+          "command": "stormParity.commit.deleteList",
+          "when": "view == stormParity.commit.changes && viewItem == list",
+          "group": "1_list@3"
+        },
         {
           "command": "stormParity.composer.runScript",
           "when": "view == stormParity.composer && viewItem == composerScript",
@@ -2218,7 +2803,61 @@
           "group": "2_reveal@1"
         }
       ],
+      "editor/context": [
+        {
+          "command": "stormParity.compareClipboard.compare",
+          "group": "9_cutcopypaste@20"
+        },
+        {
+          "command": "stormParity.copyReference.copyReference",
+          "group": "9_cutcopypaste@10"
+        },
+        {
+          "command": "stormParity.copyReference.copyReferenceAs",
+          "group": "9_cutcopypaste@11"
+        },
+        {
+          "submenu": "stormParity.git.fileMenu",
+          "when": "resourceScheme == file && gitOpenRepositoryCount != 0",
+          "group": "1_modification@95"
+        },
+        {
+          "command": "stormParity.localHistory.showHistory",
+          "when": "resourceScheme == file",
+          "group": "z_storm@10"
+        },
+        {
+          "command": "stormParity.localHistory.showHistoryForSelection",
+          "when": "resourceScheme == file && editorHasSelection",
+          "group": "z_storm@11"
+        },
+        {
+          "submenu": "stormParity.markdown.contextMenu",
+          "when": "editorLangId == markdown",
+          "group": "1_modification@90"
+        },
+        {
+          "submenu": "stormParity.markdown.tableMenu",
+          "when": "editorLangId == markdown && stormParity.markdown.inTable",
+          "group": "1_modification@91"
+        },
+        {
+          "command": "stormParity.phpGenerate.generate",
+          "when": "editorLangId == php",
+          "group": "1_modification@91"
+        },
+        {
+          "command": "stormParity.scratches.newFromSelection",
+          "when": "editorHasSelection",
+          "group": "9_cutcopypaste@9"
+        }
+      ],
       "explorer/context": [
+        {
+          "submenu": "stormParity.git.fileMenu",
+          "when": "!explorerResourceIsFolder && gitOpenRepositoryCount != 0",
+          "group": "7_modification@95"
+        },
         {
           "command": "stormParity.localHistory.showHistory",
           "when": "resourceScheme == file && !explorerResourceIsFolder",
@@ -2243,6 +2882,87 @@
           "command": "stormParity.newPhpClass.create",
           "when": "explorerResourceIsFolder && resourceScheme == file",
           "group": "navigation@9"
+        }
+      ],
+      "editor/lineNumber/context": [
+        {
+          "command": "stormParity.git.annotate",
+          "when": "!stormParity.git.annotated && resourceScheme == file",
+          "group": "1_git@1"
+        },
+        {
+          "command": "stormParity.git.closeAnnotations",
+          "when": "stormParity.git.annotated",
+          "group": "1_git@1"
+        }
+      ],
+      "stormParity.git.fileMenu": [
+        {
+          "command": "stormParity.git.showDiff",
+          "group": "1_diff@1"
+        },
+        {
+          "command": "stormParity.git.compareWithBranch",
+          "group": "1_diff@2"
+        },
+        {
+          "command": "stormParity.git.compareWithRevision",
+          "group": "1_diff@3"
+        },
+        {
+          "command": "stormParity.git.showHistory",
+          "group": "2_history@1"
+        },
+        {
+          "command": "stormParity.git.showHistoryForSelection",
+          "group": "2_history@2",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "stormParity.git.annotate",
+          "group": "2_history@3",
+          "when": "!stormParity.git.annotated"
+        },
+        {
+          "command": "stormParity.git.closeAnnotations",
+          "group": "2_history@3",
+          "when": "stormParity.git.annotated"
+        },
+        {
+          "command": "stormParity.git.rollbackLines",
+          "group": "3_rollback@1"
+        },
+        {
+          "command": "stormParity.git.rollbackFile",
+          "group": "3_rollback@2"
+        },
+        {
+          "command": "stormParity.git.branches",
+          "group": "4_repo@1"
+        },
+        {
+          "command": "stormParity.git.push",
+          "group": "4_repo@2"
+        },
+        {
+          "command": "stormParity.git.pull",
+          "group": "4_repo@3"
+        },
+        {
+          "command": "stormParity.git.merge",
+          "group": "4_repo@4"
+        },
+        {
+          "command": "stormParity.git.rebase",
+          "group": "4_repo@5"
+        },
+        {
+          "command": "stormParity.git.stash",
+          "group": "5_stash@1"
+        },
+        {
+          "command": "stormParity.git.unstash",
+          "group": "5_stash@2"
         }
       ],
       "editor/title": [
@@ -2579,22 +3299,38 @@
       ]
     },
     "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stormCommit",
+          "title": "Commit",
+          "icon": "media/git/icons/toolwindowCommit_dark.svg"
+        },
+        {
+          "id": "stormParityScratches",
+          "title": "Scratches",
+          "icon": "media/scratches.svg"
+        }
+      ],
       "secondarySidebar": [
         {
           "id": "stormParityComposer",
           "title": "Composer",
           "icon": "media/composer.svg"
         }
-      ],
-      "activitybar": [
-        {
-          "id": "stormParityScratches",
-          "title": "Scratches",
-          "icon": "media/scratches.svg"
-        }
       ]
     },
     "views": {
+      "stormCommit": [
+        {
+          "id": "stormParity.commit.changes",
+          "name": "Local Changes"
+        },
+        {
+          "type": "webview",
+          "id": "stormParity.commit.message",
+          "name": "Commit Message"
+        }
+      ],
       "stormParityComposer": [
         {
           "id": "stormParity.composer",
@@ -2831,6 +3567,31 @@
             "type": "boolean",
             "default": false,
             "description": "Show the number of changed files as a badge on the Changelists provider (off by default to avoid double counting with Git)."
+          },
+          "stormParity.changelists.commit.signOff": {
+            "type": "boolean",
+            "default": false,
+            "description": "Commit options: add a Signed-off-by line (git commit --signoff)."
+          },
+          "stormParity.changelists.commit.runHooks": {
+            "type": "boolean",
+            "default": true,
+            "description": "Commit options: run Git hooks (off commits with --no-verify)."
+          },
+          "stormParity.changelists.commit.checkTodo": {
+            "type": "boolean",
+            "default": true,
+            "description": "Commit options: report TODO / FIXME comments added by the commit (PhpStorm's Check TODO)."
+          },
+          "stormParity.changelists.commit.postponeChecks": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Run the advanced checks (Analyze code, Check TODO) after the commit is done; problems are reported but don't block it, like PhpStorm."
+          },
+          "stormParity.changelists.commit.afterCommitTask": {
+            "type": "string",
+            "default": "",
+            "description": "Commit options: a task to run after each commit (PhpStorm's After Commit > Run tool)."
           }
         }
       },
@@ -2970,8 +3731,25 @@
         }
       },
       {
-        "title": "Local History",
+        "title": "Git",
         "order": 19,
+        "properties": {
+          "stormParity.git.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Git feature (reload required)."
+          },
+          "stormParity.git.protectedBranches": {
+            "type": "string",
+            "default": "master; main",
+            "markdownDescription": "Branches you can't force push to, separated by `;` (wildcards `*` allowed), like PhpStorm's *Protected branches*."
+          }
+        }
+      },
+      {
+        "title": "Local History",
+        "order": 20,
         "properties": {
           "stormParity.localHistory.enabled": {
             "type": "boolean",
@@ -3012,7 +3790,7 @@
       },
       {
         "title": "Markdown",
-        "order": 20,
+        "order": 21,
         "properties": {
           "stormParity.markdown.enabled": {
             "type": "boolean",
@@ -3174,7 +3952,7 @@
       },
       {
         "title": "Move Statement",
-        "order": 21,
+        "order": 22,
         "properties": {
           "stormParity.moveStatement.enabled": {
             "type": "boolean",
@@ -3186,7 +3964,7 @@
       },
       {
         "title": "New PHP Class",
-        "order": 22,
+        "order": 23,
         "properties": {
           "stormParity.newPhpClass.enabled": {
             "type": "boolean",
@@ -3203,7 +3981,7 @@
       },
       {
         "title": "Open Folder",
-        "order": 23,
+        "order": 24,
         "properties": {
           "stormParity.openFolder.enabled": {
             "type": "boolean",
@@ -3231,7 +4009,7 @@
       },
       {
         "title": "PHP Generate",
-        "order": 24,
+        "order": 25,
         "properties": {
           "stormParity.phpGenerate.enabled": {
             "type": "boolean",
@@ -3248,7 +4026,7 @@
       },
       {
         "title": "PHP Include Navigation",
-        "order": 25,
+        "order": 26,
         "properties": {
           "stormParity.phpIncludes.enabled": {
             "type": "boolean",
@@ -3260,7 +4038,7 @@
       },
       {
         "title": "Postfix Completion (PHP)",
-        "order": 26,
+        "order": 27,
         "properties": {
           "stormParity.postfix.enabled": {
             "type": "boolean",
@@ -3272,7 +4050,7 @@
       },
       {
         "title": "Project Color",
-        "order": 27,
+        "order": 28,
         "properties": {
           "stormParity.projectColor.enabled": {
             "type": "boolean",
@@ -3289,7 +4067,7 @@
       },
       {
         "title": "Project Tree",
-        "order": 28,
+        "order": 29,
         "properties": {
           "stormParity.projectTree.enabled": {
             "type": "boolean",
@@ -3333,7 +4111,7 @@
       },
       {
         "title": "Recent Locations",
-        "order": 29,
+        "order": 30,
         "properties": {
           "stormParity.recentLocations.enabled": {
             "type": "boolean",
@@ -3359,7 +4137,7 @@
       },
       {
         "title": "Run Widget",
-        "order": 30,
+        "order": 31,
         "properties": {
           "stormParity.run.enabled": {
             "type": "boolean",
@@ -3381,7 +4159,7 @@
       },
       {
         "title": "Scratch Files",
-        "order": 31,
+        "order": 32,
         "properties": {
           "stormParity.scratches.enabled": {
             "type": "boolean",
@@ -3398,7 +4176,7 @@
       },
       {
         "title": "searchEverywhere",
-        "order": 32,
+        "order": 33,
         "properties": {
           "stormParity.searchEverywhere.enabled": {
             "type": "boolean",
@@ -3410,7 +4188,7 @@
       },
       {
         "title": "Select In",
-        "order": 33,
+        "order": 34,
         "properties": {
           "stormParity.selectIn.enabled": {
             "type": "boolean",
@@ -3422,7 +4200,7 @@
       },
       {
         "title": "Surround With",
-        "order": 34,
+        "order": 35,
         "properties": {
           "stormParity.surroundWith.enabled": {
             "type": "boolean",
@@ -3434,7 +4212,7 @@
       },
       {
         "title": "Terminal",
-        "order": 35,
+        "order": 36,
         "properties": {
           "stormParity.terminal.enabled": {
             "type": "boolean",
@@ -3451,7 +4229,7 @@
       },
       {
         "title": "toggleCase",
-        "order": 36,
+        "order": 37,
         "properties": {
           "stormParity.toggleCase.enabled": {
             "type": "boolean",
@@ -3463,7 +4241,7 @@
       },
       {
         "title": "Title Bar Toolbar",
-        "order": 37,
+        "order": 38,
         "properties": {
           "stormParity.toolbar.enabled": {
             "type": "boolean",
@@ -3511,7 +4289,7 @@
       },
       {
         "title": "Unwrap / Remove",
-        "order": 38,
+        "order": 39,
         "properties": {
           "stormParity.unwrap.enabled": {
             "type": "boolean",
@@ -3523,7 +4301,7 @@
       },
       {
         "title": "Update Project",
-        "order": 39,
+        "order": 40,
         "properties": {
           "stormParity.updateProject.enabled": {
             "type": "boolean",

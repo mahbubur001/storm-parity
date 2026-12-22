@@ -47,7 +47,12 @@ function activateProjectWidget(ctx: vscode.ExtensionContext): void {
   branch.name = 'Branch';
   branch.command = 'stormParity.toolbar.branchMenu';
   let counts = { ahead: 0, behind: 0 };
-  ctx.subscriptions.push(vscode.commands.registerCommand('stormParity.toolbar.branchMenu', () => branchMenu(counts.ahead, counts.behind)));
+  ctx.subscriptions.push(
+    vscode.commands.registerCommand('stormParity.toolbar.branchMenu', () =>
+      // The Git feature's full Branches popup when it is on, else the short Git menu.
+      vscode.workspace.getConfiguration('stormParity.git').get<boolean>('enabled', true) ? vscode.commands.executeCommand('stormParity.git.branches') : branchMenu(counts.ahead, counts.behind),
+    ),
+  );
 
   let api: GitAPI | undefined;
   const repoSubs = new Map<GitRepository, vscode.Disposable>();

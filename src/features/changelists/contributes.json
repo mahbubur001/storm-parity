@@ -13,20 +13,58 @@
     { "command": "stormParity.changelists.commitOptions", "title": "Before Commit Checks...", "category": "Storm", "icon": "$(settings-gear)" },
     { "command": "stormParity.changelists.refresh", "title": "Refresh Changelists", "category": "Storm", "icon": "$(refresh)" },
     { "command": "stormParity.changelists.openChange", "title": "Open Changes", "category": "Storm", "icon": "$(compare-changes)" },
-    { "command": "stormParity.changelists.openFile", "title": "Open File", "category": "Storm", "icon": "$(go-to-file)" }
+    { "command": "stormParity.changelists.openFile", "title": "Open File", "category": "Storm", "icon": "$(go-to-file)" },
+    { "command": "stormParity.commit.focus", "title": "Commit Tool Window", "category": "Storm", "icon": {"light": "media/git/icons/commit.svg", "dark": "media/git/icons/commit_dark.svg"} },
+    { "command": "stormParity.commit.commit", "title": "Commit", "category": "Storm", "icon": {"light": "media/git/icons/commit.svg", "dark": "media/git/icons/commit_dark.svg"} },
+    { "command": "stormParity.commit.commitAndPush", "title": "Commit and Push...", "category": "Storm", "icon": {"light": "media/git/icons/push.svg", "dark": "media/git/icons/push_dark.svg"} },
+    { "command": "stormParity.commit.refresh", "title": "Refresh", "category": "Storm", "icon": {"light": "media/git/icons/refresh.svg", "dark": "media/git/icons/refresh_dark.svg"} },
+    { "command": "stormParity.commit.openChange", "title": "Show Diff", "category": "Storm" },
+    { "command": "stormParity.commit.showDiff", "title": "Show Diff", "category": "Storm", "icon": {"light": "media/git/icons/diff.svg", "dark": "media/git/icons/diff_dark.svg"} },
+    { "command": "stormParity.commit.rollback", "title": "Rollback...", "category": "Storm", "icon": {"light": "media/git/icons/revert.svg", "dark": "media/git/icons/revert_dark.svg"} },
+    { "command": "stormParity.commit.addToVcs", "title": "Add to VCS", "category": "Storm" },
+    { "command": "stormParity.commit.ignore", "title": "Add to .gitignore", "category": "Storm" },
+    { "command": "stormParity.commit.commitFile", "title": "Commit File...", "category": "Storm" },
+    { "command": "stormParity.commit.groupByDirectory", "title": "Group by Directory", "category": "Storm", "icon": "$(list-tree)" },
+    { "command": "stormParity.commit.ungroup", "title": "Show Flat", "category": "Storm", "icon": "$(list-flat)" },
+    { "command": "stormParity.commit.toggleAmend", "title": "Amend Commit", "category": "Storm" },
+    { "command": "stormParity.commit.messageHistory", "title": "Commit Message History...", "category": "Storm", "icon": {"light": "media/git/icons/history.svg", "dark": "media/git/icons/history_dark.svg"} },
+    { "command": "stormParity.commit.options", "title": "Commit Options...", "category": "Storm", "icon": {"light": "media/git/icons/settings.svg", "dark": "media/git/icons/settings_dark.svg"} },
+    { "command": "stormParity.commit.moveToChangelist", "title": "Move to Another Changelist...", "category": "Storm" },
+    { "command": "stormParity.commit.setActiveList", "title": "Set Active Changelist", "category": "Storm" },
+    { "command": "stormParity.commit.renameList", "title": "Edit Changelist...", "category": "Storm" },
+    { "command": "stormParity.commit.deleteList", "title": "Delete Changelist", "category": "Storm" },
+    { "command": "stormParity.commit.openFile", "title": "Open File", "category": "Storm" }
   ],
   "keybindings": [
-    {
-      "command": "stormParity.changelists.moveFiles",
-      "mac": "alt+shift+m",
-      "key": "alt+shift+m",
-      "when": "editorTextFocus && !editorReadonly"
-    }
+    { "command": "stormParity.changelists.moveFiles", "mac": "alt+shift+m", "key": "alt+shift+m", "when": "editorTextFocus && !editorReadonly" },
+    { "command": "stormParity.commit.focus", "key": "alt+0", "mac": "cmd+0" },
+    { "command": "stormParity.commit.commit", "key": "ctrl+k", "mac": "cmd+k", "when": "focusedView == stormParity.commit.changes || focusedView == stormParity.commit.message || focusedView == workbench.scm" },
+    { "command": "stormParity.commit.commitAndPush", "key": "ctrl+alt+k", "mac": "alt+cmd+k" },
+    { "command": "stormParity.commit.toggleAmend", "key": "ctrl+alt+m", "mac": "ctrl+alt+m", "when": "focusedView == stormParity.commit.message" },
+    { "command": "stormParity.commit.messageHistory", "key": "ctrl+m", "mac": "ctrl+m", "when": "focusedView == stormParity.commit.message" },
+    { "command": "stormParity.commit.options", "key": "ctrl+o", "mac": "ctrl+o", "when": "focusedView == stormParity.commit.message" },
+    { "command": "stormParity.commit.rollback", "key": "ctrl+alt+z", "mac": "alt+cmd+z", "when": "focusedView == stormParity.commit.changes" },
+    { "command": "stormParity.commit.showDiff", "key": "ctrl+d", "mac": "cmd+d", "when": "focusedView == stormParity.commit.changes" }
   ],
   "menus": {
     "commandPalette": [
       { "command": "stormParity.changelists.openChange", "when": "false" },
-      { "command": "stormParity.changelists.openFile", "when": "false" }
+      { "command": "stormParity.changelists.openFile", "when": "false" },
+      { "command": "stormParity.commit.openChange", "when": "false" },
+      { "command": "stormParity.commit.showDiff", "when": "false" },
+      { "command": "stormParity.commit.rollback", "when": "false" },
+      { "command": "stormParity.commit.addToVcs", "when": "false" },
+      { "command": "stormParity.commit.ignore", "when": "false" },
+      { "command": "stormParity.commit.groupByDirectory", "when": "false" },
+      { "command": "stormParity.commit.ungroup", "when": "false" },
+      { "command": "stormParity.commit.toggleAmend", "when": "false" },
+      { "command": "stormParity.commit.moveToChangelist", "when": "false" },
+      { "command": "stormParity.commit.setActiveList", "when": "false" },
+      { "command": "stormParity.commit.renameList", "when": "false" },
+      { "command": "stormParity.commit.deleteList", "when": "false" },
+      { "command": "stormParity.commit.openFile", "when": "false" },
+      { "command": "stormParity.commit.messageHistory", "when": "false" },
+      { "command": "stormParity.commit.options", "when": "false" }
     ],
     "scm/title": [
       { "command": "stormParity.changelists.commitActive", "group": "navigation@1", "when": "scmProvider == stormParity.changelists" },
@@ -51,6 +89,38 @@
       { "command": "stormParity.changelists.openChange", "group": "1_open@1", "when": "scmProvider == stormParity.changelists" },
       { "command": "stormParity.changelists.openFile", "group": "1_open@2", "when": "scmProvider == stormParity.changelists && scmResourceState != deleted" },
       { "command": "stormParity.changelists.moveFiles", "group": "2_list@1", "when": "scmProvider == stormParity.changelists" }
+    ],
+    "view/title": [
+      { "command": "stormParity.commit.refresh", "when": "view == stormParity.commit.changes", "group": "navigation@1" },
+      { "command": "stormParity.commit.rollback", "when": "view == stormParity.commit.changes", "group": "navigation@2" },
+      { "command": "stormParity.commit.showDiff", "when": "view == stormParity.commit.changes", "group": "navigation@3" },
+      { "submenu": "stormParity.commit.changelistsMenu", "when": "view == stormParity.commit.changes", "group": "navigation@4" },
+      { "command": "stormParity.git.stashSilently", "when": "view == stormParity.commit.changes && config.stormParity.git.enabled", "group": "navigation@5" },
+      { "command": "stormParity.commit.groupByDirectory", "when": "view == stormParity.commit.changes && !stormParity.commit.groupByDirectory", "group": "navigation@6" },
+      { "command": "stormParity.commit.ungroup", "when": "view == stormParity.commit.changes && stormParity.commit.groupByDirectory", "group": "navigation@6" },
+      { "command": "stormParity.commit.messageHistory", "when": "view == stormParity.commit.message", "group": "navigation@1" },
+      { "command": "stormParity.commit.options", "when": "view == stormParity.commit.message", "group": "navigation@2" }
+    ],
+    "stormParity.commit.changelistsMenu": [
+      { "command": "stormParity.changelists.new", "group": "1@1" },
+      { "command": "stormParity.changelists.rename", "group": "1@2" },
+      { "command": "stormParity.changelists.delete", "group": "1@3" },
+      { "command": "stormParity.changelists.setActive", "group": "1@4" },
+      { "command": "stormParity.commit.moveToChangelist", "group": "1@5" }
+    ],
+    "view/item/context": [
+      { "command": "stormParity.commit.showDiff", "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./", "group": "1_open@1" },
+      { "command": "stormParity.commit.openFile", "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.deleted", "group": "1_open@2" },
+      { "command": "stormParity.commit.rollback", "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.untracked && viewItem != file.conflict", "group": "2_change@1" },
+      { "command": "stormParity.commit.moveToChangelist", "when": "view == stormParity.commit.changes && viewItem =~ /^file\\./ && viewItem != file.untracked", "group": "2_change@2" },
+      { "command": "stormParity.commit.addToVcs", "when": "view == stormParity.commit.changes && viewItem == file.untracked", "group": "2_change@3" },
+      { "command": "stormParity.commit.ignore", "when": "view == stormParity.commit.changes && viewItem == file.untracked", "group": "2_change@4" },
+      { "command": "stormParity.git.resolveConflicts", "when": "view == stormParity.commit.changes && (viewItem == file.conflict || viewItem == conflicts)", "group": "inline" },
+      { "command": "stormParity.git.resolveConflicts", "when": "view == stormParity.commit.changes && (viewItem == file.conflict || viewItem == conflicts)", "group": "1_open@0" },
+      { "command": "stormParity.commit.addToVcs", "when": "view == stormParity.commit.changes && viewItem == unversioned", "group": "1_vcs@1" },
+      { "command": "stormParity.commit.setActiveList", "when": "view == stormParity.commit.changes && viewItem == list", "group": "1_list@1" },
+      { "command": "stormParity.commit.renameList", "when": "view == stormParity.commit.changes && viewItem =~ /^list/", "group": "1_list@2" },
+      { "command": "stormParity.commit.deleteList", "when": "view == stormParity.commit.changes && viewItem == list", "group": "1_list@3" }
     ]
   },
   "configuration": {
@@ -68,8 +138,16 @@
       },
       "stormParity.changelists.beforeCommit.reformat": {
         "type": "string",
-        "enum": ["off", "changedLines", "wholeFile"],
-        "enumDescriptions": ["Don't reformat", "Reformat only the changed lines (PhpStorm's \"only VCS changed text\")", "Reformat the whole files"],
+        "enum": [
+          "off",
+          "changedLines",
+          "wholeFile"
+        ],
+        "enumDescriptions": [
+          "Don't reformat",
+          "Reformat only the changed lines (PhpStorm's \"only VCS changed text\")",
+          "Reformat the whole files"
+        ],
         "default": "off",
         "description": "Reformat the files of a changelist before committing it."
       },
@@ -92,7 +170,46 @@
         "type": "boolean",
         "default": false,
         "description": "Show the number of changed files as a badge on the Changelists provider (off by default to avoid double counting with Git)."
+      },
+      "stormParity.changelists.commit.signOff": {
+        "type": "boolean",
+        "default": false,
+        "description": "Commit options: add a Signed-off-by line (git commit --signoff)."
+      },
+      "stormParity.changelists.commit.runHooks": {
+        "type": "boolean",
+        "default": true,
+        "description": "Commit options: run Git hooks (off commits with --no-verify)."
+      },
+      "stormParity.changelists.commit.checkTodo": {
+        "type": "boolean",
+        "default": true,
+        "description": "Commit options: report TODO / FIXME comments added by the commit (PhpStorm's Check TODO)."
+      },
+      "stormParity.changelists.commit.postponeChecks": {
+        "type": "boolean",
+        "default": true,
+        "markdownDescription": "Run the advanced checks (Analyze code, Check TODO) after the commit is done; problems are reported but don't block it, like PhpStorm."
+      },
+      "stormParity.changelists.commit.afterCommitTask": {
+        "type": "string",
+        "default": "",
+        "description": "Commit options: a task to run after each commit (PhpStorm's After Commit > Run tool)."
       }
     }
+  },
+  "submenus": [
+    { "id": "stormParity.commit.changelistsMenu", "label": "Changelists", "icon": {"light": "media/git/icons/changelist.svg", "dark": "media/git/icons/changelist_dark.svg"} }
+  ],
+  "viewsContainers": {
+    "activitybar": [
+      { "id": "stormCommit", "title": "Commit", "icon": "media/git/icons/toolwindowCommit_dark.svg" }
+    ]
+  },
+  "views": {
+    "stormCommit": [
+      { "id": "stormParity.commit.changes", "name": "Local Changes" },
+      { "type": "webview", "id": "stormParity.commit.message", "name": "Commit Message" }
+    ]
   }
 }

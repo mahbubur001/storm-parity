@@ -41,6 +41,15 @@ const KIND_ICON: Record<ChangeKind, [string, string]> = {
   conflict: ['warning', 'gitDecoration.conflictingResourceForeground'],
 };
 
+export interface CommitOptions {
+  amend?: boolean;
+  signOff?: boolean;
+  /** Skip Git hooks (PhpStorm's "Run Git hooks" unchecked). */
+  noVerify?: boolean;
+  /** `Name <email>`. */
+  author?: string;
+}
+
 export interface ChangeResourceState extends vscode.SourceControlResourceState {
   readonly entry: StatusEntry;
   readonly kind: ChangeKind;
@@ -222,6 +231,25 @@ export class RepoChangelists implements vscode.Disposable {
     const files = entryPaths(entries);
     await runGit(this.root, ['add', '-A', '--', ...entries.map((e) => e.path)]);
     const out = await runGit(this.root, ['commit', '-m', message, '--', ...files]);
+    void this.refresh();
+    return out.split('\n')[0]?.trim() ?? '';
+  }
+
+  /**
+   * Commits exactly `entries` (the Commit view's checked files) with PhpStorm's commit options. Amend without files
+   * rewrites only the message. Returns the commit summary line.
+   */
+  async commitEntries(entries: readonly StatusEntry[], message: string, opts: CommitOptions = {}): Promise<string> {
+    if (!message.trim()) throw new Error('Commit message cannot be empty.');
+    if (!entries.length && !opts.amend) throw new Error('Select files to commit.');
+    const flags = [...(opts.amend ? ['--amend'] : []), ...(opts.signOff ? ['--signoff'] : []), ...(opts.noVerify ? ['--no-verify'] : []), ...(opts.author ? ['--author', opts.author] : [])];
+    let out: string;
+    if (entries.length) {
+      await runGit(this.root, ['add', '-A', '--', ...entries.map((e) => e.path)]);
+      out = await runGit(this.root, ['commit', ...flags, '-m', message, '--', ...entryPaths(entries)]);
+    } else {
+      out = await runGit(this.root, ['commit', ...flags, '--only', '-m', message]);
+    }
     void this.refresh();
     return out.split('\n')[0]?.trim() ?? '';
   }

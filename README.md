@@ -10,12 +10,12 @@ Language support, debugging, the HTTP client and database tools are left to dedi
 
 | Place | What |
 |---|---|
-| **Activity Bar** | **Scratches** (pencil-on-page icon, badge = number of scratch files) |
+| **Activity Bar** | **Commit** (Cmd+0: changes with checkboxes, message, Amend, Commit / Commit and Push, options), **Scratches** (pencil-on-page icon, badge = number of scratch files) |
 | **Explorer** | External Libraries (PHP projects) |
 | **Secondary Side Bar** (right, Cmd+Opt+B) | Composer (in projects with a `composer.json`) |
 | **Source Control** | Changelists |
 | **Title bar** | Recent Projects, Checkout Branch, Commit, Run, Debug, Stop, Search Everywhere (see [Title bar toolbar](#title-bar-toolbar)) |
-| **Status bar** | Left to right: project, branch (with incoming / outgoing commits), active changelist, Run widget (run configuration, Run, Debug, Stop, Xdebug) |
+| **Status bar** | Left to right: project, branch (with incoming / outgoing commits; click for the Branches popup), Merge / Rebase in progress (Resolve, Continue, Abort), active changelist, Run widget (run configuration, Run, Debug, Stop, Xdebug) |
 | **Command Palette** | every command, under the *Storm* category |
 | *Help > Get Started* | the Storm Parity walkthrough |
 
@@ -100,6 +100,19 @@ PhpStorm's Markdown editor, on top of VS Code's built-in Markdown preview (which
 - **Run widget**: the selected run configuration sits in the status bar with Run, Debug and Stop buttons, like PhpStorm's toolbar (Debug only for launch.json configurations; PHP uses the Xdebug toggle). Configurations are your launch.json configurations and compounds plus every task VS Code knows (tasks.json, npm scripts, composer scripts). *Run...* (Ctrl+Opt+R) and *Debug...* (Ctrl+Opt+D) pick and start one; Stop is Cmd+F2 while something runs.
 - **Composer**: a Composer view with its own icon in the right Secondary Side Bar (shown in projects with a `composer.json`) with each project's scripts and direct `require` / `require-dev` packages, the installed version from composer.lock, *Check for Package Updates* (`composer outdated`), *Require Package* with live Packagist search, Install, Update, per-package Update / Remove / Open on Packagist. Commands run as tasks; scripts also appear in the Run widget. Set `stormParity.composer.executable` for a custom composer (e.g. `php composer.phar`).
 
+### Git
+PhpStorm's Git screens on top of VS Code's Git (which still does staging, stash browsing, the merge editor and the Graph view).
+- **Commit view** (Activity Bar, Cmd+0): the changes as a tree with checkboxes, grouped by changelist with Unversioned Files and Merge Conflicts, toolbar Refresh / Rollback / Show Diff / Changelists / Stash Silently / Group by Directory. Below it the message: **Amend** (Ctrl+Opt+M) with a *last commit* picker (an older commit is amended through fixup + autosquash), **message history** (Ctrl+M), the "N modified, N added" legend, **Commit** (Cmd+Enter, or Cmd+K while the view has focus) and **Commit and Push...** (Opt+Cmd+K). The gear (Ctrl+O) holds the commit options: Author, Sign-off, Run Git hooks, Reformat code, Optimize imports, a task, Analyze code, **Check TODO**, *Run advanced checks after a commit is done* and an after-commit task.
+- **Branches popup** (click the branch in the status bar, or *Branches...*): Update Project / Commit / Push, New Branch, Checkout Tag or Revision, then Recent, Local, Remote and Tags with incoming / outgoing counts and favorites (star button). Each branch opens its actions: Checkout (Smart Checkout stashes local changes), New Branch from, Checkout and Rebase onto, Compare with current (multi-file diff), Show Diff with Working Tree, Rebase onto, Merge into, Update, Push, Pull Using Rebase / Merge, Rename, Delete (with Restore).
+- **Push...** (Shift+Cmd+K): the outgoing commits with a diff button each, then Push (sets the upstream for a new branch), Push with Tags, Change Target and Force Push (`--force-with-lease`, hidden for `stormParity.git.protectedBranches`). A rejected push offers Merge or Rebase and pushes again.
+- **Merge / Rebase in progress**: a status bar widget with Resolve, Continue (or Commit) and Abort; **Resolve Conflicts...** lists the conflicted files with Accept Yours / Accept Theirs / Merge... (VS Code's merge editor).
+- **Rollback Lines** (Opt+Cmd+Z in the editor): puts back every change the caret or selection touches, like the gutter marker popup's Rollback. Next / Previous Change: Ctrl+Opt+Shift+Down / Up.
+- **Annotate with Git Blame** (right-click a line number, or *Git* in the editor menu): date and author before every line, shaded by age, commit in the hover.
+- **Git** submenu in the editor and Explorer context menus: Show Diff, Compare with Branch or Tag, Compare with Revision, Show History, Show History for Selection, Annotate, Rollback Lines / File, Branches, Push, Pull, Merge, Rebase, Stash, Unstash.
+- **Dialogs** as Quick Picks with PhpStorm's options: Pull, Merge, Rebase (`--interactive` runs in a terminal), Reset HEAD (Soft / Mixed / Hard / Keep), Stash / Stash Silently / Unstash (pop, apply, as new branch, drop), New Branch, New Tag, Manage Remotes, Revert Commit, Undo Last Commit, Edit Last Commit Message, Cherry-Pick.
+- **VCS Operations Popup...**: the numbered list of common Git actions (no default key).
+- **Git Log** (Cmd+9): opens VS Code's Graph view.
+
 ### Tools
 - **Scratch files**: files in any language, stored outside the project, listed in their own **Scratches** view in the Activity Bar, newest first with their age (`5m`, `3h`, `yesterday`). The icon's badge counts the scratch files; hide it with `stormParity.scratches.showBadge`.
 - **Changelists**: group working-tree changes into named lists in the Source Control view and commit one list at a time. *Before Commit Checks* (gear button) runs PhpStorm's commit checks: reformat the changed lines or whole files, optimize imports, analyze code (warns about errors and warnings in the files), and a task that must pass (e.g. `test`).
@@ -119,7 +132,7 @@ Storm Parity leaves these PhpStorm areas to extensions that already do them well
 | Deployment, Remote Host, SSH sessions | [iRemote](https://marketplace.visualstudio.com/items?itemName=itemcoder.iremote) |
 | Xdebug | [PHP Debug](https://marketplace.visualstudio.com/items?itemName=xdebug.php-debug) |
 | TODO tool window | [Todo Tree](https://marketplace.visualstudio.com/items?itemName=Gruntfuggly.todo-tree) |
-| Git annotate, log, stash browser | [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) |
+| Git log with filters, interactive rebase editor, stash browser | [GitLens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) |
 | HTTP Client | [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) |
 | Saved projects, tags, project list sidebar | [Project Manager](https://marketplace.visualstudio.com/items?itemName=alefragnani.project-manager) |
 | Database tools | [SQLTools](https://marketplace.visualstudio.com/items?itemName=mtxr.vscode-sqltools) |
@@ -158,6 +171,14 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Update Project | Cmd+T | Ctrl+T | Go to Symbol in Workspace (outside the terminal) |
 | Generate (PHP) | Cmd+N | Alt+Insert | New Text File (PHP files only) |
 | Exit Presentation Mode | Escape Escape | Escape Escape | - (only while presenting) |
+| Commit Tool Window | Cmd+0 | Alt+0 | Focus Side Bar |
+| Commit (Commit view or Source Control focused) | Cmd+K | Ctrl+K | the Cmd+K chord prefix, only there |
+| Commit and Push | Opt+Cmd+K | Ctrl+Alt+K | - |
+| Push... | Shift+Cmd+K | Ctrl+Shift+K | Delete Line |
+| Rollback Lines | Opt+Cmd+Z | Ctrl+Alt+Z | - |
+| Next / Previous Change | Ctrl+Opt+Shift+Down / Up | Ctrl+Alt+Shift+Down / Up | - |
+| Git Log (Graph view) | Cmd+9 | Alt+9 | Open Last Editor in Group |
+| Commit view: Amend / Message History / Options | Ctrl+Opt+M / Ctrl+M / Ctrl+O | same | Toggle Tab Key Moves Focus (Ctrl+M, only in the message view) |
 | Markdown: Bold / Italic | Cmd+B / Cmd+I | Ctrl+B / Ctrl+I | Toggle Primary Side Bar / Inline Chat, Trigger Suggest (Markdown files only) |
 | Markdown: Strikethrough | Cmd+Shift+S | Ctrl+Shift+S | Save As (Markdown files only) |
 | Markdown: Code | Cmd+Shift+C | Ctrl+Shift+C | Open New External Terminal (Markdown files only) |

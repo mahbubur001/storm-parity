@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { GitAPI, GitRepository, findRepository, getGitApi, isInside, toRepoPath } from '../../util/git';
 import { editChecks, runCommitChecks } from './checks';
+import { activateCommitView } from './commitView';
 import { COMMIT_ACTIVE_COMMAND, OPEN_CHANGE_COMMAND, RepoChangelists } from './repo';
 import { Changelist } from './store';
 
@@ -39,13 +40,21 @@ export function activate(ctx: vscode.ExtensionContext): void {
     statusBar.show();
   };
 
+  // Fires when a repository comes or goes or any changelist changes: the Commit view follows it.
+  const anyChange = new vscode.EventEmitter<void>();
+  ctx.subscriptions.push(anyChange);
+
   const addRepo = (repo: GitRepository): void => {
     const root = repo.rootUri.fsPath;
     if (controllers.has(root) || !api) return;
     const c = new RepoChangelists(repo, api, ctx.workspaceState);
-    c.onDidChange(updateStatusBar);
+    c.onDidChange(() => {
+      updateStatusBar();
+      anyChange.fire();
+    });
     controllers.set(root, c);
     updateStatusBar();
+    anyChange.fire();
   };
 
   const removeRepo = (repo: GitRepository): void => {
@@ -53,6 +62,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
     controllers.get(root)?.dispose();
     controllers.delete(root);
     updateStatusBar();
+    anyChange.fire();
   };
 
   void getGitApi().then((gitApi) => {
@@ -361,6 +371,16 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   register(cmd('openFile'), async (...args) => {
     for (const uri of resourceUris(args)) await vscode.commands.executeCommand('vscode.open', uri);
+  });
+
+  activateCommitView(ctx, {
+    controllers: () => [...controllers.values()],
+    onDidChange: anyChange.event,
+    openChange: async (uri) => {
+      const c = controllerForUri(uri);
+      if (c) await c.openChange(uri);
+      else await vscode.commands.executeCommand('vscode.open', uri);
+    },
   });
 
   ctx.subscriptions.push(
