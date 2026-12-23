@@ -17,10 +17,13 @@ async function hasComposerJson(): Promise<boolean> {
   return (await Promise.all(folders.map((f) => fileExists(path.join(f.uri.fsPath, 'composer.json'))))).some(Boolean);
 }
 
-/** True when the workspace has at least one .php file outside vendor and node_modules. */
+/**
+ * True when the workspace has at least one .php file outside vendor and node_modules. Hidden files and folders don't
+ * count: a dotfiles repository with `.vscode/.php-cs-fixer.php` is not a PHP project.
+ */
 async function hasPhpFiles(): Promise<boolean> {
   if (!vscode.workspace.workspaceFolders?.length) return false;
-  return (await vscode.workspace.findFiles('**/*.php', '{**/node_modules/**,**/vendor/**}', 1)).length > 0;
+  return (await vscode.workspace.findFiles('**/*.php', '{**/node_modules/**,**/vendor/**,**/.*/**,**/.*}', 1)).length > 0;
 }
 
 /** PhpStorm's .idea/php.xml in each workspace folder that has one. */
