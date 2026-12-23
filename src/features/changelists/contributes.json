@@ -195,6 +195,13 @@
         "type": "string",
         "default": "",
         "description": "Commit options: a task to run after each commit (PhpStorm's After Commit > Run tool)."
+      },
+      "stormParity.changelists.commit.badge": {
+        "type": "string",
+        "enum": ["all", "tracked", "off"],
+        "enumDescriptions": ["All changed files, unversioned ones included", "Changed files under version control only", "No badge"],
+        "default": "all",
+        "description": "Number shown on the Commit icon in the Activity Bar."
       }
     }
   },

@@ -1,0 +1,14 @@
+{
+  "commands": [
+    { "command": "stormParity.findInPath.find", "title": "Find in Path...", "category": "Storm", "icon": "$(search)" },
+    { "command": "stormParity.findInPath.replace", "title": "Replace in Path...", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "stormParity.findInPath.find", "key": "ctrl+shift+f", "mac": "cmd+shift+f" },
+    { "command": "stormParity.findInPath.replace", "key": "ctrl+shift+r", "mac": "cmd+shift+r", "when": "!terminalFocus" }
+  ],
+  "configuration": {
+    "title": "Find in Path",
+    "properties": {}
+  }
+}

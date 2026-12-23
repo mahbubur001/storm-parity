@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0
+
+- **Find in Path** (Shift+Cmd+F): PhpStorm's search popup with live results, preview while moving through matches, Match Case / Words / Regex, file mask, scope (project, directory, open files) and Open in Find Window; Replace in Path (Shift+Cmd+R).
+- **PhpStorm keys for your most used actions** (from PhpStorm's action statistics): Save All on Cmd+S, Go to Declaration on Cmd+B, Reformat Code on Opt+Cmd+L (selection or file), fold / unfold on Cmd+- / Cmd+= (all with Shift), Move Line on Opt+Shift+Up / Down, Recent Files on Cmd+E, Rename on Shift+F6, File Structure on Cmd+F12, Go to Line on Cmd+L, New... (Cmd+N) in the Explorer.
+- **Commit view**: the number of changed files on the Commit icon (`stormParity.changelists.commit.badge`: all, tracked, off).
+
 ## 0.14.0
 
 - **Git and Commit, PhpStorm style** (researched against PhpStorm 2026.2 and screenshots of it):

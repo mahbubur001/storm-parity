@@ -1,0 +1,32 @@
+{
+  "commands": [
+    { "command": "stormParity.editorKeymap.reformatCode", "title": "Reformat Code", "category": "Storm" },
+    { "command": "stormParity.editorKeymap.newInExplorer", "title": "New...", "category": "Storm" }
+  ],
+  "keybindings": [
+    { "command": "workbench.action.files.saveAll", "key": "ctrl+s", "mac": "cmd+s", "when": "resourceScheme != untitled" },
+    { "command": "editor.action.revealDefinition", "key": "ctrl+b", "mac": "cmd+b", "when": "editorTextFocus && editorLangId != markdown" },
+    { "command": "stormParity.editorKeymap.reformatCode", "key": "ctrl+alt+l", "mac": "alt+cmd+l", "when": "editorTextFocus && !editorReadonly && editorLangId != markdown" },
+    { "command": "editor.fold", "key": "ctrl+-", "mac": "cmd+-", "when": "editorTextFocus" },
+    { "command": "editor.unfold", "key": "ctrl+=", "mac": "cmd+=", "when": "editorTextFocus" },
+    { "command": "editor.foldAll", "key": "ctrl+shift+-", "mac": "cmd+shift+-", "when": "editorTextFocus" },
+    { "command": "editor.unfoldAll", "key": "ctrl+shift+=", "mac": "cmd+shift+=", "when": "editorTextFocus" },
+    { "command": "editor.action.moveLinesUpAction", "key": "alt+shift+up", "mac": "alt+shift+up", "when": "editorTextFocus && !editorReadonly" },
+    { "command": "editor.action.moveLinesDownAction", "key": "alt+shift+down", "mac": "alt+shift+down", "when": "editorTextFocus && !editorReadonly" },
+    { "command": "workbench.action.quickOpen", "key": "ctrl+e", "mac": "cmd+e", "when": "!inQuickOpen" },
+    { "command": "editor.action.rename", "key": "shift+f6", "when": "editorTextFocus && editorHasRenameProvider && !editorReadonly" },
+    { "command": "renameFile", "key": "shift+f6", "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !inputFocus" },
+    { "command": "workbench.action.gotoSymbol", "key": "ctrl+f12", "mac": "cmd+f12", "when": "editorTextFocus" },
+    { "command": "workbench.action.gotoLine", "mac": "cmd+l", "key": "ctrl+g", "when": "editorTextFocus" },
+    { "command": "stormParity.editorKeymap.newInExplorer", "key": "alt+insert", "mac": "cmd+n", "when": "filesExplorerFocus && !inputFocus" }
+  ],
+  "menus": {
+    "commandPalette": [
+      { "command": "stormParity.editorKeymap.newInExplorer", "when": "false" }
+    ]
+  },
+  "configuration": {
+    "title": "Editor Keymap",
+    "properties": {}
+  }
+}

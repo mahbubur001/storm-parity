@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -429,6 +429,16 @@
         "category": "Storm"
       },
       {
+        "command": "stormParity.editorKeymap.reformatCode",
+        "title": "Reformat Code",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.editorKeymap.newInExplorer",
+        "title": "New...",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.externalLibraries.add",
         "title": "Add External Library...",
         "category": "Storm",
@@ -466,6 +476,17 @@
       {
         "command": "stormParity.externalLibraries.copyPath",
         "title": "Copy Path",
+        "category": "Storm"
+      },
+      {
+        "command": "stormParity.findInPath.find",
+        "title": "Find in Path...",
+        "category": "Storm",
+        "icon": "$(search)"
+      },
+      {
+        "command": "stormParity.findInPath.replace",
+        "title": "Replace in Path...",
         "category": "Storm"
       },
       {
@@ -1537,6 +1558,106 @@
         "when": "config.stormParity.keymap.enabled && (config.stormParity.copyReference.enabled && (editorTextFocus))"
       },
       {
+        "command": "workbench.action.files.saveAll",
+        "key": "ctrl+s",
+        "mac": "cmd+s",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (resourceScheme != untitled))"
+      },
+      {
+        "command": "editor.action.revealDefinition",
+        "key": "ctrl+b",
+        "mac": "cmd+b",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus && editorLangId != markdown))"
+      },
+      {
+        "command": "stormParity.editorKeymap.reformatCode",
+        "key": "ctrl+alt+l",
+        "mac": "alt+cmd+l",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus && !editorReadonly && editorLangId != markdown))"
+      },
+      {
+        "command": "editor.fold",
+        "key": "ctrl+-",
+        "mac": "cmd+-",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "editor.unfold",
+        "key": "ctrl+=",
+        "mac": "cmd+=",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "editor.foldAll",
+        "key": "ctrl+shift+-",
+        "mac": "cmd+shift+-",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "editor.unfoldAll",
+        "key": "ctrl+shift+=",
+        "mac": "cmd+shift+=",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "editor.action.moveLinesUpAction",
+        "key": "alt+shift+up",
+        "mac": "alt+shift+up",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus && !editorReadonly))"
+      },
+      {
+        "command": "editor.action.moveLinesDownAction",
+        "key": "alt+shift+down",
+        "mac": "alt+shift+down",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus && !editorReadonly))"
+      },
+      {
+        "command": "workbench.action.quickOpen",
+        "key": "ctrl+e",
+        "mac": "cmd+e",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (!inQuickOpen))"
+      },
+      {
+        "command": "editor.action.rename",
+        "key": "shift+f6",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus && editorHasRenameProvider && !editorReadonly))"
+      },
+      {
+        "command": "renameFile",
+        "key": "shift+f6",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !inputFocus))"
+      },
+      {
+        "command": "workbench.action.gotoSymbol",
+        "key": "ctrl+f12",
+        "mac": "cmd+f12",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "workbench.action.gotoLine",
+        "mac": "cmd+l",
+        "key": "ctrl+g",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (editorTextFocus))"
+      },
+      {
+        "command": "stormParity.editorKeymap.newInExplorer",
+        "key": "alt+insert",
+        "mac": "cmd+n",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.editorKeymap.enabled && (filesExplorerFocus && !inputFocus))"
+      },
+      {
+        "command": "stormParity.findInPath.find",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.findInPath.enabled)"
+      },
+      {
+        "command": "stormParity.findInPath.replace",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "config.stormParity.keymap.enabled && (config.stormParity.findInPath.enabled && (!terminalFocus))"
+      },
+      {
         "command": "stormParity.git.rollbackLines",
         "key": "ctrl+alt+z",
         "mac": "alt+cmd+z",
@@ -1991,6 +2112,10 @@
         {
           "command": "stormParity.copyReference.copyReferenceAs",
           "when": "editorIsOpen"
+        },
+        {
+          "command": "stormParity.editorKeymap.newInExplorer",
+          "when": "false"
         },
         {
           "command": "stormParity.externalLibraries.revealInOS",
@@ -3592,6 +3717,21 @@
             "type": "string",
             "default": "",
             "description": "Commit options: a task to run after each commit (PhpStorm's After Commit > Run tool)."
+          },
+          "stormParity.changelists.commit.badge": {
+            "type": "string",
+            "enum": [
+              "all",
+              "tracked",
+              "off"
+            ],
+            "enumDescriptions": [
+              "All changed files, unversioned ones included",
+              "Changed files under version control only",
+              "No badge"
+            ],
+            "default": "all",
+            "description": "Number shown on the Commit icon in the Activity Bar."
           }
         }
       },
@@ -3690,8 +3830,20 @@
         }
       },
       {
-        "title": "External Libraries",
+        "title": "Editor Keymap",
         "order": 18,
+        "properties": {
+          "stormParity.editorKeymap.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Editor Keymap feature (reload required)."
+          }
+        }
+      },
+      {
+        "title": "External Libraries",
+        "order": 19,
         "properties": {
           "stormParity.externalLibraries.enabled": {
             "type": "boolean",
@@ -3731,8 +3883,20 @@
         }
       },
       {
+        "title": "Find in Path",
+        "order": 20,
+        "properties": {
+          "stormParity.findInPath.enabled": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable the Find in Path feature (reload required)."
+          }
+        }
+      },
+      {
         "title": "Git",
-        "order": 19,
+        "order": 21,
         "properties": {
           "stormParity.git.enabled": {
             "type": "boolean",
@@ -3749,7 +3913,7 @@
       },
       {
         "title": "Local History",
-        "order": 20,
+        "order": 22,
         "properties": {
           "stormParity.localHistory.enabled": {
             "type": "boolean",
@@ -3790,7 +3954,7 @@
       },
       {
         "title": "Markdown",
-        "order": 21,
+        "order": 23,
         "properties": {
           "stormParity.markdown.enabled": {
             "type": "boolean",
@@ -3952,7 +4116,7 @@
       },
       {
         "title": "Move Statement",
-        "order": 22,
+        "order": 24,
         "properties": {
           "stormParity.moveStatement.enabled": {
             "type": "boolean",
@@ -3964,7 +4128,7 @@
       },
       {
         "title": "New PHP Class",
-        "order": 23,
+        "order": 25,
         "properties": {
           "stormParity.newPhpClass.enabled": {
             "type": "boolean",
@@ -3981,7 +4145,7 @@
       },
       {
         "title": "Open Folder",
-        "order": 24,
+        "order": 26,
         "properties": {
           "stormParity.openFolder.enabled": {
             "type": "boolean",
@@ -4009,7 +4173,7 @@
       },
       {
         "title": "PHP Generate",
-        "order": 25,
+        "order": 27,
         "properties": {
           "stormParity.phpGenerate.enabled": {
             "type": "boolean",
@@ -4026,7 +4190,7 @@
       },
       {
         "title": "PHP Include Navigation",
-        "order": 26,
+        "order": 28,
         "properties": {
           "stormParity.phpIncludes.enabled": {
             "type": "boolean",
@@ -4038,7 +4202,7 @@
       },
       {
         "title": "Postfix Completion (PHP)",
-        "order": 27,
+        "order": 29,
         "properties": {
           "stormParity.postfix.enabled": {
             "type": "boolean",
@@ -4050,7 +4214,7 @@
       },
       {
         "title": "Project Color",
-        "order": 28,
+        "order": 30,
         "properties": {
           "stormParity.projectColor.enabled": {
             "type": "boolean",
@@ -4067,7 +4231,7 @@
       },
       {
         "title": "Project Tree",
-        "order": 29,
+        "order": 31,
         "properties": {
           "stormParity.projectTree.enabled": {
             "type": "boolean",
@@ -4111,7 +4275,7 @@
       },
       {
         "title": "Recent Locations",
-        "order": 30,
+        "order": 32,
         "properties": {
           "stormParity.recentLocations.enabled": {
             "type": "boolean",
@@ -4137,7 +4301,7 @@
       },
       {
         "title": "Run Widget",
-        "order": 31,
+        "order": 33,
         "properties": {
           "stormParity.run.enabled": {
             "type": "boolean",
@@ -4159,7 +4323,7 @@
       },
       {
         "title": "Scratch Files",
-        "order": 32,
+        "order": 34,
         "properties": {
           "stormParity.scratches.enabled": {
             "type": "boolean",
@@ -4176,7 +4340,7 @@
       },
       {
         "title": "searchEverywhere",
-        "order": 33,
+        "order": 35,
         "properties": {
           "stormParity.searchEverywhere.enabled": {
             "type": "boolean",
@@ -4188,7 +4352,7 @@
       },
       {
         "title": "Select In",
-        "order": 34,
+        "order": 36,
         "properties": {
           "stormParity.selectIn.enabled": {
             "type": "boolean",
@@ -4200,7 +4364,7 @@
       },
       {
         "title": "Surround With",
-        "order": 35,
+        "order": 37,
         "properties": {
           "stormParity.surroundWith.enabled": {
             "type": "boolean",
@@ -4212,7 +4376,7 @@
       },
       {
         "title": "Terminal",
-        "order": 36,
+        "order": 38,
         "properties": {
           "stormParity.terminal.enabled": {
             "type": "boolean",
@@ -4229,7 +4393,7 @@
       },
       {
         "title": "toggleCase",
-        "order": 37,
+        "order": 39,
         "properties": {
           "stormParity.toggleCase.enabled": {
             "type": "boolean",
@@ -4241,7 +4405,7 @@
       },
       {
         "title": "Title Bar Toolbar",
-        "order": 38,
+        "order": 40,
         "properties": {
           "stormParity.toolbar.enabled": {
             "type": "boolean",
@@ -4289,7 +4453,7 @@
       },
       {
         "title": "Unwrap / Remove",
-        "order": 39,
+        "order": 41,
         "properties": {
           "stormParity.unwrap.enabled": {
             "type": "boolean",
@@ -4301,7 +4465,7 @@
       },
       {
         "title": "Update Project",
-        "order": 40,
+        "order": 42,
         "properties": {
           "stormParity.updateProject.enabled": {
             "type": "boolean",

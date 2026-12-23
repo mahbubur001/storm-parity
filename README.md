@@ -55,6 +55,7 @@ The title bar always centres the window title and has no left-hand slot for exte
 - **Toggle Compact Terminal Tabs**: hides VS Code's side list of terminals and switches through a dropdown in the panel title, so the terminal uses the full width (closest to PhpStorm's tab row; the extension API can't add real tabs to the panel).
 
 ### Navigation
+- **Find in Path** (Shift+Cmd+F): PhpStorm's popup: type to search the whole project, the arrow keys preview each match in the editor, Enter opens it, Escape goes back. Buttons for Match Case, Words, Regex, a file mask (`*.php`, ...), the scope (project, the current file's directory, open files) and *Open in Find Window* (VS Code's Search view with the same query). Uses VS Code's bundled ripgrep and your `files.exclude` / `search.exclude`. **Replace in Path** (Shift+Cmd+R) opens the Search view in replace mode.
 - **Recent Locations**: recently viewed or edited spots with a code preview. Press the shortcut again to switch to *changed only*.
 - **Search Everywhere**: files, symbols, actions and settings in one picker. Prefixes: `f ` files, `#` symbols, `>` actions, `@set ` settings.
 - **Select In** (Opt+F1): reveal the current file in the Explorer, Finder, a new terminal at its folder, Warp (macOS, when installed; it can't run inside VS Code, so its folder opens in the Warp app), Outline, Timeline or Source Control.
@@ -171,6 +172,17 @@ The keys follow PhpStorm on macOS. On Windows and Linux they are the closest Ctr
 | Update Project | Cmd+T | Ctrl+T | Go to Symbol in Workspace (outside the terminal) |
 | Generate (PHP) | Cmd+N | Alt+Insert | New Text File (PHP files only) |
 | Exit Presentation Mode | Escape Escape | Escape Escape | - (only while presenting) |
+| Save All | Cmd+S | Ctrl+S | Save (VS Code saves only the active file; untitled files keep Save) |
+| Go to Declaration | Cmd+B | Ctrl+B | Toggle Primary Side Bar (code editors only) |
+| Reformat Code (selection or file) | Opt+Cmd+L | Ctrl+Alt+L | - |
+| Collapse / Expand, Collapse All / Expand All | Cmd+- / Cmd+=, Shift+Cmd+- / Shift+Cmd+= | Ctrl+- / Ctrl+=, ... | Zoom Out / In (in the editor only) |
+| Move Line Up / Down | Opt+Shift+Up / Down | Alt+Shift+Up / Down | Copy Line Up / Down |
+| Recent Files | Cmd+E | Ctrl+E | Find with Selection |
+| Rename | Shift+F6 | Shift+F6 | - (F2 still works) |
+| File Structure | Cmd+F12 | Ctrl+F12 | Go to Implementations |
+| Go to Line | Cmd+L | Ctrl+G | Expand Line Selection |
+| New... (Explorer focused) | Cmd+N | Alt+Insert | New Untitled File |
+| Find in Path / Replace in Path | Shift+Cmd+F / Shift+Cmd+R | Ctrl+Shift+F / Ctrl+Shift+R | Search view / Refactor |
 | Commit Tool Window | Cmd+0 | Alt+0 | Focus Side Bar |
 | Commit (Commit view or Source Control focused) | Cmd+K | Ctrl+K | the Cmd+K chord prefix, only there |
 | Commit and Push | Opt+Cmd+K | Ctrl+Alt+K | - |

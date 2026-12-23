@@ -171,7 +171,6 @@ export async function resolveConflicts(): Promise<void> {
         description: path.dirname(e.path) === '.' ? '' : path.dirname(e.path),
         detail: describe(e.x + e.y),
         iconPath: vscode.ThemeIcon.File,
-        resourceUri: vscode.Uri.file(path.join(r.root, e.path)),
         buttons: buttons(e),
         entry: e,
       })),

@@ -110,6 +110,11 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` â
 - Commit view lives in `changelists` (`commitView.ts`): a TreeView with `checkboxState` (the SCM view has no per-file checkboxes) and a WebviewView for the message. Amending an older commit = `--fixup` + `rebase -i --autosquash` with `GIT_SEQUENCE_EDITOR=true`.
 - Not built (GitLens covers it): the log window with filters and details, the interactive rebase editor. Cmd+9 opens VS Code's Graph view.
 
+### Phase 14: most used PhpStorm actions (done 2026-12-23, 0.15.0)
+- Ranked from PhpStorm's `options/actionSummary.xml` (all installed versions): Save All, Go to Declaration, Reformat Code, Find in Path, Collapse Region, Move Line, Recent Files, New file / dir, Rename, File Structure, Go to Line. Upload and Show Intention Actions are already covered (iRemote, the user's own keybinding).
+- `findInPath`: a Quick Pick over VS Code's bundled ripgrep (`@vscode/ripgrep-universal`, older layouts as fallback). Quick picks close when the window loses focus, so the popup can't be screenshotted from a background test window; the search itself is covered by an integration test.
+- `editorKeymap`: keybindings plus Reformat Code (selection or file) and the Explorer New... popup.
+
 ## Backlog (to evaluate)
 - Nothing queued.
 

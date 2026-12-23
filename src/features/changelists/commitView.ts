@@ -185,8 +185,18 @@ export function activateCommitView(ctx: vscode.ExtensionContext, host: CommitVie
       prune();
       changed.fire(undefined);
       panel.update();
+      updateBadge();
     }),
+    vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration('stormParity.changelists.commit.badge') && updateBadge()),
   );
+
+  /** Number of changed files on the Commit icon in the Activity Bar (like the Source Control badge). */
+  const updateBadge = (): void => {
+    const mode = config().get<'all' | 'tracked' | 'off'>('commit.badge', 'all');
+    const files = host.controllers().flatMap((c) => c.allEntries.filter((e) => mode === 'all' || kindOf(e) !== 'untracked'));
+    tree.badge = mode !== 'off' && files.length ? { value: files.length, tooltip: `${files.length} changed file${files.length === 1 ? '' : 's'}` } : undefined;
+  };
+  updateBadge();
 
   const checked = (): { c: RepoChangelists; entries: StatusEntry[] }[] =>
     host
