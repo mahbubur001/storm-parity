@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { applyPhpStormTerminalSettings } from './phpstormSettings';
 import { EditorLayout, withBottomGroup } from './layout';
 
 const TABS_SETTING = 'tabs.enabled';
@@ -238,6 +239,7 @@ export function activate(ctx: vscode.ExtensionContext): void {
   );
 
   ctx.subscriptions.push(
+    vscode.commands.registerCommand('stormParity.terminal.applyPhpStormSettings', applyPhpStormTerminalSettings),
     vscode.commands.registerCommand('stormParity.terminal.toggleCompactTabs', async () => {
       const integrated = vscode.workspace.getConfiguration('terminal.integrated');
       const compact = integrated.get<boolean>(TABS_SETTING, true);

@@ -10,6 +10,9 @@
       { "command": "stormParity.selectIn.show", "group": "2_files@9" }
     ]
   },
+  "configurationDefaults": {
+    "terminal.integrated.commandsToSkipShell": ["stormParity.selectIn.show"]
+  },
   "configuration": {
     "title": "Select In",
     "properties": {}

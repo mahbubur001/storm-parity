@@ -114,6 +114,7 @@ Published to the VS Code Marketplace as `itemcoder.storm-parity` (tag `vX.Y.Z` â
 - Ranked from PhpStorm's `options/actionSummary.xml` (all installed versions): Save All, Go to Declaration, Reformat Code, Find in Path, Collapse Region, Move Line, Recent Files, New file / dir, Rename, File Structure, Go to Line. Upload and Show Intention Actions are already covered (iRemote, the user's own keybinding).
 - `findInPath`: a Quick Pick over VS Code's bundled ripgrep (`@vscode/ripgrep-universal`, older layouts as fallback). Quick picks close when the window loses focus, so the popup can't be screenshotted from a background test window; the search itself is covered by an integration test.
 - `editorKeymap`: keybindings plus Reformat Code (selection or file) and the Explorer New... popup.
+- Terminal: keys pressed in a terminal go to the shell unless the command is in `terminal.integrated.commandsToSkipShell`; features now contribute their commands there through `configurationDefaults` (merged by `scripts/sync-manifest.mjs`). VS Code 1.151 already has terminal suggestions and sticky scroll on by default.
 
 ## Backlog (to evaluate)
 - Nothing queued.

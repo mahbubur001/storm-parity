@@ -1,6 +1,7 @@
 {
   "commands": [
     { "command": "stormParity.terminal.toggle", "title": "Show / Hide Terminal", "category": "Storm" },
+    { "command": "stormParity.terminal.applyPhpStormSettings", "title": "Apply PhpStorm Terminal Settings...", "category": "Storm" },
     { "command": "stormParity.terminal.toggleCompactTabs", "title": "Toggle Compact Terminal Tabs", "category": "Storm" },
     { "command": "stormParity.terminal.toggleTabsBelow", "title": "Toggle Terminal Tabs Below (PhpStorm Style)", "category": "Storm" },
     { "command": "stormParity.terminal.newTab", "title": "New Terminal Tab Below", "category": "Storm" },
@@ -29,6 +30,9 @@
       { "command": "stormParity.terminal.hideTabs", "when": "config.stormParity.terminal.tabsBelow" },
       { "command": "stormParity.terminal.restoreTabs", "when": "config.stormParity.terminal.tabsBelow && editorPartMaximizedEditorGroup" }
     ]
+  },
+  "configurationDefaults": {
+    "terminal.integrated.commandsToSkipShell": ["stormParity.terminal.hideTabs", "stormParity.terminal.showTabs", "stormParity.terminal.restoreTabs", "stormParity.terminal.newTab", "workbench.action.terminal.rename"]
   },
   "configuration": {
     "title": "Terminal",

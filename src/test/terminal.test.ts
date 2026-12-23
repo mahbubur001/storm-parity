@@ -121,3 +121,27 @@ suite('terminal: commands', () => {
     }
   });
 });
+
+suite('terminal: PhpStorm settings', () => {
+  test('reads terminal font, falling back to the editor font, and Option as Meta', async () => {
+    const { parseTerminal } = await import('../features/terminal/phpstormSettings');
+    const terminalFont = '<application><component name="TerminalFontOptions"><option name="FONT_SIZE" value="14" /><option name="FONT_FAMILY" value="JetBrainsMono Nerd Font Mono" /><option name="LINE_SPACING" value="1.5" /><option name="USE_LIGATURES" value="true" /></component></application>';
+    const terminal = '<application><component name="TerminalOptionsProvider"><option name="useOptionAsMetaKey" value="true" /></component></application>';
+    assert.deepStrictEqual(parseTerminal({ terminalFont, terminal }), { fontFamily: 'JetBrainsMono Nerd Font Mono', fontSize: 14, lineSpacing: 1.5, ligatures: true, optionAsMeta: true });
+    const editorFont = '<application><component name="DefaultFont"><option name="FONT_SIZE" value="13" /><option name="FONT_FAMILY" value="Menlo" /></component></application>';
+    assert.deepStrictEqual(parseTerminal({ terminalFont: '<application><component name="TerminalFontOptions"><option name="VERSION" value="1" /></component></application>', editorFont }), {
+      fontFamily: 'Menlo',
+      fontSize: 13,
+      lineSpacing: undefined,
+      ligatures: undefined,
+      optionAsMeta: undefined,
+    });
+  });
+
+  test('apply command and skip-shell defaults are contributed', async () => {
+    assert.ok((await vscode.commands.getCommands(true)).includes('stormParity.terminal.applyPhpStormSettings'));
+    const skip = vscode.workspace.getConfiguration('terminal.integrated').inspect<string[]>('commandsToSkipShell')?.defaultValue ?? [];
+    for (const id of ['stormParity.terminal.hideTabs', 'workbench.action.terminal.rename', 'stormParity.run.runAny', 'stormParity.selectIn.show']) assert.ok(skip.includes(id), id);
+    assert.ok(!skip.includes('stormParity.openFolder.openRecent'), 'Ctrl+R stays with the shell');
+  });
+});

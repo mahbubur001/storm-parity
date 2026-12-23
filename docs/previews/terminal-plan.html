@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Parity: terminal plan</title>
+<style>
+  :root { --page:#141517; --fg:#d1d3d9; --muted:#8b8e96; --card:#1e1f22; --border:#2f3136; --accent:#3574f0; --ok:#5fb865; --warn:#d6ae58; --bad:#e5656f;
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--fg); font-size:14px; line-height:1.55; }
+  header { position:sticky; top:0; z-index:5; padding:14px 32px; background:rgba(20,21,23,.93); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:15px; margin:0; } header small { color:var(--muted); }
+  main { max-width:1240px; margin:0 auto; padding:20px 32px 80px; }
+  h2 { font-size:20px; margin:38px 0 4px; display:flex; gap:10px; align-items:center; }
+  h2 .num { font-size:12px; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-weight:600; }
+  p.lead { color:var(--muted); margin:0 0 14px; max-width:1000px; }
+  .k { font:12px "JetBrains Mono",ui-monospace,monospace; background:#26282c; border:1px solid #33363c; border-bottom-width:2px; padding:0 6px; border-radius:4px; color:#e0e2e8; white-space:nowrap; }
+  code { font:12.5px "JetBrains Mono",ui-monospace,monospace; background:#26282c; padding:1px 5px; border-radius:4px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; width:80px; }
+  .barwrap { height:10px; position:relative; min-width:240px; } .barwrap span { position:absolute; left:0; top:0; bottom:0; background:#548af7; border-radius:0 4px 4px 0; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .pill.ok { background:rgba(95,184,101,.15); color:var(--ok); } .pill.fix { background:rgba(229,101,111,.15); color:var(--bad); } .pill.set { background:rgba(214,174,88,.15); color:var(--warn); }
+  .tip { position:fixed; pointer-events:none; background:#2b2d30; border:1px solid #43454a; color:#dfe1e5; padding:5px 9px; border-radius:6px; font-size:12px; display:none; z-index:50; }
+
+  /* terminal mock */
+  .win { border:1px solid #000; border-radius:10px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.45); background:#1e1f22; }
+  .titlebar { height:30px; background:#2b2d30; display:flex; align-items:center; gap:7px; padding:0 10px; font-size:12px; color:#ced0d6; }
+  .titlebar i { width:10px; height:10px; border-radius:50%; background:#ff5f57; display:block; } .titlebar i:nth-child(2){background:#febc2e} .titlebar i:nth-child(3){background:#28c840}
+  .code { white-space:pre; height:120px; padding:8px 0 0 50px; font:13px/20px "JetBrains Mono",ui-monospace,monospace; color:#bcbec4; border-bottom:1px solid #2b2d30; }
+  .ttabs { height:32px; background:#2b2d30; display:flex; font-size:12.5px; color:#ced0d6; }
+  .ttab { display:flex; align-items:center; gap:6px; padding:0 14px; } .ttab.on { background:#1e1f22; box-shadow:inset 0 2px #3574f0; }
+  .term { position:relative; height:300px; padding:6px 14px; font:14px/21px "JetBrains Mono","JetBrainsMono Nerd Font Mono",ui-monospace,monospace; color:#bcbec4; }
+  .term.small { font-size:13px; line-height:19.5px; font-family:"JetBrainsMonoNL Nerd Font","JetBrains Mono",ui-monospace,monospace; font-variant-ligatures:none; }
+  .sticky { position:absolute; left:0; right:0; top:0; padding:3px 14px 3px 30px; background:#26282e; border-bottom:1px solid #393b40; color:#dfe1e5; }
+  .ln { position:relative; padding-left:16px; } .ln.cmd::before { content:""; position:absolute; left:-2px; top:7px; width:8px; height:8px; border-radius:50%; background:#57965c; }
+  .ln.cmd.fail::before { background:#e5656f; }
+  .p { color:#56a8f5; } .g { color:#6aab73; } .y { color:#e5a03d; } .d { color:#6f737a; }
+  .cur { display:inline-block; width:8px; height:17px; background:#dfe1e5; vertical-align:-3px; }
+  .sug { position:absolute; left:120px; top:174px; width:320px; background:#2b2d30; border:1px solid #43454a; border-radius:6px; box-shadow:0 10px 30px rgba(0,0,0,.5); font:12.5px -apple-system,sans-serif; padding:3px; }
+  .sug div { padding:3px 8px; border-radius:4px; display:flex; gap:8px; } .sug div.on { background:#2e436e; } .sug span { color:#8b8e96; margin-left:auto; }
+  .seg { display:inline-flex; background:#141517; border:1px solid var(--border); border-radius:7px; padding:2px; }
+  .seg button { all:unset; cursor:pointer; padding:3px 10px; border-radius:5px; font-size:12.5px; color:var(--muted); } .seg button[aria-pressed="true"] { background:#2e3138; color:#fff; }
+  .qp { width:600px; margin:0 auto; background:#2b2d30; border:1px solid #43454a; border-radius:8px; box-shadow:0 12px 36px rgba(0,0,0,.5); font-size:13px; padding-bottom:6px; }
+  .qp .ti { text-align:center; font-size:12px; font-weight:600; color:#ced0d6; padding:7px 0 4px; }
+  .qp .it { display:flex; align-items:center; gap:8px; padding:4px 12px; } .qp .it .d { margin-left:auto; font-size:12px; }
+  .cb { width:14px; height:14px; border-radius:3px; background:#3574f0; position:relative; flex:none; } .cb::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+</style>
+</head>
+<body>
+<header><h1>Terminal: PhpStorm vs your VS Code</h1><small>plan for the next Storm Parity release · nothing built yet</small></header>
+<main>
+
+<h2><span class="num">1</span>How you use the terminal in PhpStorm</h2>
+<p class="lead">From PhpStorm's action statistics, summed across your installed versions. Keys sent to the terminal (72,864) are by far your most frequent action in the whole IDE, which fits running Claude Code there. Hover a bar for the exact count.</p>
+<div class="card"><table><tbody id="usage"></tbody></table></div>
+
+<h2><span class="num">2</span>PhpStorm terminal vs VS Code today</h2>
+<p class="lead">VS Code 1.151 already matches most of it. The rows marked <span class="pill fix">Fix</span> are broken today; <span class="pill set">Setting</span> rows differ between your two setups.</p>
+<div class="card"><table>
+  <thead><tr><th style="width:24%">PhpStorm</th><th style="width:26%">Your VS Code now</th><th style="width:10%"></th><th>Plan</th></tr></thead>
+  <tbody>
+    <tr><td>Command completion popup (Tab / Enter inserts, arrows select)</td><td>Terminal suggestions, on by default; Tab inserts, Enter once you move in the list</td><td><span class="pill ok">Same</span></td><td>Nothing to do.</td></tr>
+    <tr><td>Running command pinned at the top while output scrolls</td><td>Sticky scroll, on by default</td><td><span class="pill ok">Same</span></td><td>Nothing to do.</td></tr>
+    <tr><td>Clear <span class="k">⌘K</span>, Find <span class="k">⌘F</span>, Copy / Paste, New tab <span class="k">⌘T</span>, Close <span class="k">⌘W</span></td><td>Same keys (Cmd+T / Cmd+W via Storm)</td><td><span class="pill ok">Same</span></td><td>Nothing to do. Storm's Commit key on <span class="k">⌘K</span> only applies in the Commit and Source Control views, so terminal Clear is safe.</td></tr>
+    <tr><td>Open Claude in Terminal (129 uses)</td><td>The Claude Code extension's own command, which opens it in a terminal for you (<code>claudeCode.useTerminal</code>)</td><td><span class="pill ok">Same</span></td><td>Nothing to do.</td></tr>
+    <tr><td>Rename tab <span class="k">⇧F6</span></td><td><b>Broken inside the terminal:</b> the key goes to the shell, so the tab is not renamed</td><td><span class="pill fix">Fix</span></td><td>Have VS Code handle it (Storm adds it to <code>terminal.integrated.commandsToSkipShell</code>).</td></tr>
+    <tr><td>Show / hide the terminal <span class="k">⌥F12</span></td><td><b>Broken while a terminal has focus</b> with your tabs-below layout: Storm's hide / show commands never see the key</td><td><span class="pill fix">Fix</span></td><td>Same fix for Storm's terminal tab commands.</td></tr>
+    <tr><td>IDE keys from the terminal: Run... <span class="k">⌃⌥R</span>, Debug... <span class="k">⌃⌥D</span>, Select In <span class="k">⌥F1</span></td><td>Sent to the shell instead</td><td><span class="pill fix">Fix</span></td><td>Same fix. <span class="k">⌃R</span> deliberately stays with the shell for history search, as in PhpStorm.</td></tr>
+    <tr><td>Use Option as Meta key: <b>on</b> in your PhpStorm (<span class="k">⌥B</span> / <span class="k">⌥F</span> jump words, <span class="k">⌥⌫</span> deletes a word)</td><td>Off: Option types special characters such as ∫ and ƒ</td><td><span class="pill set">Setting</span></td><td><code>terminal.integrated.macOptionIsMeta: true</code></td></tr>
+    <tr><td>Font: JetBrainsMono Nerd Font Mono, <b>14</b>, line spacing 1.5, <b>ligatures on</b></td><td>JetBrainsMonoNL Nerd Font (the no-ligatures cut), <b>13</b>, line height 1.5, ligatures off</td><td><span class="pill set">Setting</span></td><td>Match PhpStorm: family, size 14, <code>terminal.integrated.fontLigatures.enabled: true</code>.</td></tr>
+    <tr><td>Terminal tabs as a strip below the code</td><td>Storm's tabs-below layout (on in your settings)</td><td><span class="pill ok">Same</span></td><td>Nothing to do.</td></tr>
+  </tbody></table></div>
+
+<h2><span class="num">3</span>What the terminal would look like</h2>
+<p class="lead">Your editor with Storm's terminal tabs below. Switch between today and the plan to compare the font, ligatures (look at <code>=&gt;</code>, <code>!=</code>, <code>-&gt;</code>) and the Option-as-Meta hint.</p>
+<div style="margin-bottom:10px"><div class="seg" id="mode"><button data-v="now">Your VS Code now</button><button data-v="plan" aria-pressed="true">After the change</button></div></div>
+<div class="win">
+  <div class="titlebar"><i></i><i></i><i></i><span style="margin:0 auto;opacity:.8">classified-listing</span></div>
+  <div class="code"><div><span class="d">12 </span>  <span class="g">'rtcl_payment_settings'</span> =&gt; [</div><div><span class="d">13 </span>      <span class="g">'label'</span>  =&gt; __( <span class="g">'Checkout Options'</span> ),</div><div><span class="d">14 </span>      <span class="g">'fields'</span> =&gt; self::checkout_fields(),</div></div>
+  <div class="ttabs"><div class="ttab on">▸ claude</div><div class="ttab">▸ zsh</div><div class="ttab">▸ npm run dev</div></div>
+  <div class="term" id="term">
+    <div class="sticky"><span class="p">~/dev/classified-listing</span> <span class="y">dev</span> ❯ bun run build</div>
+    <div style="height:28px"></div>
+    <div class="ln cmd"><span class="p">~/dev/classified-listing</span> <span class="y">dev</span> ❯ git status --short</div>
+    <div class="ln"> M app/Resources/Options.php</div>
+    <div class="ln cmd"><span class="p">~/dev/classified-listing</span> <span class="y">dev</span> ❯ bun run build</div>
+    <div class="ln"><span class="d">$ vite build &amp;&amp; tsc --noEmit</span></div>
+    <div class="ln"><span class="g">✓</span> 214 modules transformed. <span class="d">dist/app.js</span> =&gt; 142.3 kB</div>
+    <div class="ln cmd"><span class="p">~/dev/classified-listing</span> <span class="y">dev</span> ❯ git che<span class="cur"></span></div>
+    <div class="sug" id="sug"><div class="on">checkout<span>Switch branches</span></div><div>cherry<span>Find commits not merged</span></div><div>cherry-pick<span>Apply changes of commits</span></div></div>
+  </div>
+</div>
+<p class="lead" id="metaHint" style="margin-top:10px"></p>
+
+<h2><span class="num">4</span>How the settings get applied</h2>
+<div class="grid2">
+  <div class="card"><h3 style="margin:0 0 8px;font-size:14px">Storm: Apply PhpStorm Terminal Settings</h3>
+    <p style="color:#b9bcc4;margin-top:0">A new command reads your PhpStorm terminal options (<code>terminal-font.xml</code>, <code>terminal.xml</code>) and shows what would change. You tick what to apply; it writes your VS Code user settings. Nothing changes without the command.</p>
+    <div class="qp"><div class="ti">Apply PhpStorm Terminal Settings</div>
+      <div class="it"><span class="cb"></span>Option as Meta key<span class="d">off → on</span></div>
+      <div class="it"><span class="cb"></span>Font family<span class="d">JetBrainsMonoNL Nerd Font → JetBrainsMono Nerd Font Mono</span></div>
+      <div class="it"><span class="cb"></span>Font size<span class="d">13 → 14</span></div>
+      <div class="it"><span class="cb"></span>Font ligatures<span class="d">off → on</span></div>
+      <div class="it" style="color:#8b8e96"><span style="width:14px"></span>Line height<span class="d">1.5 = 1.5</span></div>
+    </div></div>
+  <div class="card"><h3 style="margin:0 0 8px;font-size:14px">Built in, no setting</h3><ul style="color:#b9bcc4;margin:0;padding-left:18px">
+    <li>Storm adds its terminal commands, Rename, Run..., Debug... and Select In to the list of keys VS Code handles inside the terminal (<code>commandsToSkipShell</code>), shipped as that setting's default. If you set your own list, yours wins.</li>
+    <li><span class="k">⌃R</span> (Open Recent) is left out on purpose so the shell's history search keeps working.</li>
+    <li>README keymap table: a note on which keys work inside the terminal.</li></ul></div>
+</div>
+
+<h2><span class="num">5</span>Decisions for you</h2>
+<div class="card"><table>
+  <thead><tr><th>#</th><th>Question</th><th>Recommendation</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Apply the settings through a command, or have Storm change them automatically?</td><td>Command: these are your personal VS Code settings, and other Storm users have their own.</td></tr>
+    <tr><td>2</td><td>Terminal font size 14 (PhpStorm) or keep 13?</td><td>14, to match PhpStorm and your editor font size.</td></tr>
+    <tr><td>3</td><td>Your PhpStorm keymap also opens the terminal with <span class="k">⌘2</span>. Add that to your VS Code keybindings?</td><td>Yes, as a personal keybinding in your <code>keybindings.json</code>, not in Storm (Storm keeps PhpStorm's default <span class="k">⌥F12</span>).</td></tr>
+  </tbody></table></div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const USAGE = [
+  ['Keys sent to the terminal', 72864], ['Terminal: Paste', 6220], ['Terminal: Copy', 4578], ['Command completion: insert / select', 1147],
+  ['New terminal tab', 432], ['Clear terminal', 168], ['Open Claude in Terminal', 129], ['Terminal: Find', 49], ['Rename terminal tab', 30], ['Terminal: Escape', 21], ['Show terminal (Opt+F12 / your Cmd+2)', 17],
+];
+const max = USAGE[0][1];
+document.getElementById('usage').innerHTML = USAGE.map(([a, n]) => `<tr><td style="width:34%">${a}</td><td class="n">${n.toLocaleString()}</td><td><div class="barwrap" data-tip="${a}: ${n.toLocaleString()}"><span style="width:${Math.max(0.6, (n / max) * 100)}%"></span></div></td></tr>`).join('');
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', (e) => { const t = e.target.closest('[data-tip]'); if (!t) return (tip.style.display = 'none'); tip.textContent = t.dataset.tip; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px'; });
+const setMode = (v) => {
+  document.querySelectorAll('#mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  document.getElementById('term').classList.toggle('small', v === 'now');
+  document.getElementById('metaHint').innerHTML = v === 'now'
+    ? 'Now: <span class="k">⌥B</span> in the terminal types <code>∫</code>, <span class="k">⌥F</span> types <code>ƒ</code>; 13 px text, no ligatures.'
+    : 'After: <span class="k">⌥B</span> / <span class="k">⌥F</span> jump a word back / forward and <span class="k">⌥⌫</span> deletes a word, as in PhpStorm; 14 px JetBrains Mono with ligatures.';
+};
+document.querySelectorAll('#mode button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.v)));
+setMode('plan');
+</script>
+</body>
+</html>

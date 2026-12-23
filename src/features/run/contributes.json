@@ -21,6 +21,9 @@
     { "command": "stormParity.run.debugAny", "key": "alt+shift+f9", "mac": "ctrl+alt+d" },
     { "command": "stormParity.run.stop", "key": "ctrl+f2", "mac": "cmd+f2", "when": "stormParity.run.running" }
   ],
+  "configurationDefaults": {
+    "terminal.integrated.commandsToSkipShell": ["stormParity.run.runAny", "stormParity.run.debugAny"]
+  },
   "configuration": {
     "title": "Run Widget",
     "properties": {

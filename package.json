@@ -1380,6 +1380,11 @@
         "category": "Storm"
       },
       {
+        "command": "stormParity.terminal.applyPhpStormSettings",
+        "title": "Apply PhpStorm Terminal Settings...",
+        "category": "Storm"
+      },
+      {
         "command": "stormParity.terminal.toggleCompactTabs",
         "title": "Toggle Compact Terminal Tabs",
         "category": "Storm"
@@ -4600,6 +4605,18 @@
         "path": "./media/themes/storm-new-ui-light.json"
       }
     ],
+    "configurationDefaults": {
+      "terminal.integrated.commandsToSkipShell": [
+        "stormParity.run.runAny",
+        "stormParity.run.debugAny",
+        "stormParity.selectIn.show",
+        "stormParity.terminal.hideTabs",
+        "stormParity.terminal.showTabs",
+        "stormParity.terminal.restoreTabs",
+        "stormParity.terminal.newTab",
+        "workbench.action.terminal.rename"
+      ]
+    },
     "markdown.markdownItPlugins": true,
     "markdown.previewScripts": [
       "./media/markdown-preview.js"

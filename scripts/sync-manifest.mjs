@@ -27,6 +27,7 @@ const out = {
   taskDefinitions: [...(base.taskDefinitions ?? [])],
   // Color themes are not features (they cannot be switched off by a setting): they live in the base manifest only.
   themes: [...(base.themes ?? [])],
+  configurationDefaults: structuredClone(base.configurationDefaults ?? {}),
 };
 
 const mergeMap = (target, src) => {
@@ -50,6 +51,10 @@ for (const id of featureIds) {
   for (const [k, v] of Object.entries(f)) {
     if (!k.startsWith('markdown.')) continue;
     out[k] = Array.isArray(v) ? [...(out[k] ?? []), ...v] : v;
+  }
+  // Defaults for other settings (e.g. terminal.integrated.commandsToSkipShell); arrays from several features add up.
+  for (const [k, v] of Object.entries(f.configurationDefaults ?? {})) {
+    out.configurationDefaults[k] = Array.isArray(v) ? [...(out.configurationDefaults[k] ?? []), ...v] : v;
   }
   mergeMap(out.menus, f.menus);
   mergeMap(out.views, f.views);
