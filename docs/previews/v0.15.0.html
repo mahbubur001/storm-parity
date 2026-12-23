@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Parity 0.15.0: preview</title>
+<style>
+  :root { --page:#141517; --fg:#d1d3d9; --muted:#8b8e96; --card:#1e1f22; --border:#2f3136; --accent:#3574f0; --link:#548af7;
+    --ed:#1e1f22; --chrome:#2b2d30; --pop:#2b2d30; --pop-border:#43454a; --sel:#2e436e; --hover:#393b40; --mod:#70aeff; --add:#73bd79; --unv:#e88f89;
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--fg); font-size:14px; line-height:1.55; }
+  header { position:sticky; top:0; z-index:20; padding:14px 32px; background:rgba(20,21,23,.93); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); display:flex; gap:16px; align-items:baseline; }
+  header h1 { font-size:15px; margin:0; } header small { color:var(--muted); }
+  main { max-width:1280px; margin:0 auto; padding:20px 32px 80px; }
+  h2 { font-size:20px; margin:40px 0 4px; display:flex; gap:10px; align-items:center; }
+  h2 .num { font-size:12px; color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:1px 9px; font-weight:600; }
+  p.lead { color:var(--muted); margin:0 0 16px; max-width:1000px; }
+  .k { font:12px "JetBrains Mono",ui-monospace,monospace; background:#26282c; border:1px solid #33363c; border-bottom-width:2px; padding:0 6px; border-radius:4px; color:#e0e2e8; white-space:nowrap; }
+  code { font:12.5px "JetBrains Mono",ui-monospace,monospace; background:#26282c; padding:1px 5px; border-radius:4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 8px; font-size:14px; } .card p, .card li { color:#b9bcc4; } .card ul { margin:6px 0; padding-left:18px; }
+
+  /* VS Code window */
+  .win { border:1px solid #000; border-radius:10px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.45); background:var(--ed); position:relative; }
+  .titlebar { height:30px; background:var(--chrome); display:flex; align-items:center; gap:7px; padding:0 10px; font-size:12px; color:#ced0d6; }
+  .titlebar i { width:10px; height:10px; border-radius:50%; background:#ff5f57; display:block; } .titlebar i:nth-child(2){background:#febc2e} .titlebar i:nth-child(3){background:#28c840}
+  .titlebar .t { margin:0 auto; opacity:.8; }
+  .body { display:flex; height:520px; }
+  .activity { width:44px; background:#2b2d30; display:flex; flex-direction:column; align-items:center; gap:16px; padding-top:12px; }
+  .ai { width:28px; height:28px; display:grid; place-items:center; border-radius:6px; position:relative; color:#ced0d6; }
+  .ai svg { width:20px; height:20px; } .ai.on { background:var(--accent); }
+  .badge { position:absolute; right:-6px; bottom:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#3574f0; color:#fff; font-size:10px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 2px #2b2d30; }
+  .side { width:230px; background:#1e1f22; border-right:1px solid #2b2d30; font-size:13px; }
+  .side .head { height:28px; display:flex; align-items:center; padding:0 12px; font-size:11px; font-weight:700; letter-spacing:.4px; color:#ced0d6; background:var(--chrome); text-transform:uppercase; }
+  .tree .n { height:22px; display:flex; align-items:center; gap:6px; padding:0 8px; white-space:nowrap; }
+  .tree .n.sel { background:var(--sel); }
+  .editor { flex:1; position:relative; overflow:hidden; font:13px/20px "JetBrains Mono",ui-monospace,monospace; }
+  .tabs { height:32px; background:var(--chrome); display:flex; align-items:stretch; font:12.5px -apple-system,sans-serif; }
+  .tab { display:flex; align-items:center; gap:6px; padding:0 12px; color:#ced0d6; } .tab.active { background:var(--ed); box-shadow:inset 0 2px var(--accent); } .tab.preview span { font-style:italic; }
+  .code { padding:8px 0; white-space:pre; } .code .ln { display:flex; } .code .g { width:44px; text-align:right; padding-right:14px; color:#4b5059; flex:none; }
+  .code .ln.hit { background:#26282e; } mark { background:#32593d; color:inherit; border-radius:2px; box-shadow:0 0 0 1px #4f8a5c; }
+  .kw { color:#cf8e6d; } .st { color:#6aab73; } .fn { color:#56a8f5; } .va { color:#c77dbb; } .cm { color:#7a7e85; font-style:italic; }
+  .statusbar { height:24px; background:#2b2d30; display:flex; align-items:center; gap:14px; padding:0 10px; font-size:12px; color:#ced0d6; border-top:1px solid #1e1f22; }
+
+  /* Quick pick */
+  .qp { position:absolute; top:8px; left:50%; transform:translateX(-50%); width:640px; max-width:calc(100% - 24px); background:var(--pop); border:1px solid var(--pop-border);
+    border-radius:8px; box-shadow:0 14px 40px rgba(0,0,0,.55); font:13px -apple-system,sans-serif; color:#dfe1e5; z-index:5; }
+  .qp .ti { display:flex; align-items:center; padding:6px 8px 2px 12px; font-size:12px; color:#ced0d6; gap:4px; }
+  .qp .ti .tt { flex:1; text-align:center; font-weight:600; }
+  .qbtn { width:24px; height:22px; display:grid; place-items:center; border-radius:4px; cursor:pointer; border:1px solid transparent; color:#ced0d6; background:transparent; padding:0; font:inherit; }
+  .qbtn:hover { background:var(--hover); } .qbtn[aria-pressed="true"] { background:rgba(53,116,240,.25); border-color:#3574f0; color:#fff; }
+  .qbtn svg { width:16px; height:16px; }
+  .qp input { margin:6px 8px 4px; width:calc(100% - 16px); height:26px; border:1px solid #3574f0; box-shadow:0 0 0 1px #3574f0; border-radius:4px; background:#1e1f22; color:#dfe1e5; padding:0 8px; font:13px -apple-system,sans-serif; outline:none; }
+  .qp .list { max-height:252px; overflow:auto; padding-bottom:4px; }
+  .qp .it { height:24px; display:flex; align-items:center; gap:8px; padding:0 10px; cursor:pointer; white-space:nowrap; }
+  .qp .it.sel { background:var(--sel); } .qp .it .tx { overflow:hidden; text-overflow:ellipsis; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; }
+  .qp .it .tx b { color:#fff; background:rgba(86,168,245,.28); border-radius:2px; font-weight:600; }
+  .qp .it .de { margin-left:auto; color:#8b8e96; font-size:12px; flex:none; padding-left:12px; }
+  .qp .ph { color:#8b8e96; font-size:12px; padding:0 12px 6px; }
+  .menu { position:absolute; background:var(--pop); border:1px solid var(--pop-border); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.5); padding:4px; z-index:6; font:13px -apple-system,sans-serif; min-width:200px; }
+  .menu div { padding:4px 10px; border-radius:5px; cursor:pointer; } .menu div:hover, .menu div.on { background:var(--sel); }
+  .ft { font:600 8.5px/14px ui-monospace,monospace; width:16px; height:14px; border-radius:3px; display:inline-grid; place-items:center; color:#fff; flex:none; }
+  .ft.php { background:#7a78d6; } .ft.md { background:#3f86d8; } .ft.json { background:#d59b2c; }
+  .seg { display:inline-flex; background:#141517; border:1px solid var(--border); border-radius:7px; padding:2px; }
+  .seg button { all:unset; cursor:pointer; padding:3px 10px; border-radius:5px; font-size:12.5px; color:var(--muted); } .seg button[aria-pressed="true"] { background:#2e3138; color:#fff; }
+
+  /* Keymap table with usage bars */
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; color:var(--fg); width:70px; }
+  td.bar { width:28%; } .barwrap { height:10px; position:relative; }
+  .barwrap span { position:absolute; left:0; top:0; bottom:0; background:#548af7; border-radius:0 4px 4px 0; }
+  tr:hover td { background:#1b1c1f; }
+  .tip { position:fixed; pointer-events:none; background:#2b2d30; border:1px solid #43454a; color:#dfe1e5; padding:5px 9px; border-radius:6px; font-size:12px; display:none; z-index:50; }
+</style>
+</head>
+<body>
+<header><h1>Storm Parity 0.15.0</h1><small>Find in Path, PhpStorm keys for your most used actions, Commit badge</small></header>
+<main>
+
+<h2><span class="num">1</span>Find in Path <span class="k">⇧⌘F</span></h2>
+<p class="lead">PhpStorm's search popup over the whole project. Type in the box (try <code>options</code>, <code>checkout</code>, <code>new</code>); the arrow keys move through the matches and the editor behind previews each one; Enter opens it. The buttons toggle Match Case, Words and Regex, set a file mask and switch the scope. The results below are computed live over a small sample project.</p>
+<div class="win">
+  <div class="titlebar"><i></i><i></i><i></i><span class="t">classified-listing</span></div>
+  <div class="body">
+    <div class="activity"><span class="ai" data-svg="files"></span><span class="ai" data-svg="search"></span><span class="ai" data-svg="commit"><span class="badge">3</span></span></div>
+    <div class="side"><div class="head">Explorer</div><div class="tree" id="exp"></div></div>
+    <div class="editor">
+      <div class="tabs"><div class="tab active preview" id="tab"><span class="ft php">php</span><span id="tabname">Options.php</span></div></div>
+      <div class="code" id="code"></div>
+      <div class="qp" id="qp">
+        <div class="ti"><span class="tt" id="qtitle">Find in Path</span>
+          <button class="qbtn" data-opt="case" title="Match Case" data-svg="case"></button>
+          <button class="qbtn" data-opt="word" title="Words" data-svg="word"></button>
+          <button class="qbtn" data-opt="regex" title="Regex" data-svg="regex"></button>
+          <button class="qbtn" data-opt="mask" title="File Mask" data-svg="filter"></button>
+          <button class="qbtn" data-opt="scope" title="Scope" data-svg="scope"></button>
+          <button class="qbtn" data-opt="window" title="Open in Find Window" data-svg="external"></button>
+        </div>
+        <input id="q" value="options" spellcheck="false" autocomplete="off">
+        <div class="ph" id="ph"></div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+  </div>
+  <div class="statusbar"><span>⎇ dev</span><span id="sbmsg"></span></div>
+</div>
+
+<div class="grid2" style="margin-top:20px">
+  <div class="card"><h3>How it behaves</h3><ul>
+    <li>Results stream in as you type (ripgrep, the search engine VS Code already ships), capped at 1000; the placeholder shows "N matches in M files".</li>
+    <li>Moving the selection previews the file (italic preview tab); Enter keeps it; Escape returns to the file and selection you started from.</li>
+    <li>Your <code>files.exclude</code> / <code>search.exclude</code> and <code>.gitignore</code> apply. The options are remembered per project.</li>
+    <li><b>Open in Find Window</b> hands the same query and options to VS Code's Search view. <b>Replace in Path</b> (<span class="k">⇧⌘R</span>) opens that view in replace mode.</li></ul></div>
+  <div class="card"><h3>Scopes and masks</h3><ul>
+    <li><b>In Project</b>: every workspace folder. <b>Directory</b>: the folder of the file you were in. <b>Open Files</b>: only files open in editors.</li>
+    <li>File mask: <code>*.php</code>, <code>*.js, *.ts</code>, ... or a custom list; <code>!</code> excludes.</li>
+    <li>Selected text (one line) is used as the initial query, like PhpStorm.</li></ul></div>
+</div>
+
+<h2><span class="num">2</span>Changed files on the Commit icon</h2>
+<p class="lead">The Commit view's Activity Bar icon shows how many files have changes, like the Source Control badge. <code>stormParity.changelists.commit.badge</code> picks what is counted.</p>
+<div class="grid2">
+  <div class="card" style="display:flex;gap:24px;align-items:center">
+    <div class="activity" style="height:150px;border-radius:8px"><span class="ai" data-svg="files"></span><span class="ai" data-svg="search"></span><span class="ai on" data-svg="commit"><span class="badge" id="badge2">3</span></span></div>
+    <div><div style="color:var(--muted);font-size:12px;margin-bottom:6px">stormParity.changelists.commit.badge</div>
+      <div class="seg" id="badgeSeg"><button data-v="all" aria-pressed="true">all</button><button data-v="tracked">tracked</button><button data-v="off">off</button></div>
+      <div style="margin-top:12px;font-size:12.5px;color:#b9bcc4">Sample: <span class="mod">2 modified</span>, <span class="unv">1 unversioned</span>.<br><b>all</b> counts 3, <b>tracked</b> counts 2, <b>off</b> hides the badge.</div></div>
+  </div>
+  <div class="card"><h3>New... in the Explorer <span class="k">⌘N</span></h3>
+    <div style="position:relative;height:150px">
+      <div class="menu" style="left:0;top:0;position:relative;display:inline-block">
+        <div style="color:#8b8e96;cursor:default;font-size:11.5px">New</div>
+        <div class="on">📄 File</div><div>📁 Directory</div><div>⬡ PHP Class</div><div>Ⓜ Markdown File</div><div style="border-top:1px solid #43454a;margin-top:3px;padding-top:6px">✎ Scratch File</div>
+      </div>
+    </div>
+    <p style="margin:0">PhpStorm's New popup in the project tree. With the Explorer focused, <span class="k">⌘N</span> opens it instead of a new untitled file.</p></div>
+</div>
+
+<h2><span class="num">3</span>PhpStorm keys for your most used actions</h2>
+<p class="lead">Ranked by how many times you used each action in PhpStorm (summed across all your installed versions, from PhpStorm's own action statistics). Hover a bar for the exact number. Every key below is on in 0.15.0 and can be switched off with <code>stormParity.keymap.enabled</code> or by disabling the feature.</p>
+<div class="card" style="padding:6px 12px">
+<table>
+  <thead><tr><th>Action</th><th>macOS</th><th>Windows / Linux</th><th>Replaces in VS Code</th><th>Your uses in PhpStorm</th><th></th></tr></thead>
+  <tbody id="keys"></tbody>
+</table>
+</div>
+<p class="lead" style="margin-top:10px">Not added: Upload (iRemote), Show Intention Actions on <span class="k">⌥↩</span> and Duplicate Line on <span class="k">⇧⌘D</span> (your VS Code keybindings already do them).</p>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const SVG = {
+  files: '<svg viewBox="0 0 16 16" fill="none"><path d="M4 1.5h5l3.5 3.5v9a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5Z" stroke="currentColor"/><path d="M9 1.5V5h3.5" stroke="currentColor"/></svg>',
+  search: '<svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-linecap="round"/></svg>',
+  commit: '<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor"/><path d="M1 8h4.5M10.5 8H15" stroke="currentColor" stroke-linecap="round"/></svg>',
+  case: '<svg viewBox="0 0 16 16"><text x="1" y="12" font-size="10" font-family="-apple-system" font-weight="600" fill="currentColor">Aa</text></svg>',
+  word: '<svg viewBox="0 0 16 16" fill="none"><text x="2.5" y="10.5" font-size="8" font-family="-apple-system" font-weight="700" fill="currentColor">ab</text><path d="M1.5 12.5h13M1.5 10v2.5M14.5 10v2.5" stroke="currentColor"/></svg>',
+  regex: '<svg viewBox="0 0 16 16"><text x="1" y="12" font-size="10" font-family="ui-monospace" font-weight="600" fill="currentColor">.*</text></svg>',
+  filter: '<svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12l-4.5 5.5V13l-3 1.5V8.5L2 3Z" stroke="currentColor" stroke-linejoin="round"/></svg>',
+  scope: '<svg viewBox="0 0 16 16" fill="none"><path d="M1.5 4a1 1 0 0 1 1-1h3.5l1.5 1.5h6a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4Z" stroke="currentColor"/></svg>',
+  external: '<svg viewBox="0 0 16 16" fill="none"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" stroke="currentColor" stroke-linecap="round"/></svg>',
+};
+document.querySelectorAll('[data-svg]').forEach((el) => el.insertAdjacentHTML('afterbegin', SVG[el.dataset.svg]));
+
+// ---------------------------------------------------------------- sample project
+const FILES = {
+  'app/Resources/Options.php': ['<?php', '', 'namespace Rtcl\\Resources;', '', 'use Rtcl\\Helpers\\Functions;', '', 'class Options {', '', '    protected $checkout_fields = null;', '', '    static function option_items() {', '        $paymentOptions = [', "            'rtcl_payment_settings' => [", "                'label'  => __( 'Checkout Options', 'classified-listing' ),", "                'fields' => self::checkout_fields(),", '            ],', '        ];', '        return $paymentOptions;', '    }', '}'],
+  'app/Controllers/CheckoutController.php': ['<?php', '', 'namespace Rtcl\\Controllers;', '', 'use Rtcl\\Resources\\Options;', '', 'class CheckoutController {', '    public function render() {', '        $fields = Options::option_items();', '        // TODO: cache the options', '        return new View( $fields );', '    }', '}'],
+  'app/Helpers/Functions.php': ['<?php', '', 'namespace Rtcl\\Helpers;', '', 'class Functions {', "    public static function get_option( $key ) {", "        $options = get_option( 'rtcl_options', [] );", '        return $options[ $key ] ?? null;', '    }', '}'],
+  'assets/js/checkout.js': ["import { fetchOptions } from './api';", '', 'export async function initCheckout() {', '  const options = await fetchOptions();', "  document.querySelector('#checkout').dataset.ready = '1';", '  return options;', '}'],
+  'README.md': ['# Classified Listing', '', 'Checkout options live in Settings > Payments.', 'New listings need approval when the option is on.'],
+};
+const ICON = (f) => f.endsWith('.php') ? '<span class="ft php">php</span>' : f.endsWith('.md') ? '<span class="ft md">md</span>' : '<span class="ft json">js</span>';
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const hl = (line) => esc(line)
+  .replace(/(\/\/.*)$/, '<span class="cm">$1</span>')
+  .replace(/('[^']*')/g, '<span class="st">$1</span>')
+  .replace(/\b(namespace|use|class|protected|static|function|return|public|new|import|export|async|await|const|from|null)\b/g, '<span class="kw">$1</span>')
+  .replace(/(\$\w+)/g, '<span class="va">$1</span>');
+
+const o = { case: false, word: false, regex: false, mask: '', scope: 'project' };
+const SCOPES = { project: 'In Project', directory: 'Directory app/Resources', openFiles: 'Open Files' };
+const MASKS = ['', '*.php', '*.js', '*.md'];
+let results = [], sel = 0, current = 'app/Resources/Options.php', baseFile = current, baseLine = 6;
+
+function matcher(q) {
+  if (!q) return null;
+  let src = o.regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (o.word) src = `\\b${src}\\b`;
+  try { return new RegExp(src, o.case ? 'g' : 'gi'); } catch { return null; }
+}
+function inScope(f) {
+  if (o.scope === 'directory' && !f.startsWith('app/Resources/')) return false;
+  if (o.scope === 'openFiles' && !['app/Resources/Options.php', 'README.md'].includes(f)) return false;
+  if (!o.mask) return true;
+  return new RegExp('\\.' + o.mask.split('.').pop() + '$').test(f);
+}
+function search() {
+  const re = matcher(document.getElementById('q').value);
+  results = [];
+  if (re) for (const [f, lines] of Object.entries(FILES)) {
+    if (!inScope(f)) continue;
+    lines.forEach((t, i) => { re.lastIndex = 0; const m = re.exec(t); if (m && m[0]) results.push({ f, i, t, s: m.index, e: m.index + m[0].length }); });
+  }
+  sel = 0;
+  renderList();
+}
+function renderList() {
+  const files = new Set(results.map((r) => r.f));
+  document.getElementById('ph').textContent = !document.getElementById('q').value ? 'Text to find' : results.length ? `${results.length} match${results.length === 1 ? '' : 'es'} in ${files.size} file${files.size === 1 ? '' : 's'}` : 'Nothing found';
+  document.getElementById('list').innerHTML = results.map((r, k) => {
+    const lead = r.t.length - r.t.trimStart().length, t = r.t.trim();
+    const a = r.s - lead, b = r.e - lead;
+    return `<div class="it${k === sel ? ' sel' : ''}" data-k="${k}">${ICON(r.f)}<span class="tx">${esc(t.slice(0, a))}<b>${esc(t.slice(a, b))}</b>${esc(t.slice(b))}</span><span class="de">${r.f}:${r.i + 1}</span></div>`;
+  }).join('');
+  const flags = [o.case ? 'Aa' : '', o.word ? 'W' : '', o.regex ? '.*' : '', o.mask].filter(Boolean).join(' · ');
+  document.getElementById('qtitle').textContent = `Find in Path · ${SCOPES[o.scope]}${flags ? ' · ' + flags : ''}`;
+  document.querySelectorAll('[data-opt]').forEach((b) => {
+    const on = b.dataset.opt === 'mask' ? !!o.mask : b.dataset.opt === 'scope' ? o.scope !== 'project' : !!o[b.dataset.opt];
+    b.setAttribute('aria-pressed', String(on));
+  });
+  if (results[sel]) preview(results[sel], true); else preview(null, true);
+}
+function preview(r, isPreview) {
+  const f = r ? r.f : baseFile;
+  current = f;
+  document.getElementById('tabname').textContent = f.split('/').pop();
+  document.getElementById('tab').classList.toggle('preview', isPreview);
+  document.getElementById('tab').firstElementChild.outerHTML = ICON(f);
+  const line = r ? r.i : baseLine;
+  const lines = FILES[f];
+  const from = Math.max(0, Math.min(line - 8, lines.length - 20));
+  document.getElementById('code').innerHTML = lines.slice(from, from + 22).map((t, k) => {
+    const i = from + k;
+    let body = hl(t);
+    if (r && i === r.i) body = esc(t.slice(0, r.s)) + '<mark>' + esc(t.slice(r.s, r.e)) + '</mark>' + esc(t.slice(r.e));
+    return `<div class="ln${i === line ? ' hit' : ''}"><span class="g">${i + 1}</span><span>${body || ' '}</span></div>`;
+  }).join('');
+  renderExplorer();
+}
+function renderExplorer() {
+  const tree = ['app/', '  Controllers/', '    CheckoutController.php', '  Helpers/', '    Functions.php', '  Resources/', '    Options.php', 'assets/js/', '    checkout.js', 'README.md'];
+  const full = { 'CheckoutController.php': 'app/Controllers/CheckoutController.php', 'Functions.php': 'app/Helpers/Functions.php', 'Options.php': 'app/Resources/Options.php', 'checkout.js': 'assets/js/checkout.js', 'README.md': 'README.md' };
+  document.getElementById('exp').innerHTML = tree.map((t) => {
+    const name = t.trim(), dir = name.endsWith('/');
+    const f = full[name];
+    const cls = f === current ? ' sel' : '';
+    const color = f === 'app/Resources/Options.php' || f === 'assets/js/checkout.js' ? 'var(--mod)' : f === 'README.md' ? 'var(--unv)' : '#dfe1e5';
+    return `<div class="n${cls}" style="padding-left:${8 + (t.length - t.trimStart().length) * 6}px">${dir ? '<span style="color:#8b8e96">▾</span> 📁 ' + name : ICON(name) + `<span style="color:${color}">${name}</span>`}</div>`;
+  }).join('');
+}
+const q = document.getElementById('q');
+q.addEventListener('input', search);
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!results.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderList(); scrollSel(); }
+  if (e.key === 'Enter' && results[sel]) { preview(results[sel], false); flash(`Opened ${results[sel].f}:${results[sel].i + 1}`); }
+  if (e.key === 'Escape') { preview(null, false); flash('Back to where you started'); }
+});
+document.getElementById('list').addEventListener('click', (e) => {
+  const it = e.target.closest('.it'); if (!it) return;
+  sel = +it.dataset.k; renderList(); preview(results[sel], false); flash(`Opened ${results[sel].f}:${results[sel].i + 1}`);
+});
+document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', (e) => {
+  const k = b.dataset.opt;
+  if (k === 'mask') return showMenu(b, MASKS.map((m) => [m || 'All files', m]), (v) => { o.mask = v; search(); });
+  if (k === 'scope') { o.scope = o.scope === 'project' ? 'directory' : o.scope === 'directory' ? 'openFiles' : 'project'; return search(); }
+  if (k === 'window') return flash(`Search view opened with "${q.value}"`);
+  o[k] = !o[k]; search(); q.focus();
+}));
+function showMenu(anchor, items, pick) {
+  document.querySelectorAll('.menu.tmp').forEach((m) => m.remove());
+  const m = document.createElement('div'); m.className = 'menu tmp';
+  m.innerHTML = '<div style="color:#8b8e96;cursor:default;font-size:11.5px">File mask</div>' + items.map(([l, v]) => `<div data-v="${v}" class="${v === o.mask ? 'on' : ''}">${l}</div>`).join('');
+  const r = anchor.getBoundingClientRect(), host = document.getElementById('qp').getBoundingClientRect();
+  m.style.left = (r.left - host.left - 160) + 'px'; m.style.top = (r.bottom - host.top + 4) + 'px';
+  document.getElementById('qp').appendChild(m);
+  m.addEventListener('click', (e) => { const d = e.target.closest('[data-v]'); if (!d) return; pick(d.dataset.v); m.remove(); q.focus(); });
+  setTimeout(() => document.addEventListener('click', function away(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', away); } }), 0);
+}
+function scrollSel() { document.querySelector('.qp .it.sel')?.scrollIntoView({ block: 'nearest' }); }
+function flash(t) { const s = document.getElementById('sbmsg'); s.textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => (s.textContent = ''), 2200); }
+search();
+
+// ---------------------------------------------------------------- badge
+document.querySelectorAll('#badgeSeg button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#badgeSeg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  const v = b.dataset.v, el = document.getElementById('badge2');
+  el.style.display = v === 'off' ? 'none' : 'grid'; el.textContent = v === 'all' ? '3' : '2';
+}));
+
+// ---------------------------------------------------------------- keymap with usage (single series, one hue: no legend)
+const KEYS = [
+  ['Save All', '⌘S', 'Ctrl+S', 'Save (active file only)', 15699],
+  ['Go to Declaration', '⌘B', 'Ctrl+B', 'Toggle Primary Side Bar (code editors only)', 4481],
+  ['Reformat Code (selection or file)', '⌥⌘L', 'Ctrl+Alt+L', '-', 3494],
+  ['Find in Path', '⇧⌘F', 'Ctrl+Shift+F', 'Search view', 2691],
+  ['Collapse / Expand (Shift: all)', '⌘- / ⌘=', 'Ctrl+- / Ctrl+=', 'Zoom Out / In (editor only)', 1035],
+  ['Move Line Up / Down', '⌥⇧↑ / ⌥⇧↓', 'Alt+Shift+Up / Down', 'Copy Line Up / Down', 783],
+  ['Recent Files', '⌘E', 'Ctrl+E', 'Find with Selection', 641],
+  ['New... (Explorer)', '⌘N', 'Alt+Insert', 'New Untitled File', 404],
+  ['Rename', '⇧F6', 'Shift+F6', '- (F2 still works)', 235],
+  ['File Structure', '⌘F12', 'Ctrl+F12', 'Go to Implementations', 112],
+  ['Go to Line', '⌘L', 'Ctrl+G', 'Expand Line Selection', 51],
+  ['Replace in Path', '⇧⌘R', 'Ctrl+Shift+R', 'Refactor...', 25],
+];
+const max = Math.max(...KEYS.map((k) => k[4]));
+document.getElementById('keys').innerHTML = KEYS.map(([a, mac, win, rep, n]) =>
+  `<tr><td>${a}</td><td><span class="k">${mac}</span></td><td><span class="k">${win}</span></td><td style="color:#b9bcc4">${rep}</td><td class="n">${n.toLocaleString()}</td><td class="bar"><div class="barwrap" data-tip="${a}: ${n.toLocaleString()} uses"><span style="width:${Math.max(1.5, (n / max) * 100)}%"></span></div></td></tr>`).join('');
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) return (tip.style.display = 'none');
+  tip.textContent = t.dataset.tip; tip.style.display = 'block'; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+});
+</script>
+</body>
+</html>
