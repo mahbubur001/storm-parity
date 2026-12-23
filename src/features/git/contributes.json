@@ -33,6 +33,9 @@
     { "command": "stormParity.git.cherryPick", "title": "Cherry-Pick...", "category": "Storm", "icon": {"light": "media/git/icons/cherryPick.svg", "dark": "media/git/icons/cherryPick_dark.svg"} },
     { "command": "stormParity.git.showLog", "title": "Show Git Log", "category": "Storm" }
   ],
+  "configurationDefaults": {
+    "git.untrackedChanges": "separate"
+  },
   "submenus": [
     { "id": "stormParity.git.fileMenu", "label": "Git" }
   ],
