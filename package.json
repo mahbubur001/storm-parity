@@ -2,7 +2,7 @@
   "name": "storm-parity",
   "displayName": "Storm Parity",
   "description": "PhpStorm-style workflow for VS Code: open-folder prompt, recent locations, Search Everywhere, clipboard history, surround with, PHP postfix completion, scratch files, external libraries (include paths), changelists, local history, run widget, Composer view, PhpStorm-style Markdown editing and more.",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "publisher": "itemcoder",
   "license": "MIT",
   "repository": {
@@ -3219,27 +3219,27 @@
         {
           "command": "stormParity.run.run",
           "group": "navigation@4",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget"
         },
         {
           "command": "stormParity.run.debug",
           "group": "navigation@5",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.canDebug"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && stormParity.run.canDebug"
         },
         {
           "command": "stormParity.run.stop",
           "group": "navigation@6",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.running"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && stormParity.run.running"
         },
         {
           "command": "stormParity.run.startXdebug",
           "group": "navigation@7",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
         },
         {
           "command": "stormParity.run.stopXdebug",
           "group": "navigation@7",
-          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
+          "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
         },
         {
           "command": "stormParity.searchEverywhere.open",
@@ -3656,7 +3656,7 @@
           "stormParity.changelists.showStatusBar": {
             "type": "boolean",
             "default": true,
-            "description": "Show the active changelist in the status bar."
+            "description": "Show the active changelist in the status bar once there is more than one changelist."
           },
           "stormParity.changelists.makeNewListActive": {
             "type": "boolean",
@@ -4314,10 +4314,15 @@
             "order": 0,
             "description": "Enable the Run Widget feature (reload required)."
           },
+          "stormParity.run.showWidget": {
+            "type": "boolean",
+            "default": false,
+            "description": "Show the Run widget (run configuration, Run, Debug, Stop and the Xdebug toggle) in the status bar and the title bar toolbar. Run... (Ctrl+Opt+R), Debug... (Ctrl+Opt+D) and the Storm commands work either way."
+          },
           "stormParity.run.showXdebugToggle": {
             "type": "boolean",
             "default": true,
-            "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget (needs the PHP Debug extension)."
+            "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget in PHP projects (composer.json, a .php file or a PHP launch configuration; needs the PHP Debug extension)."
           },
           "stormParity.run.xdebugPort": {
             "type": "number",
@@ -4446,7 +4451,7 @@
             "type": "boolean",
             "default": true,
             "order": 4,
-            "description": "Run, Debug and Stop buttons for the selected run configuration."
+            "description": "Run, Debug and Stop buttons for the selected run configuration (also needs `stormParity.run.showWidget`)."
           },
           "stormParity.toolbar.showSearch": {
             "type": "boolean",

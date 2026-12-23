@@ -26,27 +26,27 @@
       {
         "command": "stormParity.run.run",
         "group": "navigation@4",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget"
       },
       {
         "command": "stormParity.run.debug",
         "group": "navigation@5",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.canDebug"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && stormParity.run.canDebug"
       },
       {
         "command": "stormParity.run.stop",
         "group": "navigation@6",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && stormParity.run.running"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && stormParity.run.running"
       },
       {
         "command": "stormParity.run.startXdebug",
         "group": "navigation@7",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugAvailable && !stormParity.run.xdebugListening"
       },
       {
         "command": "stormParity.run.stopXdebug",
         "group": "navigation@7",
-        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
+        "when": "config.stormParity.toolbar.enabled && config.workbench.editor.editorActionsLocation == titleBar && config.stormParity.toolbar.showRun && config.stormParity.run.enabled && config.stormParity.run.showWidget && config.stormParity.run.showXdebugToggle && stormParity.run.xdebugListening"
       },
       {
         "command": "stormParity.searchEverywhere.open",
@@ -86,7 +86,7 @@
         "type": "boolean",
         "default": true,
         "order": 4,
-        "description": "Run, Debug and Stop buttons for the selected run configuration."
+        "description": "Run, Debug and Stop buttons for the selected run configuration (also needs `stormParity.run.showWidget`)."
       },
       "stormParity.toolbar.showSearch": {
         "type": "boolean",

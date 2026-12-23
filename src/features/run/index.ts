@@ -77,15 +77,19 @@ export function activate(ctx: vscode.ExtensionContext): void {
     stopButton.tooltip = selected ? `Stop '${selected.name}'` : 'Stop';
     const running = isRunning();
     void vscode.commands.executeCommand('setContext', `${CMD}.running`, running);
-    selector.show();
-    runButton.show();
     // Debug only makes sense for a launch.json configuration; PHP debugging goes through the Xdebug listen toggle.
     const debuggable = !!selected && canDebug(selected);
     void vscode.commands.executeCommand('setContext', `${CMD}.canDebug`, debuggable);
-    if (debuggable) debugButton.show();
-    else debugButton.hide();
-    if (running) stopButton.show();
-    else stopButton.hide();
+    const widget = vscode.workspace.getConfiguration(CMD).get<boolean>('showWidget', false);
+    for (const [item, visible] of [
+      [selector, widget],
+      [runButton, widget],
+      [debugButton, widget && debuggable],
+      [stopButton, widget && running],
+    ] as const) {
+      if (visible) item.show();
+      else item.hide();
+    }
   };
 
   const select = async (target: RunTarget) => {
@@ -194,6 +198,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.debug.onDidStartDebugSession(render),
     vscode.debug.onDidTerminateDebugSession(render),
     vscode.debug.onDidChangeActiveDebugSession(render),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration(`${CMD}.showWidget`)) render();
+    }),
   );
   render();
   activateXdebug(ctx);

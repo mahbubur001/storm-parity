@@ -27,10 +27,15 @@
   "configuration": {
     "title": "Run Widget",
     "properties": {
+      "stormParity.run.showWidget": {
+        "type": "boolean",
+        "default": false,
+        "description": "Show the Run widget (run configuration, Run, Debug, Stop and the Xdebug toggle) in the status bar and the title bar toolbar. Run... (Ctrl+Opt+R), Debug... (Ctrl+Opt+D) and the Storm commands work either way."
+      },
       "stormParity.run.showXdebugToggle": {
         "type": "boolean",
         "default": true,
-        "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget (needs the PHP Debug extension)."
+        "description": "Show the Start / Stop Listening for PHP Debug Connections button next to the Run widget in PHP projects (composer.json, a .php file or a PHP launch configuration; needs the PHP Debug extension)."
       },
       "stormParity.run.xdebugPort": {
         "type": "number",

@@ -29,7 +29,8 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
   const updateStatusBar = (): void => {
     const c = currentController();
-    if (!c || !config().get<boolean>('showStatusBar', true)) {
+    // With a single changelist the item says nothing the Commit view badge doesn't, so it waits for a second list.
+    if (!c || !config().get<boolean>('showStatusBar', true) || c.model.lists.length < 2) {
       statusBar.hide();
       return;
     }

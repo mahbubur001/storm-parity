@@ -129,7 +129,7 @@
       "stormParity.changelists.showStatusBar": {
         "type": "boolean",
         "default": true,
-        "description": "Show the active changelist in the status bar."
+        "description": "Show the active changelist in the status bar once there is more than one changelist."
       },
       "stormParity.changelists.makeNewListActive": {
         "type": "boolean",

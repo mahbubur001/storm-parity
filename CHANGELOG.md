@@ -1,12 +1,17 @@
 # Changelog
 
+## 0.15.1
+
+- **Leaner status bar**: the Run widget (run configuration, Run, Debug, Stop, Xdebug) is hidden by default in the status bar and title bar (`stormParity.run.showWidget` brings it back; Run... Ctrl+Opt+R and Debug... Ctrl+Opt+D still work), the Xdebug listen toggle shows in PHP projects only (composer.json, a .php file or a PHP launch configuration), and the active changelist item waits until there is a second changelist (the Commit icon already counts the changes).
+- **Status bar order**: the project name now comes before VS Code's own Source Control (branch / sync) item.
+- **External Libraries**: no longer shows in non-PHP projects that only have a hidden PHP tool config (e.g. a dotfiles repo with `.vscode/.php-cs-fixer.php`).
+
 ## 0.15.0
 
 - **Source Control like PhpStorm's Commit window**: untracked files get their own *Unversioned Files*-style group (`git.untrackedChanges: separate` by default), and the Storm New UI themes use PhpStorm's file-status colours for every state (deleted now `#6F737A`, renamed and staged changes too).
 - **Find in Path** (Shift+Cmd+F): PhpStorm's search popup with live results, preview while moving through matches, Match Case / Words / Regex, file mask, scope (project, directory, open files) and Open in Find Window; Replace in Path (Shift+Cmd+R).
 - **PhpStorm keys for your most used actions** (from PhpStorm's action statistics): Save All on Cmd+S, Go to Declaration on Cmd+B, Reformat Code on Opt+Cmd+L (selection or file), fold / unfold on Cmd+- / Cmd+= (all with Shift), Move Line on Opt+Shift+Up / Down, Recent Files on Cmd+E, Rename on Shift+F6, File Structure on Cmd+F12, Go to Line on Cmd+L, New... (Cmd+N) in the Explorer.
 - **Commit view**: the number of changed files on the Commit icon (`stormParity.changelists.commit.badge`: all, tracked, off).
-- **External Libraries**: no longer shows in non-PHP projects that only have a hidden PHP tool config (e.g. a dotfiles repo with `.vscode/.php-cs-fixer.php`).
 - **Terminal**: Storm's terminal commands, Rename (Shift+F6), Run... / Debug... and Select In now work while a terminal has focus (they were sent to the shell); *Apply PhpStorm Terminal Settings...* copies PhpStorm's terminal font, size, line spacing, ligatures and Option-as-Meta into VS Code.
 
 ## 0.14.0

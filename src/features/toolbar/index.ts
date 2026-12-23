@@ -41,7 +41,8 @@ async function branchMenu(ahead: number, behind: number): Promise<void> {
  * extensions no left-hand slot, so they sit at the far left of the status bar instead.
  */
 function activateProjectWidget(ctx: vscode.ExtensionContext): void {
-  const project = vscode.window.createStatusBarItem('stormParity.toolbar.project', vscode.StatusBarAlignment.Left, 10000);
+  // VS Code's Source Control item sits at 10000; the project goes before it, like PhpStorm's top-left project widget.
+  const project = vscode.window.createStatusBarItem('stormParity.toolbar.project', vscode.StatusBarAlignment.Left, 10001);
   project.name = 'Project';
   const branch = vscode.window.createStatusBarItem('stormParity.toolbar.branch', vscode.StatusBarAlignment.Left, 9999);
   branch.name = 'Branch';

@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { isPhpProject } from '../../util/php';
 import { isXdebugListen } from './core';
 
 const CMD = 'stormParity.run';
@@ -16,13 +17,19 @@ export function activateXdebug(ctx: vscode.ExtensionContext): void {
   const config = (): vscode.WorkspaceConfiguration => vscode.workspace.getConfiguration(CMD);
   const listening = new Set<vscode.DebugSession>();
   const sessions = (): vscode.DebugSession[] => [...listening];
+  // PHP projects only (composer.json, a .php file or a PHP launch configuration), or while a session listens.
+  let php = false;
+  const hasPhpLaunch = (): boolean =>
+    (vscode.workspace.workspaceFolders ?? []).some((f) =>
+      vscode.workspace.getConfiguration('launch', f.uri).get<vscode.DebugConfiguration[]>('configurations', []).some((c) => c.type === 'php'),
+    );
 
   const render = (): void => {
     const available = !!vscode.extensions.getExtension(PHP_DEBUG);
     const on = listening.size > 0;
     void vscode.commands.executeCommand('setContext', `${CMD}.xdebugAvailable`, available);
     void vscode.commands.executeCommand('setContext', `${CMD}.xdebugListening`, on);
-    if (!available || !config().get<boolean>('showXdebugToggle', true)) {
+    if (!available || !config().get<boolean>('showWidget', false) || !config().get<boolean>('showXdebugToggle', true) || !(on || php || hasPhpLaunch())) {
       item.hide();
       return;
     }
@@ -31,6 +38,12 @@ export function activateXdebug(ctx: vscode.ExtensionContext): void {
     item.backgroundColor = on ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
     item.show();
   };
+
+  const detect = async (): Promise<void> => {
+    php = await isPhpProject();
+    render();
+  };
+  const projectFiles = vscode.workspace.createFileSystemWatcher('**/{*.php,composer.json}', false, true, true);
 
   const start = async (): Promise<void> => {
     if (!vscode.extensions.getExtension(PHP_DEBUG)) {
@@ -69,8 +82,14 @@ export function activateXdebug(ctx: vscode.ExtensionContext): void {
     }),
     vscode.extensions.onDidChange(render),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration(`${CMD}.showXdebugToggle`)) render();
+      if (e.affectsConfiguration(`${CMD}.showXdebugToggle`) || e.affectsConfiguration(`${CMD}.showWidget`) || e.affectsConfiguration('launch')) render();
+    }),
+    vscode.workspace.onDidChangeWorkspaceFolders(() => void detect()),
+    projectFiles,
+    projectFiles.onDidCreate(() => {
+      if (!php) void detect();
     }),
   );
   render();
+  void detect();
 }

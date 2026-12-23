@@ -2,6 +2,7 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { isDirectory, parsePhpStormIncludePaths, resolveInput, shouldShowView, type Visibility } from './core';
+import { hasComposerJson, hasPhpFiles } from '../../util/php';
 import { LibraryStore, SECTION } from './store';
 import { LibraryTree } from './tree';
 
@@ -10,21 +11,6 @@ const CMD = 'stormParity.externalLibraries';
 const LEGACY_EXTENSION_ID = 'itemcoder.iextlibraries';
 
 const fileExists = (file: string): Promise<boolean> => fs.access(file).then(() => true, () => false);
-
-/** True when any workspace folder has a composer.json at its root. */
-async function hasComposerJson(): Promise<boolean> {
-  const folders = vscode.workspace.workspaceFolders ?? [];
-  return (await Promise.all(folders.map((f) => fileExists(path.join(f.uri.fsPath, 'composer.json'))))).some(Boolean);
-}
-
-/**
- * True when the workspace has at least one .php file outside vendor and node_modules. Hidden files and folders don't
- * count: a dotfiles repository with `.vscode/.php-cs-fixer.php` is not a PHP project.
- */
-async function hasPhpFiles(): Promise<boolean> {
-  if (!vscode.workspace.workspaceFolders?.length) return false;
-  return (await vscode.workspace.findFiles('**/*.php', '{**/node_modules/**,**/vendor/**,**/.*/**,**/.*}', 1)).length > 0;
-}
 
 /** PhpStorm's .idea/php.xml in each workspace folder that has one. */
 async function phpStormConfigs(): Promise<{ folder: vscode.WorkspaceFolder; file: string }[]> {
